@@ -7,7 +7,7 @@ Web corporativa de Advantecnia (sistemas hospitalarios, ecosistema SmartHospital
 
 ## Cómo está hecha
 - `index.html` y `dashboard.dc.html` son "Design Components": plantilla HTML con huecos `{{ ruta }}` dentro de `<x-dc>` y una clase `class Component extends DCLogic` en `<script type="text/x-dc" data-dc-script>`. `support.js` los renderiza (React por debajo). No editar `support.js`.
-- Plantilla: solo estilos inline, `<sc-if value="{{ x }}">`, `<sc-for list="{{ xs }}" as="x">`. Los huecos solo admiten rutas, nunca expresiones; todo cálculo va en `renderVals()`.
+- Plantilla: estilos inline (en el panel, con tokens de color y las clases de estructura del `<helmet>`), `<sc-if value="{{ x }}">`, `<sc-for list="{{ xs }}" as="x">`. Los huecos solo admiten rutas, nunca expresiones; todo cálculo va en `renderVals()`.
 - Idiomas de la home: ES (texto de la plantilla), EN, CA, FR, AR y HE. `Component.DICT` (EN), `DICT_CA`, `DICT_FR`, `DICT_AR` y `DICT_HE` traducen por coincidencia exacta de texto. Al cambiar o añadir un texto en español, añade su clave en los cinco diccionarios.
 - Navegación interna por estado (`this.go('soluciones')`). El menú y el pie son enlaces `<a href>` a las páginas estáticas (`/soluciones`, `/proyectos`, `/empresa`, `/blog`, `/preguntas-frecuentes`, y `/en/...` en inglés) para que Google los siga; un clic normal hace `preventDefault` y abre la vista interna. No vuelvas a convertirlos en `<button>`.
 - La home lee `?lang=`, `?p=legal&t=aviso|privacidad|cookies` y `#auditoria`: las páginas estáticas enlazan así a la home.
@@ -34,6 +34,13 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Redis: `pres:<token>`, `presby:<email>`, `presall`, `presprov:<email>` (asignadas a cada proveedor), `presblob:<pathname>` (enlaces que comparten archivo), `presopens:<token>` (contador), `presopen:<token>` (últimas 100 aperturas), `presseen:<token>:<hash>` (30 min).
 - Límite de Vercel Hobby: 12 funciones por despliegue (cada archivo de `api/` sin `_` delante es una). Hay 11. `/api/login`, `/api/logout` y `/api/me` son una sola función, `api/session.js`, mediante reescrituras en `vercel.json`. Antes de añadir un endpoint, agrúpalo con otro si se supera el límite.
 - Pruebas: no hay suite en el repositorio. Los endpoints de acceso se probaron con un Redis simulado y el panel en Chromium; no se ha probado contra Vercel real.
+
+## Diseño del panel (`dashboard.dc.html`)
+- Colores solo con tokens CSS (`var(--surface)`, `--ink`, `--muted`, `--accent`, `--accent-ink`, `--on-accent`, `--solid`/`--on-solid`, `--ok`, `--warn`, `--danger` y sus `-soft`), definidos en el `<style>` del `<helmet>` para claro, oscuro (`data-theme="dark"`) y automático (`data-theme="auto"` + `prefers-color-scheme`). No escribas colores en hexadecimal en la plantilla ni en el script: rompe el modo oscuro.
+- Contraste comprobado: textos ≥ 4,5:1 sobre su superficie en ambos modos; bordes de campos con `--field` (≥ 3:1). `--accent` es fondo de botón (texto `--on-accent`); para texto y enlaces en color, `--accent-ink`.
+- Tema: `setTheme('light'|'dark'|'auto')`, guardado en `localStorage` (`advdash-theme`), selector Claro/Oscuro/Auto al pie del menú lateral.
+- Estructura con clases del `<helmet>`: `.app`, `.side` (menú lateral; barra superior en móvil < 960 px), `.nav-item` (`aria-current="page"`), `.main`, `.page-head` (título `pageTitle` y subtítulo `headSub` por sección). Iconos de las secciones en `Component.ICONS`, títulos en `Component.TITLES`.
+- Elementos guardados (presentaciones, desarrollos, envíos) en filas `.item` compactas: cabecera `.item-head` con `aria-expanded` y cuerpo `.item-body` al expandir. Estado en `state.exp` con `expRow(id)`; ids `p:<token>`, `d:<id>`, `m:<id>`.
 
 ## Central de desarrollos (Inicio y Desarrollos)
 - El panel (`/dashboard`) es la central de la empresa. Al entrar se abre **Inicio**: una tarjeta por cada parte habilitada (Desarrollos, Analítica, Presentaciones, Mailings, Usuarios y la web) con su cifra clave, y los desarrollos actualizados más recientemente. `loadHome()` carga lo necesario según los módulos del usuario.

@@ -9,116 +9,255 @@
 <x-dc>
 <helmet>
 <meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
 <title>Advantecnia · Central</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;background:#F4F7F8}
-body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color:#16374D;-webkit-font-smoothing:antialiased}
+/* Tokens de color: claro por defecto, oscuro con data-theme="dark" o con data-theme="auto" y el sistema en oscuro.
+   Contrastes de texto AA (4,5:1) sobre su superficie en ambos modos. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --surface-2:#F7F9FA; --sunken:#EDF2F4;
+  --border:#E0E7EA; --border-strong:#C6D3D9; --field:#7D8E99;
+  --ink:#16374D; --muted:#4F5E69; --subtle:#66757F;
+  --accent:#0A7A86; --accent-hover:#086570; --on-accent:#FFFFFF; --accent-ink:#0A6E79; --accent-soft:#E4F2F3;
+  --solid:#16374D; --on-solid:#FFFFFF;
+  --ok:#1B6B4A; --ok-soft:#E5F3EB; --warn:#7A4F00; --warn-soft:#FFF3DC; --warn-border:#EED39B;
+  --danger:#A63A2F; --danger-soft:#FBEBE9; --danger-border:#EBC3BD; --chart-2:#7FBFC6;
+  --shadow:0 1px 2px rgba(15,38,52,.05),0 6px 20px rgba(15,38,52,.05);
+  --side-bg:#16374D; --side-ink:#D5E3EA; --side-muted:#9DB6C3; --side-hover:rgba(255,255,255,.08); --side-active:#FFFFFF; --side-on-active:#16374D;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0B1319; --surface:#121D25; --surface-2:#16232D; --sunken:#0E1820;
+  --border:#22323D; --border-strong:#304552; --field:#5F7684;
+  --ink:#E5EDF2; --muted:#A3B5C1; --subtle:#8DA0AD;
+  --accent:#2CB1BD; --accent-hover:#4BC2CC; --on-accent:#05191C; --accent-ink:#5ACAD4; --accent-soft:#11313A;
+  --solid:#E5EDF2; --on-solid:#0B1319;
+  --ok:#66D3A2; --ok-soft:#10301F; --warn:#F1C76E; --warn-soft:#30250F; --warn-border:#5A4515;
+  --danger:#FF8E83; --danger-soft:#3A1816; --danger-border:#5E2823; --chart-2:#3F8E98;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+  --side-bg:#0E1820; --side-ink:#C9D7DF; --side-muted:#8DA0AD; --side-hover:rgba(255,255,255,.06); --side-active:#2CB1BD; --side-on-active:#05191C;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --bg:#0B1319; --surface:#121D25; --surface-2:#16232D; --sunken:#0E1820;
+    --border:#22323D; --border-strong:#304552; --field:#5F7684;
+    --ink:#E5EDF2; --muted:#A3B5C1; --subtle:#8DA0AD;
+    --accent:#2CB1BD; --accent-hover:#4BC2CC; --on-accent:#05191C; --accent-ink:#5ACAD4; --accent-soft:#11313A;
+    --solid:#E5EDF2; --on-solid:#0B1319;
+    --ok:#66D3A2; --ok-soft:#10301F; --warn:#F1C76E; --warn-soft:#30250F; --warn-border:#5A4515;
+    --danger:#FF8E83; --danger-soft:#3A1816; --danger-border:#5E2823; --chart-2:#3F8E98;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+    --side-bg:#0E1820; --side-ink:#C9D7DF; --side-muted:#8DA0AD; --side-hover:rgba(255,255,255,.06); --side-active:#2CB1BD; --side-on-active:#05191C;
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg)}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;transition:background-color .2s ease}
 *{box-sizing:border-box}
-a{color:#0E8C99}
-a:hover{color:#0B6F79}
+a{color:var(--accent-ink)}
+a:hover{color:var(--accent-hover)}
+input,select,textarea{background:var(--surface);color:var(--ink)}
+/* Bordes de campos con contraste 3:1 (WCAG 1.4.11) */
+input:not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea{border-color:var(--field) !important}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent) !important;box-shadow:0 0 0 3px var(--accent-soft)}
+section[style*="background:var(--surface)"]{box-shadow:var(--shadow)}
+.logo-dark{display:none}
+:root[data-theme="dark"] .logo-light{display:none} :root[data-theme="dark"] .logo-dark{display:block}
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"] .logo-light{display:none} :root[data-theme="auto"] .logo-dark{display:block} }
+
+/* Estructura: menú lateral fijo en escritorio, barra superior en móvil */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--side-bg) 248px,transparent 248px)}
+.side{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:22px;padding:22px 14px;background:var(--side-bg);color:var(--side-ink)}
+.side .brand{display:flex;padding:4px 10px}
+.side .brand img{width:150px;height:auto}
+.side-nav{display:grid;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--side-ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;transition:background .15s ease,color .15s ease}
+.nav-item:hover{background:var(--side-hover)}
+.nav-item[aria-current="page"]{background:var(--side-active);color:var(--side-on-active);font-weight:800}
+.nav-item svg{flex:none;opacity:.9}
+.side-foot{margin-top:auto;display:grid;gap:14px}
+.theme-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.07)}
+.theme-switch button{height:30px;border:0;border-radius:8px;background:transparent;color:var(--side-muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--side-active);color:var(--side-on-active)}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.who .av{flex:none;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;background:var(--side-active);color:var(--side-on-active);font-size:13px;font-weight:800}
+.who .nm{display:grid;min-width:0;font-size:13px;line-height:1.3}
+.who .nm strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .nm span{color:var(--side-muted);font-size:12px}
+.who button{margin-left:auto;flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--side-ink);cursor:pointer}
+.who button:hover{background:var(--side-hover)}
+.main{min-width:0;padding:28px clamp(16px,3vw,40px) 64px;display:grid;gap:20px;align-content:start;max-width:1320px;width:100%}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:4px}
+.page-head h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.page-head p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:960px){
+  .app{grid-template-columns:minmax(0,1fr);background:none}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px}
+  .side .brand img{width:118px}
+  .side-nav{order:3;flex:1 1 100%;min-width:0;display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .nav-item{width:auto;flex:none;height:36px;padding:0 12px;font-size:13px}
+  .side-foot{margin:0 0 0 auto;display:flex;align-items:center;gap:8px}
+  .theme-switch{grid-template-columns:repeat(3,auto)}
+  .theme-switch button{padding:0 8px;height:28px}
+  .who{padding:4px;background:transparent}
+  .who .av,.who .nm{display:none}
+  .main{padding-top:20px}
+  .page-head h1{font-size:23px}
+}
+
+/* Elementos guardados: compactos, se expanden al pulsar */
+.item{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.item-head{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.item-head:hover{background:var(--surface-2)}
+.item-head .chev{flex:none;margin-left:auto;transition:transform .18s ease;color:var(--muted)}
+.item-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.item-body{display:grid;gap:12px;padding:4px 14px 16px;border-top:1px solid var(--border);padding-top:14px}
+.item-title{display:grid;gap:2px;min-width:0}
+.item-title strong{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.item-title span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.badge{flex:none;height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.list{display:grid;gap:8px}
+section.list{box-shadow:none}
+.item-title{flex:1}
+.item-row{display:flex;align-items:center;gap:8px;padding-right:12px}
+.item-row .item-head{flex:1;min-width:0}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+
+/* Entrada */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:48px;background:linear-gradient(150deg,#16374D 0%,#0E4D5E 60%,#0A7A86 100%);color:#FFFFFF}
+.login-brand h2{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:14ch}
+.login-brand p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#D3E6EC;max-width:40ch}
+.login-brand ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:14px;color:#D3E6EC}
+.login-brand li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:999px;background:#A7B42C}
+.login-form{display:grid;place-items:center;padding:32px 20px;background:var(--bg)}
+@media (max-width:860px){ .login{grid-template-columns:1fr} .login-brand{padding:28px 24px} .login-brand ul{display:none} }
 </style>
 </helmet>
 
 <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
-<div style="min-height:100vh;display:grid;place-items:center;padding:24px">
-  <div style="width:100%;max-width:380px;background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:32px;display:grid;gap:20px">
-    <img src="assets/adv-logo-color.svg" alt="Advantecnia" style="width:170px;height:auto">
-    <div style="display:grid;gap:6px">
-      <h1 style="margin:0;font-size:22px;font-weight:800">Central Advantecnia</h1>
-      <p style="margin:0;font-size:14px;line-height:1.5;color:#55636E">Entra con tu email y tu contraseña para acceder a los desarrollos y herramientas de la empresa.</p>
+<div class="login">
+  <div class="login-brand">
+    <img src="assets/adv-logo-reverse.svg" alt="Advantecnia" style="width:170px;height:auto">
+    <div>
+      <h2>La central de trabajo de Advantecnia.</h2>
+      <p>Desarrollos, presentaciones, mailings y analítica de la web, en un solo sitio.</p>
     </div>
-    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email
-      <input ref="{{ emailRef }}" type="email" onKeyDown="{{ pwKey }}" autocomplete="username" style="height:44px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;color:#16374D">
-    </label>
-    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contraseña
-      <input ref="{{ pwRef }}" type="password" onKeyDown="{{ pwKey }}" autocomplete="current-password" style="height:44px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;color:#16374D">
-    </label>
-    <sc-if value="{{ hasPwErr }}" hint-placeholder-val="{{ false }}"><p style="margin:-8px 0 0;font-size:13px;color:#B4443A">{{ pwErr }}</p></sc-if>
-    <button onClick="{{ login }}" style="height:44px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:15px;cursor:pointer" style-hover="background:#0B6F79">Entrar</button>
-    <details style="font-size:13px;color:#55636E">
-      <summary style="cursor:pointer">Acceso de administración con clave</summary>
-      <div style="display:grid;gap:8px;margin-top:10px">
-        <input ref="{{ keyRef }}" type="password" autocomplete="off" placeholder="Clave de administración" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:#16374D">
-        <button onClick="{{ adminKey }}" style="height:36px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-weight:700;font-size:13px;cursor:pointer">Usar esta clave</button>
+    <ul>
+      <li>Presentaciones con enlace propio y seguimiento</li>
+      <li>Material compartido con proveedores</li>
+      <li>Registro de los desarrollos de la empresa</li>
+    </ul>
+  </div>
+  <div class="login-form">
+    <div style="width:100%;max-width:380px;display:grid;gap:20px">
+      <div style="display:grid;gap:6px">
+        <h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em">Entrar</h1>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">Usa el email y la contraseña de tu cuenta.</p>
       </div>
-    </details>
+      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email
+        <input ref="{{ emailRef }}" type="email" onKeyDown="{{ pwKey }}" autocomplete="username" style="height:46px;border:1px solid var(--border-strong);border-radius:10px;padding:0 14px;font:inherit;font-size:15px">
+      </label>
+      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contraseña
+        <input ref="{{ pwRef }}" type="password" onKeyDown="{{ pwKey }}" autocomplete="current-password" style="height:46px;border:1px solid var(--border-strong);border-radius:10px;padding:0 14px;font:inherit;font-size:15px">
+      </label>
+      <sc-if value="{{ hasPwErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-6px 0 0;padding:10px 12px;border-radius:10px;background:var(--danger-soft);font-size:13px;color:var(--danger)">{{ pwErr }}</p></sc-if>
+      <button onClick="{{ login }}" style="height:46px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;font-size:15px;cursor:pointer" style-hover="background:var(--accent-hover)">Entrar</button>
+      <details style="font-size:13px;color:var(--muted)">
+        <summary style="cursor:pointer">Acceso de administración con clave</summary>
+        <div style="display:grid;gap:8px;margin-top:10px">
+          <input ref="{{ keyRef }}" type="password" autocomplete="off" placeholder="Clave de administración" aria-label="Clave de administración" style="height:42px;border:1px solid var(--border-strong);border-radius:10px;padding:0 12px;font:inherit;font-size:14px">
+          <button onClick="{{ adminKey }}" style="height:38px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:13px;cursor:pointer">Usar esta clave</button>
+        </div>
+      </details>
+    </div>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ showMain }}" hint-placeholder-val="{{ true }}">
-<div style="max-width:1320px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 56px;display:grid;gap:20px">
-
-  <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-      <a href="/" style="display:flex"><img src="assets/adv-logo-color.svg" alt="Advantecnia" style="width:150px;height:auto"></a>
-      <span style="width:1px;height:30px;background:#CBD9DE"></span>
-      <div>
-        <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em">{{ headTitle }}</h1>
-        <p style="margin:2px 0 0;font-size:13px;color:#55636E">{{ headSub }}</p>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/" aria-label="Advantecnia, ir a la web"><img src="assets/adv-logo-reverse.svg" alt="Advantecnia"></a>
+    <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+      <nav class="side-nav" aria-label="Secciones del panel">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+          <button class="nav-item" onClick="{{ t.go }}" aria-current="{{ t.cur }}"><svg width="19" height="19" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="{{ t.icon }}"></path></svg><span>{{ t.label }}</span></button>
+        </sc-for>
+      </nav>
+    </sc-if>
+    <div class="side-foot">
+      <div class="theme-switch" role="group" aria-label="Apariencia">
+        <sc-for list="{{ themes }}" as="m" hint-placeholder-count="3">
+          <button type="button" onClick="{{ m.go }}" aria-pressed="{{ m.on }}" title="{{ m.title }}">{{ m.label }}</button>
+        </sc-for>
       </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
-        <nav aria-label="Secciones del panel" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:#FFFFFF;border:1px solid #E3E9EA">
-          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
-            <button onClick="{{ t.go }}" style="height:28px;padding:0 14px;border:0;border-radius:999px;background:{{ t.bg }};color:{{ t.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ t.label }}</button>
-          </sc-for>
-        </nav>
-      </sc-if>
       <sc-if value="{{ canLogout }}" hint-placeholder-val="{{ false }}">
-        <span style="font-size:13px;color:#55636E">{{ userLabel }}</span>
-        <button onClick="{{ logout }}" style="height:36px;padding:0 12px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:600;cursor:pointer" style-hover="color:#16374D">Salir</button>
+        <div class="who">
+          <span class="av" aria-hidden="true">{{ initials }}</span>
+          <span class="nm"><strong>{{ meName }}</strong><span>{{ meRole }}</span></span>
+          <button onClick="{{ logout }}" aria-label="Salir" title="Salir"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120 216a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8h64a8 8 0 0 1 0 16H56v160h56a8 8 0 0 1 8 8Zm109.66-93.66-40-40a8 8 0 0 0-11.32 11.32L204.69 120H112a8 8 0 0 0 0 16h92.69l-26.35 26.34a8 8 0 0 0 11.32 11.32l40-40a8 8 0 0 0 0-11.32Z"/></svg></button>
+        </div>
       </sc-if>
+    </div>
+  </aside>
+  <main class="main">
+  <header class="page-head">
+    <div>
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ headSub }}</p>
     </div>
   </header>
 
   <sc-if value="{{ showAnalytics }}" hint-placeholder-val="{{ true }}">
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-    <span style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E9EA;font-size:13px;font-weight:700">
-      <span style="width:8px;height:8px;border-radius:999px;background:#1F9D6B"></span>{{ liveTxt }}
+    <span style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:700">
+      <span style="width:8px;height:8px;border-radius:999px;background:var(--ok)"></span>{{ liveTxt }}
     </span>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-      <div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E9EA">
+      <div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--border)">
         <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4">
           <button onClick="{{ r.go }}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{ r.bg }};color:{{ r.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ r.label }}</button>
         </sc-for>
       </div>
-      <button onClick="{{ refresh }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#0B6F79">{{ refreshLabel }}</button>
-      <button onClick="{{ csv }}" style="height:36px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Exportar CSV</button>
+      <button onClick="{{ refresh }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">{{ refreshLabel }}</button>
+      <button onClick="{{ csv }}" style="height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Exportar CSV</button>
     </div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#55636E">
-    <span><strong style="color:#16374D;font-weight:700">Datos actualizados:</strong> {{ updatedTxt }}</span>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)">
+    <span><strong style="color:var(--ink);font-weight:700">Datos actualizados:</strong> {{ updatedTxt }}</span>
     <span>Actualización automática cada día a las 07:00 (hora de Madrid)</span>
     <span>Periodo: {{ periodTxt }}</span>
   </div>
 
   <sc-if value="{{ demo }}" hint-placeholder-val="{{ false }}">
-    <div style="padding:14px 18px;border-radius:12px;background:#FFF6E5;border:1px solid #F1D9A6;font-size:14px;line-height:1.5;color:#6B4A0E">Vista de ejemplo con datos ficticios. Los datos reales aparecen al publicar la web en Vercel con la base de datos conectada.</div>
+    <div style="padding:14px 18px;border-radius:12px;background:var(--warn-soft);border:1px solid var(--warn-border);font-size:14px;line-height:1.5;color:var(--warn)">Vista de ejemplo con datos ficticios. Los datos reales aparecen al publicar la web en Vercel con la base de datos conectada.</div>
   </sc-if>
   <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
-    <div style="padding:14px 18px;border-radius:12px;background:#FBEDEB;border:1px solid #EBC3BD;font-size:14px;line-height:1.5;color:#8A2F25">{{ err }}</div>
+    <div style="padding:14px 18px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-border);font-size:14px;line-height:1.5;color:var(--danger)">{{ err }}</div>
   </sc-if>
 
   <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px">
     <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="7">
-      <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:18px 18px 16px;display:grid;gap:6px;align-content:start">
-        <span style="font-size:13px;font-weight:600;color:#55636E">{{ k.label }}</span>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 16px;display:grid;gap:6px;align-content:start">
+        <span style="font-size:13px;font-weight:600;color:var(--muted)">{{ k.label }}</span>
         <span style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1">{{ k.value }}</span>
         <span style="font-size:12px;font-weight:600;color:{{ k.dc }}">{{ k.delta }}</span>
       </div>
     </sc-for>
   </section>
 
-  <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+  <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
       <h2 style="margin:0;font-size:16px;font-weight:800">{{ chartTitle }}</h2>
       <sc-if value="{{ showMetrics }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#F4F7F8">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--sunken)">
           <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="4">
             <button onClick="{{ m.go }}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
           </sc-for>
@@ -126,20 +265,20 @@ a:hover{color:#0B6F79}
       </sc-if>
     </div>
     <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px">
-      <div style="display:flex;flex-direction:column;justify-content:space-between;height:220px;font-size:11px;color:#55636E;text-align:right">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;height:220px;font-size:11px;color:var(--muted);text-align:right">
         <span>{{ chartMax }}</span><span>0</span>
       </div>
       <div style="display:grid;gap:6px;min-width:0">
-        <div style="display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:1px solid #E3E9EA">
+        <div style="display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:1px solid var(--border)">
           <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
             <div title="{{ b.tip }}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end">
-              <div style="width:100%;height:{{ b.h }}%;background:#0E8C99;border-radius:3px 3px 0 0" style-hover="background:#0B6F79"></div>
+              <div style="width:100%;height:{{ b.h }}%;background:var(--accent);border-radius:3px 3px 0 0" style-hover="background:var(--accent-hover)"></div>
             </div>
           </sc-for>
         </div>
         <div style="display:flex;gap:3px">
           <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
-            <span style="flex:1 1 0;min-width:0;font-size:11px;color:#55636E;white-space:nowrap;overflow:visible">{{ b.lab }}</span>
+            <span style="flex:1 1 0;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:visible">{{ b.lab }}</span>
           </sc-for>
         </div>
       </div>
@@ -147,49 +286,49 @@ a:hover{color:#0B6F79}
   </section>
 
   <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px">
-    <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
       <h2 style="margin:0;font-size:16px;font-weight:800">Conversiones</h2>
       <sc-for list="{{ convRows }}" as="r" hint-placeholder-count="4">
         <div style="display:grid;gap:6px">
           <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span style="font-weight:600">{{ r.label }}</span><strong style="font-weight:800">{{ r.disp }}</strong></div>
-          <div style="height:8px;border-radius:999px;background:#EEF3F5;overflow:hidden"><div style="height:100%;width:{{ r.w }}%;background:#0E8C99;border-radius:999px"></div></div>
+          <div style="height:8px;border-radius:999px;background:var(--sunken);overflow:hidden"><div style="height:100%;width:{{ r.w }}%;background:var(--accent);border-radius:999px"></div></div>
         </div>
       </sc-for>
     </div>
-    <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
       <h2 style="margin:0;font-size:16px;font-weight:800">Embudo de contacto</h2>
       <sc-for list="{{ funnel }}" as="r" hint-placeholder-count="4">
         <div style="display:grid;gap:6px">
-          <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span style="font-weight:600">{{ r.label }}</span><span><strong style="font-weight:800">{{ r.disp }}</strong> <span style="color:#55636E;font-size:12px">{{ r.share }}</span></span></div>
-          <div style="height:8px;border-radius:999px;background:#EEF3F5;overflow:hidden"><div style="height:100%;width:{{ r.w }}%;background:#16374D;border-radius:999px"></div></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span style="font-weight:600">{{ r.label }}</span><span><strong style="font-weight:800">{{ r.disp }}</strong> <span style="color:var(--muted);font-size:12px">{{ r.share }}</span></span></div>
+          <div style="height:8px;border-radius:999px;background:var(--sunken);overflow:hidden"><div style="height:100%;width:{{ r.w }}%;background:var(--solid);border-radius:999px"></div></div>
         </div>
       </sc-for>
     </div>
-    <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start">
       <h2 style="margin:0;font-size:16px;font-weight:800">Páginas vistas por hora del día</h2>
-      <div style="display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #E3E9EA">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--border)">
         <sc-for list="{{ hours }}" as="b" hint-placeholder-count="24">
-          <div title="{{ b.tip }}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end"><div style="width:100%;height:{{ b.h }}%;background:#7FBFC6;border-radius:2px 2px 0 0"></div></div>
+          <div title="{{ b.tip }}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end"><div style="width:100%;height:{{ b.h }}%;background:var(--chart-2);border-radius:2px 2px 0 0"></div></div>
         </sc-for>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:#55636E"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
     </div>
   </section>
 
   <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start">
     <sc-for list="{{ tables }}" as="t" hint-placeholder-count="12">
-      <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:10px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:10px">
         <div style="display:grid;gap:2px">
           <h2 style="margin:0;font-size:16px;font-weight:800">{{ t.title }}</h2>
-          <span style="font-size:12px;color:#55636E">{{ t.sub }}</span>
+          <span style="font-size:12px;color:var(--muted)">{{ t.sub }}</span>
         </div>
-        <sc-if value="{{ t.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#55636E">Sin datos en este periodo.</p></sc-if>
+        <sc-if value="{{ t.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">Sin datos en este periodo.</p></sc-if>
         <div style="display:grid;gap:4px">
           <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="5">
             <div style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:32px;padding:6px 10px;border-radius:6px;overflow:hidden">
-              <div style="position:absolute;left:0;top:0;bottom:0;width:{{ r.w }}%;background:#E7F3F4"></div>
+              <div style="position:absolute;left:0;top:0;bottom:0;width:{{ r.w }}%;background:var(--accent-soft)"></div>
               <span style="position:relative;font-size:13px;line-height:1.35;overflow-wrap:anywhere">{{ r.label }}</span>
-              <span style="position:relative;font-size:13px;font-weight:700;white-space:nowrap">{{ r.disp }} <span style="font-weight:500;color:#55636E;font-size:12px">{{ r.share }}</span></span>
+              <span style="position:relative;font-size:13px;font-weight:700;white-space:nowrap">{{ r.disp }} <span style="font-weight:500;color:var(--muted);font-size:12px">{{ r.share }}</span></span>
             </div>
           </sc-for>
         </div>
@@ -197,18 +336,18 @@ a:hover{color:#0B6F79}
     </sc-for>
   </section>
 
-  <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#55636E;max-width:760px">Medición propia sin cookies. No se guardan direcciones IP ni datos personales: cada visitante se cuenta con un identificador anónimo que cambia cada día. Las cifras de visitantes de varios días suman visitantes únicos de cada día.</p>
+  <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--muted);max-width:760px">Medición propia sin cookies. No se guardan direcciones IP ni datos personales: cada visitante se cuenta con un identificador anónimo que cambia cada día. Las cifras de visitantes de varios días suman visitantes únicos de cada día.</p>
   </sc-if>
 
   <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid {{ presFormBorder }};border-radius:16px;padding:20px;display:grid;gap:18px">
+    <section style="background:var(--surface);border:1px solid {{ presFormBorder }};border-radius:16px;padding:20px;display:grid;gap:18px">
       <div style="display:grid;gap:4px">
         <h2 style="margin:0;font-size:16px;font-weight:800">{{ presFormTitle }}</h2>
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">{{ presFormHelp }}</p>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">{{ presFormHelp }}</p>
       </div>
       <sc-if value="{{ presNeedsFile }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px;border:1.5px dashed #CBD9DE;border-radius:12px;background:#F8FAFB">
-          <label style="position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:#16374D;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px;border:1.5px dashed var(--border-strong);border-radius:12px;background:var(--surface-2)">
+          <label style="position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:var(--solid);color:var(--on-solid);font-size:14px;font-weight:700;cursor:pointer;overflow:hidden">
             <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0ZM93.66 77.66 120 51.31V144a8 8 0 0 0 16 0V51.31l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32Z"/></svg>
             Elegir archivo
             <input ref="{{ fileRef }}" type="file" accept="{{ presAccept }}" onChange="{{ presPick }}" aria-label="Archivo de la presentación" style="position:absolute;inset:0;opacity:0;cursor:pointer">
@@ -217,42 +356,42 @@ a:hover{color:#0B6F79}
         </div>
       </sc-if>
       <sc-if value="{{ presLinkMode }}" hint-placeholder-val="{{ false }}">
-        <p style="margin:0;padding:12px 14px;border-radius:10px;background:#EEF6F7;font-size:13px;line-height:1.5;overflow-wrap:anywhere">Archivo: <strong>{{ fromName }}</strong>. Ya está subido, no hace falta volver a subirlo.</p>
+        <p style="margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere">Archivo: <strong>{{ fromName }}</strong>. Ya está subido, no hace falta volver a subirlo.</p>
       </sc-if>
       <fieldset style="border:0;padding:0;margin:0;min-width:0">
         <legend style="padding:0;margin-bottom:10px;font-size:13px;font-weight:700">¿Para qué es? Puedes marcar más de una opción</legend>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
           <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kEmp.bd }};border-radius:12px;background:{{ kEmp.bg }};cursor:pointer">
-            <input ref="{{ kEmpRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
-            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Advantecnia</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Presentaciones de la empresa. Las ve todo el equipo y no caducan.</span></span>
+            <input ref="{{ kEmpRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Advantecnia</strong><span style="font-size:12px;line-height:1.45;color:var(--muted)">Presentaciones de la empresa. Las ve todo el equipo y no caducan.</span></span>
           </label>
           <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kProv.bd }};border-radius:12px;background:{{ kProv.bg }};cursor:pointer">
-            <input ref="{{ kProvRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
-            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Proveedores</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Solo la ven los proveedores que elijas, desde su acceso al panel.</span></span>
+            <input ref="{{ kProvRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Proveedores</strong><span style="font-size:12px;line-height:1.45;color:var(--muted)">Solo la ven los proveedores que elijas, desde su acceso al panel.</span></span>
           </label>
           <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kLink.bd }};border-radius:12px;background:{{ kLink.bg }};cursor:pointer">
-            <input ref="{{ kLinkRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
-            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Link único</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Un enlace para enviar, con fecha de caducidad y registro de aperturas.</span></span>
+            <input ref="{{ kLinkRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Link único</strong><span style="font-size:12px;line-height:1.45;color:var(--muted)">Un enlace para enviar, con fecha de caducidad y registro de aperturas.</span></span>
           </label>
         </div>
       </fieldset>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
-          <input ref="{{ presTitleRef }}" type="text" maxlength="120" placeholder="Por ejemplo: Catálogo SmartRoom 2027" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ presTitleRef }}" type="text" maxlength="120" placeholder="Por ejemplo: Catálogo SmartRoom 2027" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <sc-if value="{{ kLinkOn }}" hint-placeholder-val="{{ false }}">
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Caduca el
-            <input ref="{{ presExpRef }}" type="date" min="{{ todayIso }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+            <input ref="{{ presExpRef }}" type="date" min="{{ todayIso }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
           </label>
         </sc-if>
       </div>
       <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
-        <textarea ref="{{ presNotesRef }}" rows="3" maxlength="2000" placeholder="De qué trata, para qué sirve, a quién va dirigida…" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+        <textarea ref="{{ presNotesRef }}" rows="3" maxlength="2000" placeholder="De qué trata, para qué sirve, a quién va dirigida…" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
       </label>
       <sc-if value="{{ kProvOn }}" hint-placeholder-val="{{ false }}">
         <div style="display:grid;gap:8px">
           <span style="font-size:13px;font-weight:700">Proveedores que la verán</span>
-          <sc-if value="{{ noProviders }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Todavía no hay proveedores. Un administrador puede darlos de alta en Usuarios con el tipo de cuenta Proveedor.</p></sc-if>
+          <sc-if value="{{ noProviders }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Todavía no hay proveedores. Un administrador puede darlos de alta en Usuarios con el tipo de cuenta Proveedor.</p></sc-if>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <sc-for list="{{ provPick }}" as="m" hint-placeholder-count="2">
               <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
@@ -261,231 +400,251 @@ a:hover{color:#0B6F79}
         </div>
       </sc-if>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <button onClick="{{ uploadFile }}" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ uploadLabel }}</button>
-        <sc-if value="{{ presLinkMode }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cancelLinkFrom }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button></sc-if>
+        <button onClick="{{ uploadFile }}" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">{{ uploadLabel }}</button>
+        <sc-if value="{{ presLinkMode }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cancelLinkFrom }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button></sc-if>
       </div>
       <sc-if value="{{ hasUpMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ upMsgColor }};overflow-wrap:anywhere">{{ upMsg }}</p></sc-if>
     </section>
 
     <sc-if value="{{ hasPresMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ presMsgColor }};overflow-wrap:anywhere">{{ presMsg }}</p></sc-if>
 
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
-      <div style="display:grid;gap:4px">
-        <h2 style="margin:0;font-size:16px;font-weight:800">Presentaciones de Advantecnia</h2>
-        <p style="margin:0;font-size:13px;color:#55636E">{{ empCountTxt }}</p>
-      </div>
-      <sc-if value="{{ empEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones de la empresa. Súbelas arriba marcando Advantecnia.</p></sc-if>
-      <div style="display:grid">
-        <sc-for list="{{ empRows }}" as="p" hint-placeholder-count="3">
-          <div style="display:grid;gap:10px;padding:14px 0;border-top:1px solid #E3E9EA">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px">
-              <div style="display:grid;gap:2px;min-width:0">
-                <strong style="font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</strong>
-                <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
-                <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Crear link único</button>
-                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
-              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
-              </div>
-            </div>
-            <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
-                  <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                </label>
-                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
-                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
-                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                  </label>
-                </sc-if>
-              </div>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
-                <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
-              </label>
-              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
-                <div style="display:grid;gap:8px">
-                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
-              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
-            </sc-for>
-          </div>
-                </div>
-              </sc-if>
-              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
-                <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
-              </div>
-            </div>
-          </sc-if>
-          </div>
-        </sc-for>
-      </div>
-    </section>
-
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
-      <div style="display:grid;gap:4px">
-        <h2 style="margin:0;font-size:16px;font-weight:800">Proveedores</h2>
-        <p style="margin:0;font-size:13px;color:#55636E">{{ provCountTxt }}</p>
-      </div>
-      <sc-if value="{{ provEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones asignadas a proveedores. Súbelas arriba marcando Proveedores.</p></sc-if>
-      <div style="display:grid">
-        <sc-for list="{{ provRowsList }}" as="p" hint-placeholder-count="2">
-          <div style="display:grid;gap:10px;padding:14px 0;border-top:1px solid #E3E9EA">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px">
-              <div style="display:grid;gap:4px;min-width:0">
-                <strong style="font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</strong>
-                <div style="display:flex;flex-wrap:wrap;gap:6px">
-                  <sc-for list="{{ p.provs }}" as="v" hint-placeholder-count="2"><span style="height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:#EEF3F5;color:#16374D;font-size:12px;font-weight:700">{{ v.name }}</span></sc-for>
-                </div>
-                <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
-                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
-              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
-              </div>
-            </div>
-            <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
-                  <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                </label>
-                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
-                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
-                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                  </label>
-                </sc-if>
-              </div>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
-                <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
-              </label>
-              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
-                <div style="display:grid;gap:8px">
-                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
-              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
-            </sc-for>
-          </div>
-                </div>
-              </sc-if>
-              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
-                <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
-              </div>
-            </div>
-          </sc-if>
-          </div>
-        </sc-for>
-      </div>
-    </section>
-
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div style="display:grid;gap:4px">
-          <h2 style="margin:0;font-size:16px;font-weight:800">Links únicos</h2>
-          <p style="margin:0;font-size:13px;color:#55636E">{{ presCountTxt }}</p>
+          <h2 style="margin:0;font-size:17px;font-weight:800">Presentaciones de Advantecnia</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ empCountTxt }}</p>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">Buscar
-          <input type="search" onInput="{{ presSearch }}" placeholder="Título, destinatario…" style="height:36px;width:220px;max-width:100%;border:1px solid #CBD9DE;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:400;color:#16374D">
-        </label>
       </div>
-      <sc-if value="{{ presEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">{{ presEmptyTxt }}</p></sc-if>
-      <sc-for list="{{ presRows }}" as="p" hint-placeholder-count="2">
-        <article style="display:grid;gap:12px;padding:16px;border:1px solid #E3E9EA;border-radius:12px">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start">
-            <div style="display:grid;gap:2px;min-width:0">
-              <h3 style="margin:0;font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</h3>
-              <sc-if value="{{ p.hasTo }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:700;color:#16374D;overflow-wrap:anywhere">{{ p.to }}</span></sc-if>
-              <span style="font-size:12px;color:#55636E;overflow-wrap:anywhere">{{ p.meta }}</span>
-            </div>
-            <span style="height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:{{ p.stBg }};color:{{ p.stFg }};font-size:12px;font-weight:700;white-space:nowrap">{{ p.status }}</span>
+      <sc-if value="{{ empEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">Todavía no hay presentaciones de la empresa. Súbelas arriba marcando Advantecnia.</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ empRows }}" as="p" hint-placeholder-count="3">
+          <div class="item">
+          <div class="item-row">
+            <button class="item-head" onClick="{{ p.toggle }}" aria-expanded="{{ p.exp }}">
+              <span class="item-title"><strong>{{ p.title }}</strong><span>{{ p.sub }}</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#44525C">
-            <span>{{ p.lastTxt }}</span>
-            <sc-if value="{{ p.hasExp }}" hint-placeholder-val="{{ true }}"><span style="color:{{ p.expColor }};font-weight:600">{{ p.expTxt }}</span></sc-if>
-          </div>
-          <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;padding:10px 12px;border-radius:10px;background:#F4F7F8;font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
-          <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
-            <a href="{{ p.mailto }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:#0E8C99;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none" style-hover="background:#0B6F79">Enviar por email</a>
-            <button onClick="{{ p.toggleOpens }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">{{ p.opensLabel }}</button>
-            <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Otro enlace</button>
-            <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
-              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
-          </div>
-          <sc-if value="{{ p.showOpens }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;gap:6px;padding:12px;border-radius:10px;background:#F4F7F8">
-              <span style="font-size:13px;font-weight:700">Aperturas</span>
-              <sc-if value="{{ p.opensEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#55636E">{{ p.opensEmptyTxt }}</span></sc-if>
-              <sc-for list="{{ p.opensList }}" as="o" hint-placeholder-count="3"><span style="font-size:13px;line-height:1.5;color:#16374D">{{ o.txt }}</span></sc-for>
-            </div>
-          </sc-if>
-          <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
-                  <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                </label>
-                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
-                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
-                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                  </label>
-                </sc-if>
+          <sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
+              <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Crear link único</button>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button></sc-if>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
               </div>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
-                <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
-              </label>
-              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
-                <div style="display:grid;gap:8px">
-                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
-              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
-            </sc-for>
-          </div>
+              <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+                      <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                    </label>
+                    <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Caduca el
+                        <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                      </label>
+                    </sc-if>
+                  </div>
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+                    <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
+                  </label>
+                  <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;gap:8px">
+                      <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+                      <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+                    </sc-for>
+                  </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:var(--muted)">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                    <button onClick="{{ savePresEdit }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;height:38px;padding:0 16px" style-hover="background:var(--accent-hover)">Guardar cambios</button>
+                    <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button>
+                  </div>
                 </div>
               </sc-if>
-              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
-                <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
-              </div>
             </div>
           </sc-if>
-        </article>
-      </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:17px;font-weight:800">Proveedores</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ provCountTxt }}</p>
+        </div>
+      </div>
+      <sc-if value="{{ provEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">Todavía no hay presentaciones asignadas a proveedores. Súbelas arriba marcando Proveedores.</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ provRowsList }}" as="p" hint-placeholder-count="3">
+          <div class="item">
+          <div class="item-row">
+            <button class="item-head" onClick="{{ p.toggle }}" aria-expanded="{{ p.exp }}">
+              <span class="item-title"><strong>{{ p.title }}</strong><span>{{ p.sub }}</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
+          </div>
+          <sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ p.provs }}" as="v" hint-placeholder-count="2"><span class="badge" style="background:var(--sunken);color:var(--ink)">{{ v.name }}</span></sc-for>
+              </div>
+              <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
+              <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button></sc-if>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+              </div>
+              <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+                      <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                    </label>
+                    <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Caduca el
+                        <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                      </label>
+                    </sc-if>
+                  </div>
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+                    <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
+                  </label>
+                  <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;gap:8px">
+                      <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+                      <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+                    </sc-for>
+                  </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:var(--muted)">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                    <button onClick="{{ savePresEdit }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;height:38px;padding:0 16px" style-hover="background:var(--accent-hover)">Guardar cambios</button>
+                    <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:17px;font-weight:800">Links únicos</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ presCountTxt }}</p>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">Buscar
+          <input type="search" onInput="{{ presSearch }}" placeholder="Título, destinatario…" style="height:36px;width:220px;max-width:100%;border:1px solid var(--border-strong);border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:400;color:var(--ink)">
+        </label>
+      </div>
+      <sc-if value="{{ presEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">{{ presEmptyTxt }}</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ presRows }}" as="p" hint-placeholder-count="3">
+          <div class="item">
+          <button class="item-head" onClick="{{ p.toggle }}" aria-expanded="{{ p.exp }}">
+              <span class="item-title"><strong>{{ p.title }}</strong><span>{{ p.sub }}</span></span>
+              <span class="badge" style="background:{{ p.stBg }};color:{{ p.stFg }}">{{ p.status }}</span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+          <sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)">
+                <span>{{ p.lastTxt }}</span>
+                <sc-if value="{{ p.hasExp }}" hint-placeholder-val="{{ true }}"><span style="color:{{ p.expColor }};font-weight:700">{{ p.expTxt }}</span></sc-if>
+                <span>{{ p.meta }}</span>
+              </div>
+              <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--sunken);font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
+              <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
+                <a href="{{ p.mailto }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Enviar por email</a>
+                <button onClick="{{ p.toggleOpens }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ p.opensLabel }}</button>
+                <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Otro enlace</button>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button></sc-if>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+              </div>
+              <sc-if value="{{ p.showOpens }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:6px;padding:12px;border-radius:10px;background:var(--sunken)">
+                  <span style="font-size:13px;font-weight:700">Aperturas</span>
+                  <sc-if value="{{ p.opensEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--muted)">{{ p.opensEmptyTxt }}</span></sc-if>
+                  <sc-for list="{{ p.opensList }}" as="o" hint-placeholder-count="3"><span style="font-size:13px;line-height:1.5">{{ o.txt }}</span></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+                      <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                    </label>
+                    <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Caduca el
+                        <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                      </label>
+                    </sc-if>
+                  </div>
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+                    <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
+                  </label>
+                  <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;gap:8px">
+                      <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+                      <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+                    </sc-for>
+                  </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:var(--muted)">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                    <button onClick="{{ savePresEdit }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;height:38px;padding:0 16px" style-hover="background:var(--accent-hover)">Guardar cambios</button>
+                    <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+          </div>
+        </sc-for>
+      </div>
     </section>
   </sc-if>
 
   <sc-if value="{{ showProv }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
       <div style="display:grid;gap:4px">
         <h2 style="margin:0;font-size:18px;font-weight:800">Presentaciones de Advantecnia</h2>
-        <p style="margin:0;font-size:14px;line-height:1.5;color:#55636E">El material que Advantecnia ha compartido contigo. Cada presentación se abre en el navegador y se puede descargar.</p>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">El material que Advantecnia ha compartido contigo. Cada presentación se abre en el navegador y se puede descargar.</p>
       </div>
       <sc-if value="{{ hasPresMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ presMsgColor }};overflow-wrap:anywhere">{{ presMsg }}</p></sc-if>
-      <sc-if value="{{ provViewEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones compartidas contigo.</p></sc-if>
+      <sc-if value="{{ provViewEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">Todavía no hay presentaciones compartidas contigo.</p></sc-if>
     </section>
     <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start">
       <sc-for list="{{ provView }}" as="p" hint-placeholder-count="3">
-        <article style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+        <article style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
           <div style="display:grid;gap:2px">
             <h3 style="margin:0;font-size:16px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</h3>
-            <span style="font-size:12px;color:#55636E">{{ p.meta }}</span>
+            <span style="font-size:12px;color:var(--muted)">{{ p.meta }}</span>
           </div>
           <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <a href="{{ p.link }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#0E8C99;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none" style-hover="background:#0B6F79">Abrir presentación</a>
-            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
+            <a href="{{ p.link }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;text-decoration:none" style-hover="background:var(--accent-hover)">Abrir presentación</a>
+            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
           </div>
         </article>
       </sc-for>
@@ -493,108 +652,111 @@ a:hover{color:#0B6F79}
   </sc-if>
 
   <sc-if value="{{ showMail }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
       <div style="display:grid;gap:4px">
         <h2 style="margin:0;font-size:16px;font-weight:800">Nuevo mailing</h2>
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Se envía desde <strong style="color:#16374D">news@advantecnia.com</strong>. Cada correo lleva al final un enlace de baja que se respeta solo: quien se da de baja ya no recibe los siguientes envíos.</p>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Se envía desde <strong style="color:var(--ink)">news@advantecnia.com</strong>. Cada correo lleva al final un enlace de baja que se respeta solo: quien se da de baja ya no recibe los siguientes envíos.</p>
       </div>
       <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Asunto
-        <input ref="{{ mailSubjRef }}" type="text" placeholder="Por ejemplo: Novedades de primavera" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+        <input ref="{{ mailSubjRef }}" type="text" placeholder="Por ejemplo: Novedades de primavera" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
       </label>
       <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contenido en HTML
-        <textarea ref="{{ mailHtmlRef }}" rows="12" spellcheck="false" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+        <textarea ref="{{ mailHtmlRef }}" rows="12" spellcheck="false" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
       </label>
-      <p style="margin:-8px 0 0;font-size:12px;line-height:1.6;color:#55636E">Variables disponibles: nombre, email y baja. Se escriben entre dobles llaves. El enlace de baja se añade al final de cada correo de forma automática.</p>
+      <p style="margin:-8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)">Variables disponibles: nombre, email y baja. Se escriben entre dobles llaves. El enlace de baja se añade al final de cada correo de forma automática.</p>
 
-      <div style="display:grid;gap:8px;padding:14px 16px;border:1px dashed #CBD9DE;border-radius:12px">
+      <div style="display:grid;gap:8px;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px">
         <span style="font-size:13px;font-weight:700">Destinatarios desde Excel</span>
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Excel o CSV con una columna de email y otra de nombre. La primera fila puede ser de encabezados (Nombre, Email). Los duplicados y las direcciones dadas de baja se quitan al enviar.</p>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Excel o CSV con una columna de email y otra de nombre. La primera fila puede ser de encabezados (Nombre, Email). Los duplicados y las direcciones dadas de baja se quitan al enviar.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
           <input ref="{{ mailXlsRef }}" type="file" accept=".xlsx,.xls,.csv" style="font:inherit;font-size:14px">
-          <button onClick="{{ importExcel }}" style="height:36px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Subir destinatarios</button>
+          <button onClick="{{ importExcel }}" style="height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Subir destinatarios</button>
         </div>
-        <sc-if value="{{ hasRcpt }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:#16374D">{{ rcptTxt }}</p></sc-if>
+        <sc-if value="{{ hasRcpt }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:var(--ink)">{{ rcptTxt }}</p></sc-if>
       </div>
 
-      <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#16374D">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--ink)">
         <input ref="{{ mailHerRef }}" type="checkbox" style="width:16px;height:16px"> Incluir también a Heriberto (hsotos@advantecnia.com)
       </label>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Prueba a este email
-          <input ref="{{ mailTestRef }}" type="email" placeholder="tu@correo.com" style="height:40px;width:240px;max-width:100%;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ mailTestRef }}" type="email" placeholder="tu@correo.com" style="height:40px;width:240px;max-width:100%;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
-        <button onClick="{{ testMail }}" style="height:40px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Enviar prueba</button>
-        <button onClick="{{ previewMail }}" style="height:40px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Vista previa</button>
-        <button onClick="{{ sendMail }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ sendLabel }}</button>
+        <button onClick="{{ testMail }}" style="height:40px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar prueba</button>
+        <button onClick="{{ previewMail }}" style="height:40px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Vista previa</button>
+        <button onClick="{{ sendMail }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">{{ sendLabel }}</button>
       </div>
       <sc-if value="{{ hasMailMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ mailMsgColor }};overflow-wrap:anywhere">{{ mailMsg }}</p></sc-if>
-      <sc-if value="{{ hasMailProg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:#16374D">{{ mailProg }}</p></sc-if>
+      <sc-if value="{{ hasMailProg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:var(--ink)">{{ mailProg }}</p></sc-if>
       <sc-if value="{{ hasPreview }}" hint-placeholder-val="{{ false }}">
         <div style="display:grid;gap:6px">
           <span style="font-size:13px;font-weight:700">Vista previa</span>
-          <iframe ref="{{ previewRef }}" sandbox="" title="Vista previa del mailing" style="width:100%;height:460px;border:1px solid #E3E9EA;border-radius:12px;background:#FFFFFF"></iframe>
+          <iframe ref="{{ previewRef }}" sandbox="" title="Vista previa del mailing" style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"></iframe>
         </div>
       </sc-if>
     </section>
 
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
       <h2 style="margin:0;font-size:16px;font-weight:800">Envíos</h2>
-      <sc-if value="{{ mailEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay envíos.</p></sc-if>
+      <sc-if value="{{ mailEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">Todavía no hay envíos.</p></sc-if>
+      <div class="list">
       <sc-for list="{{ mailRows }}" as="c" hint-placeholder-count="3">
-        <div style="display:grid;gap:8px;padding:14px 16px;border:1px solid #E3E9EA;border-radius:12px">
-          <div style="display:grid;gap:2px">
-            <strong style="font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ c.subject }}</strong>
-            <span style="font-size:12px;color:#55636E">{{ c.meta }}</span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <span style="font-size:12px;font-weight:700;color:{{ c.stColor }}">{{ c.status }}</span>
-            <button onClick="{{ c.showErr }}" style="height:34px;padding:0 12px;border:0;background:none;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#0E8C99">Ver errores</button>
-            <sc-if value="{{ c.canResume }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.resume }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Reanudar envío</button></sc-if>
-          </div>
+        <div class="item">
+          <button class="item-head" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}">
+            <span class="item-title"><strong>{{ c.subject }}</strong><span>{{ c.short }}</span></span>
+            <span class="badge" style="background:var(--sunken);color:{{ c.stColor }}">{{ c.status }}</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+          </button>
+          <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <span style="font-size:13px;color:var(--muted)">{{ c.meta }}</span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button onClick="{{ c.showErr }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Ver errores</button>
+                <sc-if value="{{ c.canResume }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.resume }}" style="height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Reanudar envío</button></sc-if>
+              </div>
+            </div>
+          </sc-if>
         </div>
       </sc-for>
-      <sc-if value="{{ hasMailErr }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#55636E;overflow-wrap:anywhere">{{ mailErr }}</p></sc-if>
+      </div>
+      <sc-if value="{{ hasMailErr }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere">{{ mailErr }}</p></sc-if>
     </section>
   </sc-if>
 
   <sc-if value="{{ showHome }}" hint-placeholder-val="{{ false }}">
-    <section style="display:grid;gap:4px">
-      <h2 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em">{{ hello }}</h2>
-      <p style="margin:0;font-size:14px;line-height:1.5;color:#55636E">Todo lo que desarrollamos y usamos en Advantecnia, en un solo sitio.</p>
-    </section>
 
     <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">
       <sc-for list="{{ hubCards }}" as="h" hint-placeholder-count="5">
-        <div style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px;align-content:space-between">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:space-between">
           <div style="display:grid;gap:6px">
-            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0B6F79">{{ h.kicker }}</span>
+            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-hover)">{{ h.kicker }}</span>
             <h3 style="margin:0;font-size:17px;font-weight:800">{{ h.title }}</h3>
-            <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">{{ h.desc }}</p>
+            <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">{{ h.desc }}</p>
           </div>
           <div style="display:grid;gap:2px">
             <span style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere">{{ h.value }}</span>
-            <span style="font-size:12px;font-weight:600;color:#55636E">{{ h.sub }}</span>
+            <span style="font-size:12px;font-weight:600;color:var(--muted)">{{ h.sub }}</span>
           </div>
           <sc-if value="{{ h.isTab }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ h.go }}" style="justify-self:start;height:36px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">{{ h.cta }}</button>
+            <button onClick="{{ h.go }}" style="justify-self:start;height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ h.cta }}</button>
           </sc-if>
           <sc-if value="{{ h.isLink }}" hint-placeholder-val="{{ false }}">
-            <a href="{{ h.href }}" target="_blank" rel="noopener" style="justify-self:start;display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:#0E8C99;color:#0E8C99">{{ h.cta }}</a>
+            <a href="{{ h.href }}" target="_blank" rel="noopener" style="justify-self:start;display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ h.cta }}</a>
           </sc-if>
         </div>
       </sc-for>
     </section>
 
     <sc-if value="{{ homeDevs }}" hint-placeholder-val="{{ true }}">
-      <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
           <div style="display:grid;gap:4px">
             <h2 style="margin:0;font-size:16px;font-weight:800">Desarrollos recientes</h2>
-            <p style="margin:0;font-size:13px;color:#55636E">{{ devCountTxt }}</p>
+            <p style="margin:0;font-size:13px;color:var(--muted)">{{ devCountTxt }}</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button onClick="{{ newDevFromHome }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#0B6F79">Nuevo desarrollo</button>
-            <button onClick="{{ goDevs }}" style="height:36px;padding:0 16px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Ver todos</button>
+            <button onClick="{{ newDevFromHome }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Nuevo desarrollo</button>
+            <button onClick="{{ goDevs }}" style="height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Ver todos</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -602,13 +764,13 @@ a:hover{color:#0B6F79}
             <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:{{ s.bg }};color:{{ s.fg }};font-size:12px;font-weight:700">{{ s.label }} <strong style="font-weight:800">{{ s.n }}</strong></span>
           </sc-for>
         </div>
-        <sc-if value="{{ devRecentEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay desarrollos registrados. Añade el primero para que todo el equipo lo tenga a mano.</p></sc-if>
+        <sc-if value="{{ devRecentEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">Todavía no hay desarrollos registrados. Añade el primero para que todo el equipo lo tenga a mano.</p></sc-if>
         <div style="display:grid;gap:8px">
           <sc-for list="{{ devRecent }}" as="d" hint-placeholder-count="4">
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid #E3E9EA;border-radius:12px">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:12px">
               <strong style="font-size:14px;font-weight:800;overflow-wrap:anywhere">{{ d.name }}</strong>
               <span style="justify-self:end;height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:{{ d.stBg }};color:{{ d.stFg }};font-size:12px;font-weight:700;white-space:nowrap">{{ d.stLabel }}</span>
-              <span style="grid-column:1 / -1;font-size:12px;line-height:1.5;color:#55636E;overflow-wrap:anywhere">{{ d.line }}</span>
+              <span style="grid-column:1 / -1;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere">{{ d.line }}</span>
             </div>
           </sc-for>
         </div>
@@ -617,39 +779,39 @@ a:hover{color:#0B6F79}
   </sc-if>
 
   <sc-if value="{{ showDevs }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div style="display:grid;gap:4px">
           <h2 style="margin:0;font-size:16px;font-weight:800">Desarrollos de la empresa</h2>
-          <p style="margin:0;font-size:13px;color:#55636E">{{ devCountTxt }}</p>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ devCountTxt }}</p>
         </div>
-        <button onClick="{{ newDev }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#0B6F79">Nuevo desarrollo</button>
+        <button onClick="{{ newDev }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Nuevo desarrollo</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:#F4F7F8">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:var(--sunken)">
           <sc-for list="{{ devFilters }}" as="f" hint-placeholder-count="6">
             <button onClick="{{ f.go }}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ f.label }} · {{ f.n }}</button>
           </sc-for>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">Buscar
-          <input type="search" onInput="{{ devSearch }}" placeholder="Nombre, responsable…" style="height:36px;width:220px;max-width:100%;border:1px solid #CBD9DE;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:400;color:#16374D">
+          <input type="search" onInput="{{ devSearch }}" placeholder="Nombre, responsable…" style="height:36px;width:220px;max-width:100%;border:1px solid var(--border-strong);border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:400;color:var(--ink)">
         </label>
       </div>
       <sc-if value="{{ hasDevMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ devMsgColor }};overflow-wrap:anywhere">{{ devMsg }}</p></sc-if>
     </section>
 
     <sc-if value="{{ showDevForm }}" hint-placeholder-val="{{ false }}">
-      <section style="background:#FFFFFF;border:1px solid #0E8C99;border-radius:16px;padding:20px;display:grid;gap:16px">
+      <section style="background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:20px;display:grid;gap:16px">
         <div style="display:grid;gap:4px">
           <h2 style="margin:0;font-size:16px;font-weight:800">{{ devFormTitle }}</h2>
-          <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Lo ve todo el equipo con acceso a Desarrollos. Solo el nombre es obligatorio.</p>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Lo ve todo el equipo con acceso a Desarrollos. Solo el nombre es obligatorio.</p>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre
-            <input ref="{{ devNameRef }}" type="text" maxlength="100" placeholder="Por ejemplo: App NurIA para enfermería" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+            <input ref="{{ devNameRef }}" type="text" maxlength="100" placeholder="Por ejemplo: App NurIA para enfermería" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
           </label>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Estado
-            <select ref="{{ devStatusRef }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF">
+            <select ref="{{ devStatusRef }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
               <option value="idea">Idea</option>
               <option value="desarrollo">En desarrollo</option>
               <option value="pruebas">En pruebas</option>
@@ -658,7 +820,7 @@ a:hover{color:#0B6F79}
             </select>
           </label>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Área
-            <select ref="{{ devAreaRef }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF">
+            <select ref="{{ devAreaRef }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
               <option value="interno">Herramienta interna</option>
               <option value="producto">Producto</option>
               <option value="web">Web</option>
@@ -666,88 +828,90 @@ a:hover{color:#0B6F79}
             </select>
           </label>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Responsable
-            <input ref="{{ devOwnerRef }}" type="text" maxlength="80" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+            <input ref="{{ devOwnerRef }}" type="text" maxlength="80" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
           </label>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Enlace
-            <input ref="{{ devUrlRef }}" type="url" placeholder="https://" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+            <input ref="{{ devUrlRef }}" type="url" placeholder="https://" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
           </label>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Repositorio
-            <input ref="{{ devRepoRef }}" type="url" placeholder="https://github.com/…" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+            <input ref="{{ devRepoRef }}" type="url" placeholder="https://github.com/…" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
           </label>
         </div>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Próximo paso
-          <input ref="{{ devNextRef }}" type="text" maxlength="240" placeholder="Por ejemplo: probar con el Hospital de Salamanca" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ devNextRef }}" type="text" maxlength="240" placeholder="Por ejemplo: probar con el Hospital de Salamanca" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
-          <textarea ref="{{ devSummaryRef }}" rows="4" maxlength="1200" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+          <textarea ref="{{ devSummaryRef }}" rows="4" maxlength="1200" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
         </label>
-        <sc-if value="{{ hasDevFormMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#B4443A">{{ devFormMsg }}</p></sc-if>
+        <sc-if value="{{ hasDevFormMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--danger)">{{ devFormMsg }}</p></sc-if>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <button onClick="{{ saveDev }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ devSaveLabel }}</button>
-          <button onClick="{{ cancelDev }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
+          <button onClick="{{ saveDev }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">{{ devSaveLabel }}</button>
+          <button onClick="{{ cancelDev }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button>
         </div>
       </section>
     </sc-if>
 
     <sc-if value="{{ devListEmpty }}" hint-placeholder-val="{{ false }}">
-      <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:24px">
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#55636E">{{ devEmptyTxt }}</p>
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px">
+        <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted)">{{ devEmptyTxt }}</p>
       </section>
     </sc-if>
-    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start">
+    <section class="list">
       <sc-for list="{{ devRows }}" as="d" hint-placeholder-count="4">
-        <article style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:12px">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start">
-            <div style="display:grid;gap:2px;min-width:0">
-              <h3 style="margin:0;font-size:16px;font-weight:800;overflow-wrap:anywhere">{{ d.name }}</h3>
-              <span style="font-size:12px;color:#55636E;overflow-wrap:anywhere">{{ d.meta }}</span>
-            </div>
-            <span style="height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:{{ d.stBg }};color:{{ d.stFg }};font-size:12px;font-weight:700;white-space:nowrap">{{ d.stLabel }}</span>
-          </div>
-          <sc-if value="{{ d.hasSummary }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ d.summary }}</p></sc-if>
-          <sc-if value="{{ d.hasNext }}" hint-placeholder-val="{{ true }}">
-            <div style="display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:#F4F7F8">
-              <span style="font-size:12px;font-weight:700;color:#55636E">Próximo paso</span>
-              <span style="font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{ d.next }}</span>
+        <div class="item">
+          <button class="item-head" onClick="{{ d.toggle }}" aria-expanded="{{ d.exp }}">
+            <span class="item-title"><strong>{{ d.name }}</strong><span>{{ d.meta }}</span></span>
+            <span class="badge" style="background:{{ d.stBg }};color:{{ d.stFg }}">{{ d.stLabel }}</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+          </button>
+          <sc-if value="{{ d.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <sc-if value="{{ d.hasSummary }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ d.summary }}</p></sc-if>
+              <sc-if value="{{ d.hasNext }}" hint-placeholder-val="{{ true }}">
+                <div style="display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--sunken)">
+                  <span style="font-size:12px;font-weight:700;color:var(--muted)">Próximo paso</span>
+                  <span style="font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{ d.next }}</span>
+                </div>
+              </sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <sc-if value="{{ d.hasUrl }}" hint-placeholder-val="{{ true }}"><a href="{{ d.url }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;text-decoration:none" style-hover="background:var(--accent-hover)">Abrir</a></sc-if>
+                <sc-if value="{{ d.hasRepo }}" hint-placeholder-val="{{ false }}"><a href="{{ d.repo }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">Repositorio</a></sc-if>
+                <button onClick="{{ d.edit }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button>
+                <sc-if value="{{ d.canDel }}" hint-placeholder-val="{{ false }}"><button onClick="{{ d.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+              </div>
+              <span style="font-size:12px;color:var(--muted)">{{ d.updated }}</span>
             </div>
           </sc-if>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <sc-if value="{{ d.hasUrl }}" hint-placeholder-val="{{ true }}"><a href="{{ d.url }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:#0E8C99;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none" style-hover="background:#0B6F79">Abrir</a></sc-if>
-            <sc-if value="{{ d.hasRepo }}" hint-placeholder-val="{{ false }}"><a href="{{ d.repo }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:#0E8C99;color:#0E8C99">Repositorio</a></sc-if>
-            <button onClick="{{ d.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button>
-            <sc-if value="{{ d.canDel }}" hint-placeholder-val="{{ false }}"><button onClick="{{ d.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
-          </div>
-          <span style="font-size:12px;color:#55636E">{{ d.updated }}</span>
-        </article>
+        </div>
       </sc-for>
     </section>
   </sc-if>
 
   <sc-if value="{{ showNoMods }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:24px;display:grid;gap:8px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;display:grid;gap:8px">
       <h2 style="margin:0;font-size:16px;font-weight:800">Todavía no tienes partes habilitadas</h2>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#55636E">El administrador irá activando las partes de la plataforma según las necesite. Cuando se habilite una, aparecerá aquí.</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted)">El administrador irá activando las partes de la plataforma según las necesite. Cuando se habilite una, aparecerá aquí.</p>
     </section>
   </sc-if>
 
   <sc-if value="{{ showUsers }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
       <div style="display:grid;gap:4px">
         <h2 style="margin:0;font-size:16px;font-weight:800">Crear una cuenta</h2>
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">La contraseña inicial son al menos 10 caracteres. Compártela con la persona por un canal seguro y pídele que la cambie cuando pueda.</p>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">La contraseña inicial son al menos 10 caracteres. Compártela con la persona por un canal seguro y pídele que la cambie cuando pueda.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email
-          <input ref="{{ nuEmailRef }}" type="email" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ nuEmailRef }}" type="email" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre o empresa
-          <input ref="{{ nuNameRef }}" type="text" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ nuNameRef }}" type="text" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contraseña inicial
-          <input ref="{{ nuPwRef }}" type="text" autocomplete="off" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+          <input ref="{{ nuPwRef }}" type="text" autocomplete="off" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cuenta
-          <select ref="{{ nuRoleRef }}" onChange="{{ nuRoleChange }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
+          <select ref="{{ nuRoleRef }}" onChange="{{ nuRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
         </label>
       </div>
       <sc-if value="{{ nuNotProv }}" hint-placeholder-val="{{ true }}">
@@ -755,62 +919,63 @@ a:hover{color:#0B6F79}
         <span style="font-size:13px;font-weight:700">Partes habilitadas</span>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <sc-for list="{{ newModRows }}" as="m" hint-placeholder-count="2">
-            <button onClick="{{ m.toggle }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            <button onClick="{{ m.toggle }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
           </sc-for>
         </div>
       </div>
       </sc-if>
-      <sc-if value="{{ nuIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-radius:10px;background:#EEF6F7;font-size:13px;line-height:1.5">Un proveedor entra al panel con su email y contraseña y solo ve las presentaciones que le asignéis en Presentaciones, bloque Proveedores. No tiene acceso a ninguna otra parte.</p></sc-if>
+      <sc-if value="{{ nuIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.5">Un proveedor entra al panel con su email y contraseña y solo ve las presentaciones que le asignéis en Presentaciones, bloque Proveedores. No tiene acceso a ninguna otra parte.</p></sc-if>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-        <button onClick="{{ createUser }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ createLabel }}</button>
+        <button onClick="{{ createUser }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">{{ createLabel }}</button>
       </div>
     </section>
 
-    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:12px">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:12px">
       <h2 style="margin:0;font-size:16px;font-weight:800">Cuentas</h2>
       <sc-if value="{{ hasUserMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ userMsgColor }};overflow-wrap:anywhere">{{ userMsg }}</p></sc-if>
       <sc-for list="{{ usersRows }}" as="u" hint-placeholder-count="3">
-        <button onClick="{{ u.sel }}" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid {{ u.border }};border-radius:12px;background:{{ u.bg }};text-align:left;font:inherit;color:#16374D;cursor:pointer">
+        <button onClick="{{ u.sel }}" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid {{ u.border }};border-radius:12px;background:{{ u.bg }};text-align:left;font:inherit;color:var(--ink);cursor:pointer">
           <span style="display:grid;gap:2px;min-width:0">
             <strong style="font-size:14px;font-weight:800">{{ u.name }}</strong>
-            <span style="font-size:13px;color:#55636E;overflow-wrap:anywhere">{{ u.email }}</span>
+            <span style="font-size:13px;color:var(--muted);overflow-wrap:anywhere">{{ u.email }}</span>
           </span>
-          <span style="font-size:12px;color:#55636E">{{ u.role }} · {{ u.mods }}</span>
+          <span style="font-size:12px;color:var(--muted)">{{ u.role }} · {{ u.mods }}</span>
         </button>
       </sc-for>
     </section>
 
     <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
-      <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
         <div style="display:grid;gap:2px">
           <h2 style="margin:0;font-size:16px;font-weight:800">{{ selName }}</h2>
-          <span style="font-size:13px;color:#55636E;overflow-wrap:anywhere">{{ selEmail }} · {{ selRoleTxt }} · alta {{ selCreated }}</span>
+          <span style="font-size:13px;color:var(--muted);overflow-wrap:anywhere">{{ selEmail }} · {{ selRoleTxt }} · alta {{ selCreated }}</span>
         </div>
         <label style="display:grid;gap:6px;max-width:260px;font-size:13px;font-weight:700">Tipo de cuenta
-          <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
+          <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
         </label>
-        <sc-if value="{{ selIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Proveedor: solo ve las presentaciones que tiene asignadas. No tiene partes del panel.</p></sc-if>
+        <sc-if value="{{ selIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Proveedor: solo ve las presentaciones que tiene asignadas. No tiene partes del panel.</p></sc-if>
         <sc-if value="{{ selNotProv }}" hint-placeholder-val="{{ true }}">
         <div style="display:grid;gap:8px">
           <span style="font-size:13px;font-weight:700">Partes habilitadas</span>
-          <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Marca lo que esta persona puede ver. Lo verá al recargar el panel.</p>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Marca lo que esta persona puede ver. Lo verá al recargar el panel.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <sc-for list="{{ modRows }}" as="m" hint-placeholder-count="2">
-              <button onClick="{{ m.toggle }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+              <button onClick="{{ m.toggle }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
             </sc-for>
           </div>
-          <sc-if value="{{ hasAdminNote }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#55636E">Es administrador: tiene acceso a todas las partes, las casillas no le afectan.</p></sc-if>
+          <sc-if value="{{ hasAdminNote }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">Es administrador: tiene acceso a todas las partes, las casillas no le afectan.</p></sc-if>
         </div>
         </sc-if>
         <sc-if value="{{ hasUserMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ userMsgColor }};overflow-wrap:anywhere">{{ userMsg }}</p></sc-if>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <button onClick="{{ saveMods }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
-          <button onClick="{{ selPw }}" style="height:36px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Cambiar contraseña</button>
-          <button onClick="{{ selDel }}" style="height:36px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Eliminar cuenta</button>
+          <button onClick="{{ saveMods }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar cambios</button>
+          <button onClick="{{ selPw }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Cambiar contraseña</button>
+          <button onClick="{{ selDel }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Eliminar cuenta</button>
         </div>
       </section>
     </sc-if>
   </sc-if>
+  </main>
 </div>
 </sc-if>
 
@@ -818,6 +983,8 @@ a:hover{color:#0B6F79}
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = {
+    exp: {},
+    theme: (() => { try { return localStorage.getItem('advdash-theme') || 'auto'; } catch (e) { return 'auto'; } })(),
     key: null, me: null, checking: true, login: false, tab: 'home', pwErr: '',
     range: 30, metric: 'v', data: null, loading: true, err: '', demo: false, refreshing: false,
     pres: [], presMsg: '', presOk: true, uploading: false, upMsg: '', upOk: true, presQ: '', presEdit: null, presOpensFor: null, presOpens: null, linkFrom: null, providers: [], provSel: [], peProv: [], presFile: null, kinds: { empresa: false, proveedor: false, link: false }, nuRole: 'user', selRole: 'user',
@@ -860,6 +1027,7 @@ class Component extends DCLogic {
   devSummaryRef = React.createRef();
 
   componentDidMount() {
+    this.applyTheme(this.state.theme);
     if (/[?&]demo=1/.test(location.search)) return this.setDemo();
     let k = null;
     try { k = localStorage.getItem('advdash-key'); } catch (e) {}
@@ -940,6 +1108,18 @@ class Component extends DCLogic {
     try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
     try { localStorage.removeItem('advdash-key'); } catch (e) {}
     this.setState({ key: null, login: true, me: null, data: null, pres: [], users: [], devs: [], devsLoaded: false, devEdit: null, mailCamps: [], mailLoaded: false, presLoaded: false, usersLoaded: false, pwErr: '', tab: 'home' });
+  }
+
+  // Elementos guardados: compactos por defecto; se expanden al pulsar su cabecera.
+  toggleExp(id) { const e = Object.assign({}, this.state.exp); e[id] = !e[id]; this.setState({ exp: e }); }
+  expRow(id, force) { const open = !!this.state.exp[id] || !!force; return { open, exp: open ? 'true' : 'false', toggle: () => this.toggleExp(id) }; }
+
+  // Apariencia: 'light', 'dark' o 'auto' (sigue al sistema). Se guarda solo en este navegador.
+  applyTheme(t) { try { document.documentElement.setAttribute('data-theme', t || 'auto'); } catch (e) {} }
+  setTheme(t) {
+    try { localStorage.setItem('advdash-theme', t); } catch (e) {}
+    this.applyTheme(t);
+    this.setState({ theme: t });
   }
 
   setTab(t) {
@@ -1083,7 +1263,7 @@ class Component extends DCLogic {
     const p = this.state.pres.find(x => x.token === token);
     if (!p) return;
     const open = this.state.presEdit !== token;
-    this.setState({ presEdit: open ? token : null, peProv: (p.providers || []).slice(), presMsg: '' }, () => {
+    this.setState({ presEdit: open ? token : null, peProv: (p.providers || []).slice(), presMsg: '', exp: Object.assign({}, this.state.exp, { ['p:' + token]: true }) }, () => {
       const set = (r, v) => { if (r.current) r.current.value = v || ''; };
       set(this.peTitleRef, p.title); set(this.peExpRef, p.expires); set(this.peNotesRef, p.notes);
     });
@@ -1287,13 +1467,23 @@ class Component extends DCLogic {
     }
   }
 
+  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', none: 'Central Advantecnia' };
+  static ICONS = {
+    home: 'M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52h-48v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120Z',
+    devs: 'M69.12 94.15 28.5 128l40.62 33.85a8 8 0 1 1-10.24 12.29l-48-40a8 8 0 0 1 0-12.29l48-40a8 8 0 0 1 10.24 12.3Zm176 27.7-48-40a8 8 0 1 0-10.24 12.3L227.5 128l-40.62 33.85a8 8 0 1 0 10.24 12.29l48-40a8 8 0 0 0 0-12.29ZM162.73 32.48a8 8 0 0 0-10.25 4.79l-64 176a8 8 0 0 0 4.79 10.26A8.14 8.14 0 0 0 96 224a8 8 0 0 0 7.52-5.27l64-176a8 8 0 0 0-4.79-10.25Z',
+    analytics: 'M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16ZM160 48h40v152h-40Zm-56 48h40v104h-40Zm-48 48h32v56H56Z',
+    pres: 'M216 40h-80V24a8 8 0 0 0-16 0v16H40a16 16 0 0 0-16 16v120a16 16 0 0 0 16 16h39.36l-21.61 27a8 8 0 0 0 12.5 10l29.59-37h56.32l29.59 37a8 8 0 1 0 12.5-10l-21.61-27H216a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm0 136H40V56h176Z',
+    mailings: 'M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.71a8 8 0 0 0 10.82 0L216 74.19V192Z',
+    users: 'M117.25 157.92a60 60 0 1 0-66.5 0 95.83 95.83 0 0 0-47.22 37.71 8 8 0 1 0 13.4 8.74 80 80 0 0 1 134.14 0 8 8 0 0 0 13.4-8.74 95.83 95.83 0 0 0-47.22-37.71ZM40 108a44 44 0 1 1 44 44 44.05 44.05 0 0 1-44-44Zm210.14 98.7a8 8 0 0 1-11.07-2.33A79.83 79.83 0 0 0 172 168a8 8 0 0 1 0-16 44 44 0 1 0-16.34-84.87 8 8 0 1 1-5.94-14.85 60 60 0 0 1 55.53 105.64 95.83 95.83 0 0 1 47.22 37.71 8 8 0 0 1-2.33 11.07Z'
+  };
+
   // Estados y áreas del registro. Colores de texto con contraste AA sobre su fondo.
   static DEV_STATUS = [
-    { k: 'idea', label: 'Idea', bg: '#EEF3F5', fg: '#44525C' },
-    { k: 'desarrollo', label: 'En desarrollo', bg: '#E7F3F4', fg: '#0B5F68' },
-    { k: 'pruebas', label: 'En pruebas', bg: '#FFF6E5', fg: '#7A4F00' },
-    { k: 'produccion', label: 'En producción', bg: '#E8F5EE', fg: '#1B6B4A' },
-    { k: 'pausado', label: 'Pausado', bg: '#FBEDEB', fg: '#8A2F25' }
+    { k: 'idea', label: 'Idea', bg: 'var(--sunken)', fg: 'var(--muted)' },
+    { k: 'desarrollo', label: 'En desarrollo', bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' },
+    { k: 'pruebas', label: 'En pruebas', bg: 'var(--warn-soft)', fg: 'var(--warn)' },
+    { k: 'produccion', label: 'En producción', bg: 'var(--ok-soft)', fg: 'var(--ok)' },
+    { k: 'pausado', label: 'Pausado', bg: 'var(--danger-soft)', fg: 'var(--danger)' }
   ];
   static DEV_AREA = { interno: 'Herramienta interna', producto: 'Producto', web: 'Web', cliente: 'Proyecto de cliente' };
   static devSt(k) { return Component.DEV_STATUS.find(s => s.k === k) || Component.DEV_STATUS[0]; }
@@ -1464,7 +1654,7 @@ class Component extends DCLogic {
     const canPres = live && this.canUse('presentaciones');
     const canMail = live && this.canUse('mailings');
     const canDevs = live && this.canUse('desarrollos');
-    const T = (k, label) => ({ label, go: () => this.setTab(k), bg: tab === k ? '#16374D' : 'transparent', fg: tab === k ? '#FFFFFF' : '#16374D' });
+    const T = (k, label) => ({ label, icon: C.ICONS[k] || '', cur: tab === k ? 'page' : 'false', go: () => this.setTab(k) });
     const tabs = [];
     if (canDevs) tabs.push(T('devs', 'Desarrollos'));
     if (canAna) tabs.push(T('analytics', 'Analítica'));
@@ -1481,31 +1671,32 @@ class Component extends DCLogic {
     const provName = e => (this.state.providers.find(x => x.email === e) || { name: e }).name;
     const canEditP = p => isAdmin || (!!me.email && me.email === p.owner);
     const editRec = this.state.presEdit ? this.state.pres.find(x => x.token === this.state.presEdit) : null;
-    const pill = (on, label, toggle) => ({ label, toggle, pressed: on ? 'true' : 'false', bg: on ? '#16374D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16374D', bd: on ? '#16374D' : '#CBD9DE' });
+    const pill = (on, label, toggle) => ({ label, toggle, pressed: on ? 'true' : 'false', bg: on ? 'var(--solid)' : 'var(--surface)', fg: on ? 'var(--on-solid)' : 'var(--ink)', bd: on ? 'var(--solid)' : 'var(--border-strong)' });
     const linkOf = p => C.publicOrigin() + '/p/' + p.token;
-    const baseRow = p => ({
+    const baseRow = p => Object.assign({
       title: p.title, link: linkOf(p),
       copy: () => this.copyLink(p.token), del: () => this.delPres(p.token), edit: () => this.editPres(p.token),
       mkLink: () => this.reusePres(p.token, { link: true }),
-      canEdit: canEditP(p), editing: this.state.presEdit === p.token
-    });
+      canEdit: canEditP(p), editing: this.state.presEdit === p.token,
+      notes: p.notes || '', hasNotes: !!p.notes
+    }, this.expRow('p:' + p.token, this.state.presEdit === p.token));
     const empList = this.state.pres.filter(p => kindOf(p) === 'empresa');
     const provList = this.state.pres.filter(p => kindOf(p) === 'proveedor');
     const linkList = this.state.pres.filter(p => kindOf(p) === 'link');
-    const empRows = empList.map(baseRow);
-    const provRowsList = provList.map(p => Object.assign(baseRow(p), { provs: (p.providers || []).map(e => ({ name: provName(e) })) }));
+    const empRows = empList.map(p => Object.assign(baseRow(p), { sub: [String(p.ext || '').toUpperCase(), C.fmtSize(p.size), 'subida el ' + fmtDate(p.created)].filter(Boolean).join(' · ') }));
+    const provRowsList = provList.map(p => Object.assign(baseRow(p), { provs: (p.providers || []).map(e => ({ name: provName(e) })), sub: (p.providers || []).map(provName).join(', ') || 'Sin proveedores' }));
     const provPick = this.state.providers.map(v => pill(this.state.provSel.includes(v.email), v.name, () => this.toggleProv(v.email)));
     const peProvRows = this.state.providers.map(v => pill(this.state.peProv.includes(v.email), v.name, () => this.togglePeProv(v.email)));
-    const kBox = on => ({ bg: on ? '#EEF6F7' : '#FFFFFF', bd: on ? '#0E8C99' : '#E3E9EA' });
+    const kBox = on => ({ bg: on ? 'var(--accent-soft)' : 'var(--surface)', bd: on ? 'var(--accent)' : 'var(--border)' });
     const kinds = this.state.kinds;
     const nKinds = ['empresa', 'proveedor', 'link'].filter(x => kinds[x]).length;
     const pq = this.state.presQ.trim().toLowerCase();
     const presShown = linkList.filter(p => !pq || [p.title, p.recipient, p.notes, p.name, p.ownerName].join(' ').toLowerCase().includes(pq));
     const presRows = presShown.map(p => {
       const link = linkOf(p);
-      const st = p.expired ? { t: 'Caducado', bg: '#FBEDEB', fg: '#8A2F25' }
-        : p.opens ? { t: p.opens === 1 ? 'Abierto 1 vez' : 'Abierto ' + p.opens + ' veces', bg: '#E8F5EE', fg: '#1B6B4A' }
-        : { t: 'Sin abrir', bg: '#EEF3F5', fg: '#44525C' };
+      const st = p.expired ? { t: 'Caducado', bg: 'var(--danger-soft)', fg: 'var(--danger)' }
+        : p.opens ? { t: p.opens === 1 ? 'Abierto 1 vez' : 'Abierto ' + p.opens + ' veces', bg: 'var(--ok-soft)', fg: 'var(--ok)' }
+        : { t: 'Sin abrir', bg: 'var(--sunken)', fg: 'var(--muted)' };
       const hello = 'Hola' + (p.recipient ? ' ' + p.recipient.split(',')[0].trim() : '') + ',';
       const body = hello + '\n\nTe comparto la presentación "' + p.title + '". Puedes verla en este enlace:\n\n' + link +
         (p.expires ? '\n\nEl enlace estará disponible hasta el ' + fmtExp(p.expires) + '.' : '') + '\n\nUn saludo.';
@@ -1513,10 +1704,11 @@ class Component extends DCLogic {
       const openOn = this.state.presOpensFor === p.token, opens = openOn ? this.state.presOpens : null;
       return Object.assign(baseRow(p), {
         to: 'Para: ' + p.recipient, hasTo: !!p.recipient, meta,
+        sub: [p.recipient ? 'Para: ' + p.recipient : '', p.expires ? (p.expired ? 'Caducó el ' : 'Caduca el ') + fmtExp(p.expires) : 'Sin caducidad'].filter(Boolean).join(' · '),
         status: st.t, stBg: st.bg, stFg: st.fg,
         lastTxt: p.lastOpen ? 'Última apertura: ' + C.openTxt(p.lastOpen) : 'Todavía no se ha abierto',
         hasExp: !!p.expires, expTxt: p.expires ? (p.expired ? 'Caducó el ' + fmtExp(p.expires) : 'Caduca el ' + fmtExp(p.expires)) : '',
-        expColor: p.expired ? '#8A2F25' : '#44525C',
+        expColor: p.expired ? 'var(--danger)' : 'var(--muted)',
         hasNotes: !!p.notes, notes: p.notes,
         mailto: 'mailto:?subject=' + encodeURIComponent('Presentación: ' + p.title) + '&body=' + encodeURIComponent(body),
         toggleOpens: () => this.toggleOpens(p.token), opensLabel: openOn ? 'Ocultar aperturas' : 'Ver aperturas',
@@ -1547,7 +1739,7 @@ class Component extends DCLogic {
         name: u.name, email: u.email, role: ROLE_TXT[u.role] || 'Equipo',
         mods: u.role === 'proveedor' ? 'Solo presentaciones asignadas' : (u.modules || []).map(catLabel).join(' · ') || 'Sin partes',
         sel: () => this.selectUser(u.email),
-        bg: on ? '#EEF6F7' : '#FFFFFF', border: on ? '#0E8C99' : '#E3E9EA'
+        bg: on ? 'var(--accent-soft)' : 'var(--surface)', border: on ? 'var(--accent)' : 'var(--border)'
       };
     });
     const sel = this.state.users.find(u => u.email === this.state.selEmail) || null;
@@ -1559,10 +1751,12 @@ class Component extends DCLogic {
         subject: c.subject,
         meta: fmtDate(c.created) + ' · ' + c.total + (c.total === 1 ? ' destinatario' : ' destinatarios') + ' · ' + c.sent + ' enviados' + (extra.length ? ' · ' + extra.join(' · ') : ''),
         status: done ? 'Enviado' : (c.next ? 'Envío a medias: ' + c.next + ' de ' + c.total : 'Sin enviar'),
-        stColor: done ? '#1F7A55' : '#8A5A00',
+        stColor: done ? 'var(--ok)' : 'var(--warn)',
         canResume: !done,
         resume: () => this.runSend(c.id),
-        showErr: () => this.showErrors(c.id)
+        showErr: () => this.showErrors(c.id),
+        short: fmtDate(c.created) + ' · ' + c.total + (c.total === 1 ? ' destinatario' : ' destinatarios'),
+        ...this.expRow('m:' + c.id)
       };
     });
     const nRc = (this.state.mailRcpt || []).length;
@@ -1577,7 +1771,7 @@ class Component extends DCLogic {
     const countSt = k => devs.filter(d => d.status === k).length;
     const fmtDay = s => s ? new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     const devFilters = [{ k: 'all', label: 'Todos', n: devs.length }].concat(C.DEV_STATUS.map(x => ({ k: x.k, label: x.label, n: countSt(x.k) })))
-      .map(f => ({ label: f.label, n: f.n, go: () => this.setState({ devFilter: f.k }), bg: flt === f.k ? '#FFFFFF' : 'transparent', fg: flt === f.k ? '#0B6F79' : '#44525C' }));
+      .map(f => ({ label: f.label, n: f.n, go: () => this.setState({ devFilter: f.k }), bg: flt === f.k ? 'var(--surface)' : 'transparent', fg: flt === f.k ? 'var(--accent-hover)' : 'var(--muted)' }));
     const shown = devs.filter(d => (flt === 'all' || d.status === flt) &&
       (!q || [d.name, d.summary, d.owner, d.next, C.DEV_AREA[d.area]].join(' ').toLowerCase().includes(q)));
     const devRows = shown.map(d => {
@@ -1590,7 +1784,8 @@ class Component extends DCLogic {
         url: d.url || '', hasUrl: !!d.url, repo: d.repo || '', hasRepo: !!d.repo,
         updated: 'Actualizado el ' + fmtDay(d.updated) + (d.updatedBy ? ' por ' + d.updatedBy : ''),
         edit: () => this.openDev(d.id), del: () => this.delDev(d.id),
-        canDel: isAdmin || (!!me.email && me.email === d.creator)
+        canDel: isAdmin || (!!me.email && me.email === d.creator),
+        ...this.expRow('d:' + d.id)
       };
     });
     const devRecent = devs.slice(0, 5).map(d => {
@@ -1617,13 +1812,17 @@ class Component extends DCLogic {
     if (isAdmin) card({ tab: 'users', kicker: 'Administración', title: 'Usuarios', desc: 'Cuentas del equipo y partes que tiene habilitadas cada una.',
       value: this.state.usersLoaded ? C.fmt(this.state.users.length) : wait, sub: this.state.usersLoaded ? 'cuentas con acceso' : '', cta: 'Gestionar usuarios' });
     if (live) card({ href: '/', kicker: 'En línea', title: 'Web advantecnia.com', desc: 'La web pública en español e inglés. Los cambios se hacen desde el repositorio.',
-      value: 'advantecnia.com', sub: 'abre en otra pestaña', cta: 'Ver la web' });
+      value: 'En línea', sub: 'advantecnia.com · abre en otra pestaña', cta: 'Ver la web' });
 
-    const SUBS = { home: 'Herramientas y desarrollos de la empresa', devs: 'Registro de desarrollos', analytics: 'Analítica web · advantecnia.com', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', none: 'Herramientas y desarrollos de la empresa' };
+    const SUBS = { home: 'Herramientas y desarrollos de la empresa', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
     const first = String(me.name || '').trim().split(/\s+/)[0];
 
     return {
-      headTitle: live ? 'Central Advantecnia' : 'Analítica web',
+      pageTitle: !live ? 'Analítica web' : tab === 'home' ? (me.email && String(me.name || '').trim() ? 'Hola, ' + String(me.name).trim().split(/\s+/)[0] : 'Bienvenido a la central') : (C.TITLES[tab] || 'Central Advantecnia'),
+      themes: [['light', 'Claro', 'Modo claro'], ['dark', 'Oscuro', 'Modo oscuro'], ['auto', 'Auto', 'Igual que el sistema']].map(([k, label, title]) => ({ label, title, on: this.state.theme === k ? 'true' : 'false', go: () => this.setTheme(k) })),
+      initials: String(me.name || me.email || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+      meName: me.name || me.email || '',
+      meRole: isAdmin ? 'Administrador' : me.role === 'proveedor' ? 'Proveedor' : 'Equipo',
       headSub: live ? (tab === 'prov' ? 'Presentaciones compartidas contigo' : (SUBS[tab] || SUBS.home)) : 'advantecnia.com',
       showHome: live && tab === 'home' && tabs.length > 0,
       hello: me.email && first ? 'Hola, ' + first : 'Bienvenido a la central',
@@ -1635,7 +1834,7 @@ class Component extends DCLogic {
       showDevs: tab === 'devs' && canDevs,
       newDev: () => this.openDev('new'),
       devFilters, devSearch: e => this.setState({ devQ: e.target.value }),
-      hasDevMsg: !!this.state.devMsg, devMsg: this.state.devMsg, devMsgColor: this.state.devOk ? '#1F7A55' : '#B4443A',
+      hasDevMsg: !!this.state.devMsg, devMsg: this.state.devMsg, devMsgColor: this.state.devOk ? 'var(--ok)' : 'var(--danger)',
       showDevForm: !!this.state.devEdit,
       devFormTitle: this.state.devEdit === 'new' ? 'Nuevo desarrollo' : 'Editar desarrollo',
       devNameRef: this.devNameRef, devStatusRef: this.devStatusRef, devAreaRef: this.devAreaRef, devOwnerRef: this.devOwnerRef,
@@ -1670,12 +1869,12 @@ class Component extends DCLogic {
       presFormHelp: linkSrc
         ? 'Elige dónde quieres guardarla. Se usa el mismo archivo, sin volver a subirlo.'
         : 'PowerPoint (.pptx, .ppt, .ppsx, .pptm…), Keynote (.key), OpenDocument (.odp) o PDF, hasta 100 MB. Elige el archivo, marca para qué es y completa los datos una sola vez.',
-      presFormBorder: linkSrc ? '#0E8C99' : '#E3E9EA',
+      presFormBorder: linkSrc ? 'var(--accent)' : 'var(--border)',
       presNeedsFile: !linkSrc, presLinkMode: !!linkSrc, fromName: linkSrc ? linkSrc.name : '',
       cancelLinkFrom: () => { this.clearPresForm(); this.setState({ linkFrom: null, upMsg: '' }); },
       presPick: e => this.presPick(e),
       presFileTxt: this.state.presFile ? this.state.presFile.name + ' · ' + C.fmtSize(this.state.presFile.size) : 'Ningún archivo elegido',
-      fileWeight: this.state.presFile ? 700 : 400, fileColor: this.state.presFile ? '#16374D' : '#55636E',
+      fileWeight: this.state.presFile ? 700 : 400, fileColor: this.state.presFile ? 'var(--ink)' : 'var(--muted)',
       kindChange: () => this.kindChange(),
       kEmpRef: this.kEmpRef, kProvRef: this.kProvRef, kLinkRef: this.kLinkRef,
       kEmp: kBox(kinds.empresa), kProv: kBox(kinds.proveedor), kLink: kBox(kinds.link),
@@ -1688,7 +1887,7 @@ class Component extends DCLogic {
       editIsLink: !!editRec && kindOf(editRec) === 'link', editIsProv: !!editRec && kindOf(editRec) === 'proveedor', peProvRows,
       savePresEdit: () => this.savePresEdit(), cancelPresEdit: () => this.setState({ presEdit: null }),
       presSearch: e => this.setState({ presQ: e.target.value }),
-      hasUpMsg: !!this.state.upMsg, upMsg: this.state.upMsg, upMsgColor: this.state.upOk ? '#1F7A55' : '#B4443A',
+      hasUpMsg: !!this.state.upMsg, upMsg: this.state.upMsg, upMsgColor: this.state.upOk ? 'var(--ok)' : 'var(--danger)',
       empRows, empEmpty: this.state.presLoaded && empRows.length === 0,
       empCountTxt: empRows.length + (empRows.length === 1 ? ' presentación' : ' presentaciones') + ' · las ve todo el equipo · no caducan',
       provRowsList, provEmpty: this.state.presLoaded && provRowsList.length === 0,
@@ -1698,7 +1897,7 @@ class Component extends DCLogic {
       presEmpty: this.state.presLoaded && presRows.length === 0,
       presRows,
       provView, provViewEmpty: isProv && this.state.presLoaded && provView.length === 0,
-      hasPresMsg: !!this.state.presMsg, presMsg: this.state.presMsg, presMsgColor: this.state.presOk ? '#1F7A55' : '#B4443A',
+      hasPresMsg: !!this.state.presMsg, presMsg: this.state.presMsg, presMsgColor: this.state.presOk ? 'var(--ok)' : 'var(--danger)',
       nuEmailRef: this.nuEmailRef, nuNameRef: this.nuNameRef, nuPwRef: this.nuPwRef, nuRoleRef: this.nuRoleRef, selRoleRef: this.selRoleRef,
       nuRoleChange: e => this.setState({ nuRole: e.target.value }), selRoleChange: e => this.setState({ selRole: e.target.value }),
       nuIsProv: this.state.nuRole === 'proveedor', nuNotProv: this.state.nuRole !== 'proveedor',
@@ -1706,7 +1905,7 @@ class Component extends DCLogic {
       createUser: () => this.createUser(),
       createLabel: this.state.usersBusy ? 'Creando…' : 'Crear cuenta',
       newModRows,
-      hasUserMsg: !!this.state.userMsg, userMsg: this.state.userMsg, userMsgColor: this.state.userOk ? '#1F7A55' : '#B4443A',
+      hasUserMsg: !!this.state.userMsg, userMsg: this.state.userMsg, userMsgColor: this.state.userOk ? 'var(--ok)' : 'var(--danger)',
       usersRows,
       hasSel: !!sel,
       selName: sel ? sel.name : '', selEmail: sel ? sel.email : '',
@@ -1722,7 +1921,7 @@ class Component extends DCLogic {
       hasRcpt: nRc > 0, rcptTxt,
       testMail: () => this.testMail(), previewMail: () => this.previewMail(), sendMail: () => this.sendMail(),
       sendLabel: this.state.mailBusy ? 'Trabajando…' : (nRc ? 'Enviar a ' + nRc + (nRc === 1 ? ' persona' : ' personas') : 'Enviar mailing'),
-      hasMailMsg: !!this.state.mailMsg, mailMsg: this.state.mailMsg, mailMsgColor: this.state.mailOk ? '#1F7A55' : '#B4443A',
+      hasMailMsg: !!this.state.mailMsg, mailMsg: this.state.mailMsg, mailMsgColor: this.state.mailOk ? 'var(--ok)' : 'var(--danger)',
       hasMailProg: !!this.state.mailProg, mailProg: this.state.mailProg,
       hasPreview: !!this.state.previewUrl, previewRef: this.previewRef,
       mailEmpty: this.state.mailCamps.length === 0, mailRows,
@@ -1774,11 +1973,11 @@ class Component extends DCLogic {
     ];
     return defs.map(([label, k, f, inv]) => {
       const x = a[k], y = b[k];
-      let delta = 'Sin datos del periodo anterior', dc = '#55636E';
+      let delta = 'Sin datos del periodo anterior', dc = 'var(--muted)';
       if (y > 0) {
         const ch = (x - y) / y, good = inv ? ch < 0 : ch > 0;
         delta = (ch >= 0 ? '+' : '') + (ch * 100).toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' % vs periodo anterior';
-        dc = Math.abs(ch) < 0.005 ? '#55636E' : good ? '#1F7A55' : '#B4443A';
+        dc = Math.abs(ch) < 0.005 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)';
       }
       return { label, value: f(x), delta, dc };
     });
@@ -1887,7 +2086,7 @@ class Component extends DCLogic {
   renderVals() {
     const C = Component, d = this.state.data, n = this.state.range;
     const ranges = [[1, 'Hoy'], [7, '7 días'], [30, '30 días'], [90, '90 días']].map(([k, label]) => ({
-      label, go: () => this.setRange(k), bg: n === k ? '#16374D' : 'transparent', fg: n === k ? '#FFFFFF' : '#16374D'
+      label, go: () => this.setRange(k), bg: n === k ? 'var(--solid)' : 'transparent', fg: n === k ? 'var(--on-solid)' : 'var(--ink)'
     }));
     const base = {
       showLogin: this.state.login, showMain: !this.state.login, pwRef: this.pwRef,
@@ -1930,7 +2129,7 @@ class Component extends DCLogic {
       periodTxt: n === 1 ? 'hoy' : fd(d.range.from) + ' a ' + fd(d.range.to),
       kpis: this.kpiList(d),
       chartTitle, chartMax: C.fmt(max), bars, showMetrics: n !== 1,
-      metrics: metricDefs.map(([k, label]) => ({ label, go: () => this.setState({ metric: k }), bg: metric === k ? '#FFFFFF' : 'transparent', fg: metric === k ? '#0E8C99' : '#55636E' })),
+      metrics: metricDefs.map(([k, label]) => ({ label, go: () => this.setState({ metric: k }), bg: metric === k ? 'var(--surface)' : 'transparent', fg: metric === k ? 'var(--accent-ink)' : 'var(--muted)' })),
       hours: c.hours.map((v, h) => ({ h: Math.round(v / hmax * 100), tip: String(h).padStart(2, '0') + ':00 · ' + C.fmt(v) })),
       convRows: conv.map(([label, v]) => ({ label, disp: C.fmt(v), w: Math.round(v / cmax * 100) })),
       funnel,
