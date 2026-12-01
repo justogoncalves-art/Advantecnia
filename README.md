@@ -63,6 +63,14 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
 - Las presentaciones de Advantecnia y de proveedores las ve todo el equipo; los links únicos, solo quien los creó (el administrador ve todos). Editar y borrar: quien la subió o un administrador.
 - El almacén de Vercel Blob es privado: los archivos no tienen URL pública. `/p/<código>/archivo` comprueba el enlace y redirige a una URL firmada válida 2 horas. Borrar una entrada borra el archivo cuando ninguna otra lo usa.
 
+## Drive
+
+- Pestaña **Drive** (parte habilitable por usuario; los administradores la tienen siempre y las cuentas nuevas la traen marcada). Carpetas con subcarpetas y documentos de cualquier tipo, para tenerlos a mano y descargarlos.
+- Subir: botón **Subir archivos** (varios a la vez) o arrastrándolos al recuadro. Cada archivo muestra su estado y cuánto se ha ahorrado.
+- Compresión: con la casilla marcada (por defecto), las fotos se reducen a 2560 px y se recomprimen antes de subir; PDF, Office, vídeo y ZIP se guardan tal cual porque ya van comprimidos.
+- Espacio: barra con lo usado y lo disponible (incluye las presentaciones) y las subidas del mes. Límite por defecto 900 MB y 1.900 subidas al mes, por debajo de lo que incluye el plan Hobby de Vercel (1 GB y 2.000), porque al superarlo Vercel corta el acceso a los archivos durante 30 días. Se cambian con `STORAGE_LIMIT_MB` y `UPLOADS_MONTH_LIMIT` si se amplía el plan.
+- Máximo 100 MB por archivo. Borrar: quien lo subió o un administrador; una carpeta solo se puede borrar vacía.
+
 ## Central de desarrollos
 
 - Al entrar en `/dashboard` se abre **Inicio**: un resumen con una tarjeta por cada herramienta que tienes habilitada y los últimos desarrollos actualizados.

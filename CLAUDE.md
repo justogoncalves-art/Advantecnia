@@ -32,7 +32,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Tres tipos de presentación (campo `kind`): `empresa` (las ve todo el equipo con la parte habilitada, no caducan), `proveedor` (asignadas a proveedores en `providers`, cada proveedor ve solo las suyas) y `link` (enlace único con caducidad y seguimiento; las entradas sin `kind` son de este tipo). Al subir se marcan uno o varios: el archivo se sube una vez y `POST /api/presentations` crea una entrada por tipo (`kinds`). `from` reutiliza el archivo de otra entrada.
 - Cuentas de proveedor: `role: 'proveedor'` (Usuarios). Sin partes del panel: `canUse` y `hasModule` devuelven false; el panel les muestra solo su vista (`tab: 'prov'`) y `GET /api/presentations` devuelve solo lo asignado (`presprov:<email>`). Editar y borrar: quien la subió o un administrador.
 - Redis: `pres:<token>`, `presby:<email>`, `presall`, `presprov:<email>` (asignadas a cada proveedor), `presblob:<pathname>` (enlaces que comparten archivo), `presopens:<token>` (contador), `presopen:<token>` (últimas 100 aperturas), `presseen:<token>:<hash>` (30 min).
-- Límite de Vercel Hobby: 12 funciones por despliegue (cada archivo de `api/` sin `_` delante es una). Hay 11. `/api/login`, `/api/logout` y `/api/me` son una sola función, `api/session.js`, mediante reescrituras en `vercel.json`. Antes de añadir un endpoint, agrúpalo con otro si se supera el límite.
+- Límite de Vercel Hobby: 12 funciones por despliegue (cada archivo de `api/` sin `_` delante es una). **Hay 12: no queda hueco.** Un endpoint nuevo tiene que ir dentro de uno existente (por `?action=`) o agrupar dos. `/api/login`, `/api/logout` y `/api/me` son una sola función, `api/session.js`, mediante reescrituras en `vercel.json`. Antes de añadir un endpoint, agrúpalo con otro si se supera el límite.
 - Pruebas: no hay suite en el repositorio. Los endpoints de acceso se probaron con un Redis simulado y el panel en Chromium; no se ha probado contra Vercel real.
 
 ## Diseño del panel (`dashboard.dc.html`)
@@ -49,6 +49,13 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Redis: `devs` (set de ids) y `dev:<id>` (JSON). Etiquetas y colores de los estados en `Component.DEV_STATUS` de `dashboard.dc.html`.
 - Para añadir una herramienta nueva a la central: su módulo en `MODULES`, su pestaña en `extraVals()` y su tarjeta en `hubCards`.
 
+## Drive
+- Módulo `drive` (en `MODULES`). Endpoint `api/drive.js`: carpetas con subcarpetas y archivos de cualquier tipo en el almacén privado. GET `?folder=` (contenido, ruta, árbol y espacio), `?q=` (buscar en todo), `?action=usage`, `?action=download&id=` (redirige a URL firmada de 2 h). POST `?action=folder` y `?action=file` (registrar una subida). PATCH renombrar o mover. DELETE archivo, o carpeta solo si está vacía (quien lo creó o un administrador).
+- Redis: `drv:folders` + `drvf:<id>`, `drv:files` + `drvd:<id>`. Blob: `drive/<carpeta del usuario>/…`.
+- Límites del plan Hobby de Vercel Blob: 1 GB de almacenamiento, 2.000 operaciones avanzadas (subidas) y 10 GB de descarga al mes; si se superan, Vercel corta Blob 30 días (también las presentaciones). Por eso `_lib.js` fija `STORAGE_LIMIT_MB` = 900 y `UPLOADS_MONTH_LIMIT` = 1.900 (variables de entorno para cambiarlos) y `storageUsage()` suma los archivos distintos de presentaciones y Drive. `/api/blob-upload` niega el permiso sin espacio o sin subidas, y pone `maximumSizeInBytes` = mín(100 MB, espacio libre). Cada subida nueva llama a `countUpload()` (`blobups:AAAA-MM`).
+- Compresión en el navegador antes de subir (`Component.compressImage`): solo imágenes JPEG/PNG/WebP/BMP, a 2560 px como máximo; JPEG al 82 %, el resto a WebP al 85 %. Si no ahorra un 10 %, se sube el original. PDF, Office, ZIP y vídeo ya van comprimidos y se suben tal cual. Se guarda `orig` para mostrar el ahorro.
+- En la plantilla, los atributos booleanos sin valor (`multiple=""`, `checked=""`) se pierden: pásalos como hueco (`multiple="{{ yes }}"`).
+
 ## Mailings
 - Módulo `mailings` (en `MODULES` de `_lib.js`). Endpoints: `api/mailings.js` (crear, enviar por lotes de 100 con `?action=send&id=`, prueba con `?action=test`, historial) y `api/unsubscribe.js` (ruta `/baja`).
 - Envío con la API por lotes de Resend (`sendBatch` en `_lib.js`, requiere `RESEND_API_KEY`). `buildMail` personaliza `{{nombre}}`, `{{email}}`, `{{baja}}` y añade el pie y las cabeceras `List-Unsubscribe`.
@@ -57,6 +64,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Excel/CSV: se lee en el navegador con SheetJS (`assets/vendor/xlsx-0.18.5.js`, bundle de `xlsx` 0.18.5 generado con esbuild, como el de Blob). Parser `Component.parseRows` en `dashboard.dc.html`.
 
 ## Pendientes conocidos
+- Drive sin probar en Vercel real (subida, descarga firmada y cálculo de espacio frente al de Vercel). Probado con Redis y Blob simulados y el panel en Chromium.
 - Presentaciones sin probar en Vercel real: subida privada a Blob, URL firmada (`issueSignedToken`/`presignUrl`) y que el visor de Office y el PDF en iframe sigan la redirección a esa URL. Probado con Redis y Blob simulados y el panel en Chromium.
 - Mailings sin probar con Resend real: falta verificar el dominio advantecnia.com y `RESEND_API_KEY`; la prueba de envío real es el primer paso tras desplegar.
 - Vídeo de la home 10,6 MB, comprimir a 3–4 MB.

@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { del } = require('@vercel/blob');
-const { redis, authed, json, parseBody, hasModule, dayOf, presExt, getUser, roleOf } = require('./_lib');
+const { redis, authed, json, parseBody, hasModule, dayOf, presExt, getUser, roleOf, countUpload } = require('./_lib');
 
 // Tres tipos de presentación (campo kind):
 //   empresa    presentaciones de Advantecnia: las ve todo el equipo con la parte habilitada; no caducan.
@@ -180,6 +180,7 @@ module.exports = async (req, res) => {
         }
         const name = String(b.name || pathname.split('/').pop()).slice(0, 200);
         file = { name, ext, size: Math.max(0, parseInt(b.size, 10) || 0), url: url.toString(), pathname, title: name.replace(/\.[a-z0-9]+$/i, '').slice(0, TITLE_MAX) };
+        await countUpload(); // cada subida nueva es una operación avanzada de Blob (límite mensual del plan)
       }
 
       const now = new Date().toISOString();
