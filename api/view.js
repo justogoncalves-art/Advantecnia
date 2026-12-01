@@ -1,6 +1,6 @@
 const { Readable } = require('stream');
 const { issueSignedToken, presignUrl, get } = require('@vercel/blob');
-const { redis, dayOf, BOT, parseUA, sha, readSession, PRES_FORMATS, presExt } = require('./_lib');
+const { redis, dayOf, BOT, parseUA, sha, readSession, getUser, roleOf, PRES_FORMATS, presExt } = require('./_lib');
 
 // Enlace público de una presentación. vercel.json lo reescribe aquí:
 //   GET  /p/<token>          → página con el visor        (/api/view?token=…)
@@ -15,9 +15,16 @@ const REPEAT_S = 30 * 60;             // la misma persona recargando en 30 min c
 const SCANNER = /safelinks|proofpoint|mimecast|barracuda|bingpreview|skypeuripreview|teams|outlook|microsoftpreview|google-?read-?aloud|googleimageproxy|yahoo.*slurp|slackbot|discordbot|telegrambot|linkedinbot|twitterbot|embedly|quora link preview|vkshare|w3c_validator/i;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const isExpired = p => !!p.expires && dayOf(Date.now()) > p.expires;
+// Solo los links únicos caducan; las presentaciones de empresa y de proveedores no.
+const isExpired = p => (!p.kind || p.kind === 'link') && !!p.expires && dayOf(Date.now()) > p.expires;
 const fmtDay = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
-function teamViewer(req) { try { return !!readSession(req); } catch (e) { return false; } }
+// Alguien del equipo con sesión en el panel (sus visitas no cuentan). Un proveedor con sesión cuenta como visitante.
+async function teamViewer(req) {
+  let email = null;
+  try { email = readSession(req); } catch (e) { return false; }
+  if (!email) return false;
+  try { const u = await getUser(email); return !!u && roleOf(u) !== 'proveedor'; } catch (e) { return false; }
+}
 
 function page(res, code, title, body) {
   res.statusCode = code;
@@ -90,7 +97,7 @@ async function recordOpen(req, res, token) {
   res.setHeader('Cache-Control', 'no-store');
   const done = code => { res.statusCode = code; res.end(); };
   const ua = String(req.headers['user-agent'] || '');
-  if (!ua || BOT.test(ua) || SCANNER.test(ua) || teamViewer(req)) return done(204);
+  if (!ua || BOT.test(ua) || SCANNER.test(ua) || await teamViewer(req)) return done(204);
   const p = await getRec(token);
   if (!p || isExpired(p)) return done(204);
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
@@ -130,7 +137,7 @@ module.exports = async (req, res) => {
     const f = PRES_FORMATS[p.ext || presExt(p.name)] || { view: 'none' };
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'advantecnia.com');
     const fileUrl = 'https://' + host + '/p/' + token + '/archivo';
-    const team = teamViewer(req);
+    const team = await teamViewer(req);
     const bar = '<div class="bar"><div class="who"><img src="/assets/adv-logo-color.svg" alt="Advantecnia"><span class="sep"></span><h1>' + esc(p.title) + '</h1></div>' +
       '<a class="btn" href="/p/' + token + '/archivo" target="_blank" rel="noopener">Descargar</a></div>' +
       (team ? '<div class="team">Vista del equipo: has iniciado sesión en el panel, así que esta visita no cuenta como apertura.</div>' : '');

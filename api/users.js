@@ -1,11 +1,11 @@
-const { redis, authed, json, parseBody, normEmail, hashPassword, getUser, publicUser, MODULES, cleanModules } = require('./_lib');
+const { redis, authed, json, parseBody, normEmail, hashPassword, getUser, publicUser, MODULES, cleanModules, cleanRole } = require('./_lib');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PW = 10;
 
 // Gestión de cuentas: solo administradores.
 //   GET    /api/users                       → lista
-//   POST   /api/users {email,name,password,role}   → crear
+//   POST   /api/users {email,name,password,role}   → crear (role: user, admin o proveedor)
 //   PATCH  /api/users {email,name?,password?,role?} → cambiar datos o contraseña
 //   DELETE /api/users?email=...             → eliminar
 module.exports = async (req, res) => {
@@ -29,11 +29,11 @@ module.exports = async (req, res) => {
       const email = normEmail(b.email);
       const name = String(b.name || '').trim().slice(0, 80);
       const password = String(b.password || '');
-      const role = b.role === 'admin' ? 'admin' : 'user';
+      const role = cleanRole(b.role);
       if (!EMAIL_RE.test(email)) return json(res, 400, { error: 'El email no es válido.' });
       if (password.length < MIN_PW) return json(res, 400, { error: 'La contraseña debe tener al menos ' + MIN_PW + ' caracteres.' });
       if (await getUser(email)) return json(res, 409, { error: 'Ya existe una cuenta con ese email.' });
-      const u = { email, name: name || email, role, modules: cleanModules(b.modules), hash: await hashPassword(password), created: new Date().toISOString() };
+      const u = { email, name: name || email, role, modules: role === 'proveedor' ? [] : cleanModules(b.modules), hash: await hashPassword(password), created: new Date().toISOString() };
       await redis([['SET', 'user:' + email, JSON.stringify(u)], ['SADD', 'users', email]]);
       return json(res, 201, { user: Object.assign(publicUser(u), { created: u.created }) });
     }
@@ -44,8 +44,9 @@ module.exports = async (req, res) => {
       const u = await getUser(email);
       if (!u) return json(res, 404, { error: 'No existe esa cuenta.' });
       if (b.name !== undefined) u.name = String(b.name || '').trim().slice(0, 80) || u.email;
-      if (b.role !== undefined) u.role = b.role === 'admin' ? 'admin' : 'user';
+      if (b.role !== undefined) u.role = cleanRole(b.role);
       if (b.modules !== undefined) u.modules = cleanModules(b.modules);
+      if (u.role === 'proveedor') u.modules = [];
       if (b.password) {
         if (String(b.password).length < MIN_PW) return json(res, 400, { error: 'La contraseña debe tener al menos ' + MIN_PW + ' caracteres.' });
         u.hash = await hashPassword(b.password);
