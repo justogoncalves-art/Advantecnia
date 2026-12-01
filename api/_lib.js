@@ -177,9 +177,12 @@ async function getUser(email) {
   return v ? JSON.parse(v) : null;
 }
 const isAdminUser = u => !!u && (u.role === 'admin' || adminEmails().includes(u.email));
+// Tipos de cuenta: 'admin', 'user' (equipo) y 'proveedor' (sin partes del panel: solo ve las presentaciones que se le asignan).
+const roleOf = u => (isAdminUser(u) ? 'admin' : u.role === 'proveedor' ? 'proveedor' : 'user');
+const cleanRole = r => (r === 'admin' ? 'admin' : r === 'proveedor' ? 'proveedor' : 'user');
 function publicUser(u) {
-  const admin = isAdminUser(u);
-  return { email: u.email, name: u.name || u.email, role: admin ? 'admin' : 'user', folder: folderOf(u.email), modules: admin ? MODULE_KEYS : cleanModules(u.modules) };
+  const role = roleOf(u);
+  return { email: u.email, name: u.name || u.email, role, folder: folderOf(u.email), modules: role === 'admin' ? MODULE_KEYS : role === 'proveedor' ? [] : cleanModules(u.modules) };
 }
 
 // Devuelve 'cron' (tarea programada), o un objeto { email, name, role, folder } (usuario o clave de administración), o null.
@@ -398,7 +401,7 @@ const PRES_FORMATS = {
 const presExt = name => { const m = /\.([a-z0-9]+)$/i.exec(String(name || '')); return m && PRES_FORMATS[m[1].toLowerCase()] ? m[1].toLowerCase() : null; };
 
 module.exports = {
-  PRES_FORMATS, presExt, readSession,
+  PRES_FORMATS, presExt, readSession, roleOf, cleanRole,
   redis, dayOf, hourOf, daysBack, authed, BOT, parseUA, sha, aggregate, readDay, merge, json, DAY_TTL,
   COOKIE, normEmail, folderOf, adminEmails, setSessionCookie, clearSessionCookie, getUser, isAdminUser,
   publicUser, hashPassword, verifyPassword, parseBody, MODULES, MODULE_KEYS, cleanModules, hasModule,

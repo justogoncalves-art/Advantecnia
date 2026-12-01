@@ -201,55 +201,209 @@ a:hover{color:#0B6F79}
   </sc-if>
 
   <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}">
-    <section style="background:#FFFFFF;border:1px solid {{ presFormBorder }};border-radius:16px;padding:20px;display:grid;gap:16px">
+    <section style="background:#FFFFFF;border:1px solid {{ presFormBorder }};border-radius:16px;padding:20px;display:grid;gap:18px">
       <div style="display:grid;gap:4px">
         <h2 style="margin:0;font-size:16px;font-weight:800">{{ presFormTitle }}</h2>
         <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">{{ presFormHelp }}</p>
       </div>
+      <sc-if value="{{ presNeedsFile }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px;border:1.5px dashed #CBD9DE;border-radius:12px;background:#F8FAFB">
+          <label style="position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:#16374D;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;overflow:hidden">
+            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0ZM93.66 77.66 120 51.31V144a8 8 0 0 0 16 0V51.31l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32Z"/></svg>
+            Elegir archivo
+            <input ref="{{ fileRef }}" type="file" accept="{{ presAccept }}" onChange="{{ presPick }}" aria-label="Archivo de la presentación" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+          </label>
+          <span style="font-size:14px;font-weight:{{ fileWeight }};color:{{ fileColor }};overflow-wrap:anywhere">{{ presFileTxt }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ presLinkMode }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;padding:12px 14px;border-radius:10px;background:#EEF6F7;font-size:13px;line-height:1.5;overflow-wrap:anywhere">Archivo: <strong>{{ fromName }}</strong>. Ya está subido, no hace falta volver a subirlo.</p>
+      </sc-if>
+      <fieldset style="border:0;padding:0;margin:0;min-width:0">
+        <legend style="padding:0;margin-bottom:10px;font-size:13px;font-weight:700">¿Para qué es? Puedes marcar más de una opción</legend>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
+          <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kEmp.bd }};border-radius:12px;background:{{ kEmp.bg }};cursor:pointer">
+            <input ref="{{ kEmpRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Advantecnia</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Presentaciones de la empresa. Las ve todo el equipo y no caducan.</span></span>
+          </label>
+          <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kProv.bd }};border-radius:12px;background:{{ kProv.bg }};cursor:pointer">
+            <input ref="{{ kProvRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Proveedores</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Solo la ven los proveedores que elijas, desde su acceso al panel.</span></span>
+          </label>
+          <label style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid {{ kLink.bd }};border-radius:12px;background:{{ kLink.bg }};cursor:pointer">
+            <input ref="{{ kLinkRef }}" type="checkbox" onChange="{{ kindChange }}" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#0E8C99">
+            <span style="display:grid;gap:3px"><strong style="font-size:14px;font-weight:800">Link único</strong><span style="font-size:12px;line-height:1.45;color:#55636E">Un enlace para enviar, con fecha de caducidad y registro de aperturas.</span></span>
+          </label>
+        </div>
+      </fieldset>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
-        <sc-if value="{{ presNeedsFile }}" hint-placeholder-val="{{ true }}">
-          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Archivo
-            <input ref="{{ fileRef }}" type="file" accept="{{ presAccept }}" style="font:inherit;font-size:14px;font-weight:400">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+          <input ref="{{ presTitleRef }}" type="text" maxlength="120" placeholder="Por ejemplo: Catálogo SmartRoom 2027" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+        </label>
+        <sc-if value="{{ kLinkOn }}" hint-placeholder-val="{{ false }}">
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Caduca el
+            <input ref="{{ presExpRef }}" type="date" min="{{ todayIso }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
           </label>
         </sc-if>
-        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título (opcional)
-          <input ref="{{ presTitleRef }}" type="text" maxlength="120" placeholder="Por ejemplo: Propuesta SmartRoom" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-        </label>
-        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Para quién es
-          <input ref="{{ presToRef }}" type="text" maxlength="120" placeholder="Por ejemplo: Dra. López, Hospital de Salamanca" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-        </label>
-        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el (opcional)
-          <input ref="{{ presExpRef }}" type="date" min="{{ todayIso }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-        </label>
       </div>
-      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Comentarios
-        <textarea ref="{{ presNotesRef }}" rows="3" maxlength="2000" placeholder="Contexto del envío, qué le interesa, próximos pasos…" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+        <textarea ref="{{ presNotesRef }}" rows="3" maxlength="2000" placeholder="De qué trata, para qué sirve, a quién va dirigida…" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
       </label>
+      <sc-if value="{{ kProvOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;gap:8px">
+          <span style="font-size:13px;font-weight:700">Proveedores que la verán</span>
+          <sc-if value="{{ noProviders }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Todavía no hay proveedores. Un administrador puede darlos de alta en Usuarios con el tipo de cuenta Proveedor.</p></sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ provPick }}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <button onClick="{{ uploadFile }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ uploadLabel }}</button>
+        <button onClick="{{ uploadFile }}" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ uploadLabel }}</button>
         <sc-if value="{{ presLinkMode }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cancelLinkFrom }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button></sc-if>
       </div>
       <sc-if value="{{ hasUpMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ upMsgColor }};overflow-wrap:anywhere">{{ upMsg }}</p></sc-if>
     </section>
 
+    <sc-if value="{{ hasPresMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ presMsgColor }};overflow-wrap:anywhere">{{ presMsg }}</p></sc-if>
+
+    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:grid;gap:4px">
+        <h2 style="margin:0;font-size:16px;font-weight:800">Presentaciones de Advantecnia</h2>
+        <p style="margin:0;font-size:13px;color:#55636E">{{ empCountTxt }}</p>
+      </div>
+      <sc-if value="{{ empEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones de la empresa. Súbelas arriba marcando Advantecnia.</p></sc-if>
+      <div style="display:grid">
+        <sc-for list="{{ empRows }}" as="p" hint-placeholder-count="3">
+          <div style="display:grid;gap:10px;padding:14px 0;border-top:1px solid #E3E9EA">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px">
+              <div style="display:grid;gap:2px;min-width:0">
+                <strong style="font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</strong>
+                <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
+                <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Crear link único</button>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
+              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+              </div>
+            </div>
+            <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+                  <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+                </label>
+                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
+                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+                  </label>
+                </sc-if>
+              </div>
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+                <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+              </label>
+              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:8px">
+                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            </sc-for>
+          </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
+                <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:grid;gap:4px">
+        <h2 style="margin:0;font-size:16px;font-weight:800">Proveedores</h2>
+        <p style="margin:0;font-size:13px;color:#55636E">{{ provCountTxt }}</p>
+      </div>
+      <sc-if value="{{ provEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones asignadas a proveedores. Súbelas arriba marcando Proveedores.</p></sc-if>
+      <div style="display:grid">
+        <sc-for list="{{ provRowsList }}" as="p" hint-placeholder-count="2">
+          <div style="display:grid;gap:10px;padding:14px 0;border-top:1px solid #E3E9EA">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px">
+              <div style="display:grid;gap:4px;min-width:0">
+                <strong style="font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</strong>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <sc-for list="{{ p.provs }}" as="v" hint-placeholder-count="2"><span style="height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:#EEF3F5;color:#16374D;font-size:12px;font-weight:700">{{ v.name }}</span></sc-for>
+                </div>
+                <a href="{{ p.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ p.link }}</a>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
+                <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
+              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+              </div>
+            </div>
+            <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
+                  <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+                </label>
+                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
+                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+                  </label>
+                </sc-if>
+              </div>
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
+                <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
+              </label>
+              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:8px">
+                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            </sc-for>
+          </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
+                <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
     <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div style="display:grid;gap:4px">
-          <h2 style="margin:0;font-size:16px;font-weight:800">Enlaces enviados</h2>
+          <h2 style="margin:0;font-size:16px;font-weight:800">Links únicos</h2>
           <p style="margin:0;font-size:13px;color:#55636E">{{ presCountTxt }}</p>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">Buscar
           <input type="search" onInput="{{ presSearch }}" placeholder="Título, destinatario…" style="height:36px;width:220px;max-width:100%;border:1px solid #CBD9DE;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:400;color:#16374D">
         </label>
       </div>
-      <sc-if value="{{ hasPresMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ presMsgColor }};overflow-wrap:anywhere">{{ presMsg }}</p></sc-if>
       <sc-if value="{{ presEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">{{ presEmptyTxt }}</p></sc-if>
-      <sc-for list="{{ presRows }}" as="p" hint-placeholder-count="3">
+      <sc-for list="{{ presRows }}" as="p" hint-placeholder-count="2">
         <article style="display:grid;gap:12px;padding:16px;border:1px solid #E3E9EA;border-radius:12px">
           <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start">
             <div style="display:grid;gap:2px;min-width:0">
               <h3 style="margin:0;font-size:15px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</h3>
-              <span style="font-size:13px;font-weight:700;color:#16374D;overflow-wrap:anywhere">{{ p.to }}</span>
+              <sc-if value="{{ p.hasTo }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:700;color:#16374D;overflow-wrap:anywhere">{{ p.to }}</span></sc-if>
               <span style="font-size:12px;color:#55636E;overflow-wrap:anywhere">{{ p.meta }}</span>
             </div>
             <span style="height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:{{ p.stBg }};color:{{ p.stFg }};font-size:12px;font-weight:700;white-space:nowrap">{{ p.status }}</span>
@@ -264,44 +418,75 @@ a:hover{color:#0B6F79}
             <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
             <a href="{{ p.mailto }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:#0E8C99;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none" style-hover="background:#0B6F79">Enviar por email</a>
             <button onClick="{{ p.toggleOpens }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">{{ p.opensLabel }}</button>
-            <button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button>
-            <button onClick="{{ p.another }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Otro enlace</button>
-            <button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button>
+            <button onClick="{{ p.mkLink }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Otro enlace</button>
+            <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.edit }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Editar</button></sc-if>
+              <sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
           </div>
-
           <sc-if value="{{ p.showOpens }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;gap:6px;padding:12px;border-radius:10px;background:#F4F7F8">
               <span style="font-size:13px;font-weight:700">Aperturas</span>
               <sc-if value="{{ p.opensEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#55636E">{{ p.opensEmptyTxt }}</span></sc-if>
-              <sc-for list="{{ p.opensList }}" as="o" hint-placeholder-count="3">
-                <span style="font-size:13px;line-height:1.5;color:#16374D">{{ o.txt }}</span>
-              </sc-for>
+              <sc-for list="{{ p.opensList }}" as="o" hint-placeholder-count="3"><span style="font-size:13px;line-height:1.5;color:#16374D">{{ o.txt }}</span></sc-for>
             </div>
           </sc-if>
-
           <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;gap:12px;padding:14px;border:1px solid #0E8C99;border-radius:12px">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
                 <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título
                   <input ref="{{ peTitleRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
                 </label>
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Para quién es
-                  <input ref="{{ peToRef }}" type="text" maxlength="120" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                </label>
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
-                  <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
-                </label>
+                <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}">
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Vence el
+                    <input ref="{{ peExpRef }}" type="date" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
+                  </label>
+                </sc-if>
               </div>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Comentarios
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción
                 <textarea ref="{{ peNotesRef }}" rows="3" maxlength="2000" style="border:1px solid #CBD9DE;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#16374D;resize:vertical"></textarea>
               </label>
-              <p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada desactiva el enlace.</p>
+              <sc-if value="{{ editIsProv }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;gap:8px">
+                  <span style="font-size:13px;font-weight:700">Proveedores que la ven</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ peProvRows }}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height:34px;padding:0 14px;border:1px solid {{ m.bd }};border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            </sc-for>
+          </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ editIsLink }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#55636E">Deja la fecha vacía para que el enlace no caduque. Una fecha pasada lo desactiva.</p></sc-if>
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
                 <button onClick="{{ savePresEdit }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
                 <button onClick="{{ cancelPresEdit }}" style="height:36px;padding:0 14px;border:0;background:none;color:#55636E;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:#16374D">Cancelar</button>
               </div>
             </div>
           </sc-if>
+        </article>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ showProv }}" hint-placeholder-val="{{ false }}">
+    <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:grid;gap:4px">
+        <h2 style="margin:0;font-size:18px;font-weight:800">Presentaciones de Advantecnia</h2>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:#55636E">El material que Advantecnia ha compartido contigo. Cada presentación se abre en el navegador y se puede descargar.</p>
+      </div>
+      <sc-if value="{{ hasPresMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ presMsgColor }};overflow-wrap:anywhere">{{ presMsg }}</p></sc-if>
+      <sc-if value="{{ provViewEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#55636E">Todavía no hay presentaciones compartidas contigo.</p></sc-if>
+    </section>
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start">
+      <sc-for list="{{ provView }}" as="p" hint-placeholder-count="3">
+        <article style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:14px">
+          <div style="display:grid;gap:2px">
+            <h3 style="margin:0;font-size:16px;font-weight:800;overflow-wrap:anywhere">{{ p.title }}</h3>
+            <span style="font-size:12px;color:#55636E">{{ p.meta }}</span>
+          </div>
+          <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere">{{ p.notes }}</p></sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <a href="{{ p.link }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#0E8C99;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none" style-hover="background:#0B6F79">Abrir presentación</a>
+            <button onClick="{{ p.copy }}" style="height:34px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Copiar enlace</button>
+          </div>
         </article>
       </sc-for>
     </section>
@@ -555,16 +740,17 @@ a:hover{color:#0B6F79}
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email
           <input ref="{{ nuEmailRef }}" type="email" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
         </label>
-        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre o empresa
           <input ref="{{ nuNameRef }}" type="text" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contraseña inicial
           <input ref="{{ nuPwRef }}" type="text" autocomplete="off" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#16374D">
         </label>
-        <label style="display:flex;align-items:center;gap:8px;height:40px;font-size:13px;font-weight:700">
-          <input ref="{{ nuAdminRef }}" type="checkbox" style="width:16px;height:16px"> Administrador
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cuenta
+          <select ref="{{ nuRoleRef }}" onChange="{{ nuRoleChange }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
         </label>
       </div>
+      <sc-if value="{{ nuNotProv }}" hint-placeholder-val="{{ true }}">
       <div style="display:grid;gap:8px">
         <span style="font-size:13px;font-weight:700">Partes habilitadas</span>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -573,6 +759,8 @@ a:hover{color:#0B6F79}
           </sc-for>
         </div>
       </div>
+      </sc-if>
+      <sc-if value="{{ nuIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-radius:10px;background:#EEF6F7;font-size:13px;line-height:1.5">Un proveedor entra al panel con su email y contraseña y solo ve las presentaciones que le asignéis en Presentaciones, bloque Proveedores. No tiene acceso a ninguna otra parte.</p></sc-if>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
         <button onClick="{{ createUser }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">{{ createLabel }}</button>
       </div>
@@ -596,8 +784,13 @@ a:hover{color:#0B6F79}
       <section style="background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;padding:20px;display:grid;gap:16px">
         <div style="display:grid;gap:2px">
           <h2 style="margin:0;font-size:16px;font-weight:800">{{ selName }}</h2>
-          <span style="font-size:13px;color:#55636E;overflow-wrap:anywhere">{{ selEmail }} · {{ selRole }} · alta {{ selCreated }}</span>
+          <span style="font-size:13px;color:#55636E;overflow-wrap:anywhere">{{ selEmail }} · {{ selRoleTxt }} · alta {{ selCreated }}</span>
         </div>
+        <label style="display:grid;gap:6px;max-width:260px;font-size:13px;font-weight:700">Tipo de cuenta
+          <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid #CBD9DE;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:#16374D;background:#FFFFFF"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
+        </label>
+        <sc-if value="{{ selIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Proveedor: solo ve las presentaciones que tiene asignadas. No tiene partes del panel.</p></sc-if>
+        <sc-if value="{{ selNotProv }}" hint-placeholder-val="{{ true }}">
         <div style="display:grid;gap:8px">
           <span style="font-size:13px;font-weight:700">Partes habilitadas</span>
           <p style="margin:0;font-size:13px;line-height:1.5;color:#55636E">Marca lo que esta persona puede ver. Lo verá al recargar el panel.</p>
@@ -608,9 +801,10 @@ a:hover{color:#0B6F79}
           </div>
           <sc-if value="{{ hasAdminNote }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#55636E">Es administrador: tiene acceso a todas las partes, las casillas no le afectan.</p></sc-if>
         </div>
+        </sc-if>
         <sc-if value="{{ hasUserMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ userMsgColor }};overflow-wrap:anywhere">{{ userMsg }}</p></sc-if>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <button onClick="{{ saveMods }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">Guardar partes</button>
+          <button onClick="{{ saveMods }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:#0E8C99;color:#FFFFFF;font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#0B6F79">Guardar cambios</button>
           <button onClick="{{ selPw }}" style="height:36px;padding:0 14px;border:1px solid #CBD9DE;border-radius:999px;background:#FFFFFF;color:#16374D;font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:#0E8C99;color:#0E8C99">Cambiar contraseña</button>
           <button onClick="{{ selDel }}" style="height:36px;padding:0 12px;border:0;background:none;color:#B4443A;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Eliminar cuenta</button>
         </div>
@@ -626,7 +820,7 @@ class Component extends DCLogic {
   state = {
     key: null, me: null, checking: true, login: false, tab: 'home', pwErr: '',
     range: 30, metric: 'v', data: null, loading: true, err: '', demo: false, refreshing: false,
-    pres: [], presMsg: '', presOk: true, uploading: false, upMsg: '', upOk: true, presQ: '', presEdit: null, presOpensFor: null, presOpens: null, linkFrom: null,
+    pres: [], presMsg: '', presOk: true, uploading: false, upMsg: '', upOk: true, presQ: '', presEdit: null, presOpensFor: null, presOpens: null, linkFrom: null, providers: [], provSel: [], peProv: [], presFile: null, kinds: { empresa: false, proveedor: false, link: false }, nuRole: 'user', selRole: 'user',
     users: [], userMsg: '', userOk: true, usersBusy: false,
     modCatalog: [], selEmail: null, selMods: [], newMods: ['analitica', 'desarrollos'],
     devs: [], devsLoaded: false, devEdit: null, devFilter: 'all', devQ: '', devMsg: '', devOk: true, devFormMsg: '', devBusy: false, mailLoaded: false, presLoaded: false, usersLoaded: false,
@@ -637,17 +831,19 @@ class Component extends DCLogic {
   keyRef = React.createRef();
   fileRef = React.createRef();
   presTitleRef = React.createRef();
-  presToRef = React.createRef();
+  kEmpRef = React.createRef();
+  kProvRef = React.createRef();
+  kLinkRef = React.createRef();
+  nuRoleRef = React.createRef();
+  selRoleRef = React.createRef();
   presExpRef = React.createRef();
   presNotesRef = React.createRef();
   peTitleRef = React.createRef();
-  peToRef = React.createRef();
   peExpRef = React.createRef();
   peNotesRef = React.createRef();
   nuEmailRef = React.createRef();
   nuNameRef = React.createRef();
   nuPwRef = React.createRef();
-  nuAdminRef = React.createRef();
   mailSubjRef = React.createRef();
   mailHtmlRef = React.createRef();
   mailXlsRef = React.createRef();
@@ -760,7 +956,7 @@ class Component extends DCLogic {
   async loadPres() {
     try {
       const j = await this.api('/api/presentations');
-      this.setState({ pres: j.items || [], presLoaded: true });
+      this.setState({ pres: j.items || [], providers: j.providers || [], presLoaded: true });
     } catch (e) {
       if (e.auth) return this.setState({ login: true, me: null });
       this.setState({ presMsg: 'No se han podido cargar las presentaciones: ' + e.message, presOk: false });
@@ -787,36 +983,74 @@ class Component extends DCLogic {
   static publicOrigin() { return /\.vercel\.app$/.test(location.hostname) ? 'https://advantecnia.com' : location.origin; }
   static todayIso() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()); }
 
+  static plusDays(n) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(Date.now() + n * 864e5)); }
+
+  presPick(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    this.setState({ presFile: f ? { name: f.name, size: f.size } : null, upMsg: '' });
+  }
+  // Casillas Advantecnia / Proveedores / Link único.
+  kindsNow() {
+    const on = r => !!(r.current && r.current.checked);
+    return { empresa: on(this.kEmpRef), proveedor: on(this.kProvRef), link: on(this.kLinkRef) };
+  }
+  kindChange() {
+    const k = this.kindsNow();
+    this.setState({ kinds: k, upMsg: '' }, () => {
+      // Al marcar Link único se propone una caducidad a 30 días (se puede cambiar o vaciar).
+      if (k.link && this.presExpRef.current && !this.presExpRef.current.value) this.presExpRef.current.value = Component.plusDays(30);
+    });
+  }
+  setKinds(k) {
+    [['empresa', this.kEmpRef], ['proveedor', this.kProvRef], ['link', this.kLinkRef]].forEach(([n, r]) => { if (r.current) r.current.checked = !!k[n]; });
+    this.kindChange();
+  }
+  toggleProv(email) { const s = this.state.provSel; this.setState({ provSel: s.includes(email) ? s.filter(x => x !== email) : s.concat([email]) }); }
+  togglePeProv(email) { const s = this.state.peProv; this.setState({ peProv: s.includes(email) ? s.filter(x => x !== email) : s.concat([email]) }); }
+
   presForm() {
     const v = r => ((r.current && r.current.value) || '');
-    return { title: v(this.presTitleRef).trim(), recipient: v(this.presToRef).trim(), expires: v(this.presExpRef), notes: v(this.presNotesRef).trim() };
+    return { title: v(this.presTitleRef).trim(), expires: v(this.presExpRef), notes: v(this.presNotesRef).trim() };
   }
   clearPresForm() {
-    [this.fileRef, this.presTitleRef, this.presToRef, this.presExpRef, this.presNotesRef].forEach(r => { if (r.current) r.current.value = ''; });
+    [this.fileRef, this.presTitleRef, this.presExpRef, this.presNotesRef].forEach(r => { if (r.current) r.current.value = ''; });
+    this.setState({ presFile: null, provSel: [] });
+    this.setKinds({});
   }
 
   async upload() {
     if (this.state.uploading) return;
     const me = this.state.me || {};
+    const k = this.kindsNow();
+    const kinds = Object.keys(k).filter(x => k[x]);
     const form = this.presForm();
-    if (form.expires && form.expires < Component.todayIso()) return this.setState({ upMsg: 'La fecha de vencimiento ya ha pasado.', upOk: false });
-    if (!me.folder) return this.setState({ upMsg: 'Necesitas una cuenta de usuario para crear enlaces.', upOk: false });
+    const from = this.state.linkFrom;
+    const f = this.fileRef.current && this.fileRef.current.files && this.fileRef.current.files[0];
+    if (!from && !f) return this.setState({ upMsg: 'Elige el archivo de la presentación.', upOk: false });
+    if (!kinds.length) return this.setState({ upMsg: 'Marca para qué es: Advantecnia, Proveedores o Link único.', upOk: false });
+    if (k.proveedor && !this.state.provSel.length) return this.setState({ upMsg: 'Elige al menos un proveedor.', upOk: false });
+    if (k.link && form.expires && form.expires < Component.todayIso()) return this.setState({ upMsg: 'La fecha de caducidad ya ha pasado.', upOk: false });
+    if (!me.folder) return this.setState({ upMsg: 'Necesitas una cuenta de usuario para subir presentaciones.', upOk: false });
+    const body = { kinds, title: form.title, notes: form.notes, expires: k.link ? form.expires : '', providers: k.proveedor ? this.state.provSel : [] };
+    const NAMES = { empresa: 'Presentaciones de Advantecnia', proveedor: 'Proveedores', link: 'Links únicos' };
+    const done = items => {
+      this.clearPresForm();
+      this.setState({ uploading: false, linkFrom: null, upOk: true, pres: items.concat(this.state.pres),
+        upMsg: 'Guardada en ' + kinds.map(x => NAMES[x]).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.' });
+    };
 
-    // Otro enlace para un archivo ya subido: no se vuelve a subir.
-    if (this.state.linkFrom) {
+    // Archivo ya subido: nuevas entradas sin volver a subirlo.
+    if (from) {
       this.setState({ uploading: true, upMsg: '', upOk: true });
       try {
-        const j = await this.api('/api/presentations', { method: 'POST', body: JSON.stringify(Object.assign({ from: this.state.linkFrom }, form)) });
-        this.clearPresForm();
-        this.setState({ uploading: false, linkFrom: null, upMsg: 'Enlace creado' + (j.item.recipient ? ' para ' + j.item.recipient : '') + '. Ya lo tienes en la lista para copiarlo o enviarlo.', upOk: true, pres: [j.item].concat(this.state.pres) });
+        const j = await this.api('/api/presentations', { method: 'POST', body: JSON.stringify(Object.assign({ from }, body)) });
+        done(j.items || [j.item]);
       } catch (e) {
-        this.setState({ uploading: false, upMsg: 'No se ha podido crear el enlace: ' + e.message, upOk: false });
+        this.setState({ uploading: false, upMsg: 'No se ha podido guardar: ' + e.message, upOk: false });
       }
       return;
     }
 
-    const f = this.fileRef.current && this.fileRef.current.files && this.fileRef.current.files[0];
-    if (!f) return this.setState({ upMsg: 'Elige el archivo de la presentación.', upOk: false });
     const ext = Component.presExt(f.name);
     if (!ext) return this.setState({ upMsg: 'Formato no admitido. Sube un PowerPoint (.pptx, .ppt, .ppsx…), Keynote (.key), OpenDocument (.odp) o PDF.', upOk: false });
     if (f.size > 100 * 1024 * 1024) return this.setState({ upMsg: 'El archivo supera los 100 MB.', upOk: false });
@@ -827,41 +1061,48 @@ class Component extends DCLogic {
       const mod = await new Function('u', 'return import(u)')('/assets/vendor/blob-client-2.9.0.js');
       // El almacén es privado: el archivo solo se entrega a través del enlace /p/<código>.
       const blob = await mod.upload(pathname, f, { access: 'private', handleUploadUrl: '/api/blob-upload', contentType: Component.PRES_TYPES[ext] });
-      const j = await this.api('/api/presentations', { method: 'POST', body: JSON.stringify(Object.assign({ url: blob.url, pathname: blob.pathname, name: f.name, size: f.size }, form)) });
-      this.clearPresForm();
-      this.setState({ uploading: false, upMsg: 'Presentación subida. Ya tienes su enlace en la lista para copiarlo o enviarlo.', upOk: true, pres: [j.item].concat(this.state.pres) });
+      const j = await this.api('/api/presentations', { method: 'POST', body: JSON.stringify(Object.assign({ url: blob.url, pathname: blob.pathname, name: f.name, size: f.size }, body)) });
+      done(j.items || [j.item]);
     } catch (e) {
       this.setState({ uploading: false, upMsg: 'No se ha podido subir: ' + e.message, upOk: false });
     }
   }
 
-  linkFromPres(token) {
+  // Usa el archivo de una entrada para crear otras (por defecto, un link único) sin volver a subirlo.
+  reusePres(token, preset) {
     const p = this.state.pres.find(x => x.token === token);
     if (!p) return;
     this.clearPresForm();
     this.setState({ linkFrom: token, upMsg: '', presEdit: null }, () => {
-      if (this.presTitleRef.current) this.presTitleRef.current.value = p.title;
-      if (this.presToRef.current) { this.presToRef.current.focus(); this.presToRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      this.setKinds(preset || { link: true });
+      if (this.presTitleRef.current) { this.presTitleRef.current.value = p.title; this.presTitleRef.current.focus(); this.presTitleRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
   }
 
   editPres(token) {
     const p = this.state.pres.find(x => x.token === token);
     if (!p) return;
-    this.setState({ presEdit: this.state.presEdit === token ? null : token, presMsg: '' }, () => {
+    const open = this.state.presEdit !== token;
+    this.setState({ presEdit: open ? token : null, peProv: (p.providers || []).slice(), presMsg: '' }, () => {
       const set = (r, v) => { if (r.current) r.current.value = v || ''; };
-      set(this.peTitleRef, p.title); set(this.peToRef, p.recipient); set(this.peExpRef, p.expires); set(this.peNotesRef, p.notes);
+      set(this.peTitleRef, p.title); set(this.peExpRef, p.expires); set(this.peNotesRef, p.notes);
     });
   }
 
   async savePresEdit() {
     const token = this.state.presEdit;
-    if (!token) return;
+    const p = this.state.pres.find(x => x.token === token);
+    if (!p) return;
     const v = r => ((r.current && r.current.value) || '');
-    const body = { token, title: v(this.peTitleRef).trim(), recipient: v(this.peToRef).trim(), expires: v(this.peExpRef), notes: v(this.peNotesRef).trim() };
+    const body = { token, title: v(this.peTitleRef).trim(), notes: v(this.peNotesRef).trim() };
+    if ((p.kind || 'link') === 'link') body.expires = v(this.peExpRef);
+    if (p.kind === 'proveedor') {
+      if (!this.state.peProv.length) return this.setState({ presMsg: 'Elige al menos un proveedor.', presOk: false });
+      body.providers = this.state.peProv;
+    }
     try {
       const j = await this.api('/api/presentations', { method: 'PATCH', body: JSON.stringify(body) });
-      this.setState({ presEdit: null, pres: this.state.pres.map(p => p.token === token ? j.item : p), presMsg: 'Cambios guardados.', presOk: true });
+      this.setState({ presEdit: null, pres: this.state.pres.map(x => x.token === token ? j.item : x), presMsg: 'Cambios guardados en «' + j.item.title + '».', presOk: true });
     } catch (e) {
       this.setState({ presMsg: 'No se han podido guardar los cambios: ' + e.message, presOk: false });
     }
@@ -880,10 +1121,15 @@ class Component extends DCLogic {
 
   async delPres(token) {
     const p = this.state.pres.find(x => x.token === token);
-    if (!window.confirm('¿Borrar este enlace' + (p && p.recipient ? ' (' + p.recipient + ')' : '') + '? Dejará de funcionar y se perderá su seguimiento.')) return;
+    if (!p) return;
+    const k = p.kind || 'link';
+    const what = k === 'empresa' ? 'Dejará de estar en Presentaciones de Advantecnia y su enlace dejará de funcionar.'
+      : k === 'proveedor' ? 'Los proveedores dejarán de verla y su enlace dejará de funcionar.'
+      : 'El enlace dejará de funcionar y se perderá su seguimiento.';
+    if (!window.confirm('¿Borrar «' + p.title + '»? ' + what)) return;
     try {
       await this.api('/api/presentations?token=' + encodeURIComponent(token), { method: 'DELETE' });
-      this.setState({ pres: this.state.pres.filter(x => x.token !== token), presMsg: 'Enlace borrado.', presOk: true, linkFrom: this.state.linkFrom === token ? null : this.state.linkFrom });
+      this.setState({ pres: this.state.pres.filter(x => x.token !== token), presMsg: '«' + p.title + '» borrada.', presOk: true, linkFrom: this.state.linkFrom === token ? null : this.state.linkFrom });
     } catch (e) {
       this.setState({ presMsg: 'No se ha podido borrar: ' + e.message, presOk: false });
     }
@@ -899,13 +1145,13 @@ class Component extends DCLogic {
   }
 
   // ----- Usuarios (solo administración) -----
-  canUse(key) { const me = this.state.me || {}; return me.role === 'admin' || (me.modules || []).includes(key); }
+  canUse(key) { const me = this.state.me || {}; return me.role === 'admin' || (me.role !== 'proveedor' && (me.modules || []).includes(key)); }
   // Con alguna parte habilitada se entra por Inicio; sin ninguna, se muestra el aviso.
-  tabFor(me) { return me.role === 'admin' || (me.modules || []).length ? 'home' : 'none'; }
+  tabFor(me) { return me.role === 'proveedor' ? 'prov' : me.role === 'admin' || (me.modules || []).length ? 'home' : 'none'; }
   afterLogin() {
     this.load();
     if (this.state.tab === 'home') this.loadHome();
-    if (this.canUse('presentaciones') && this.state.tab === 'pres') this.loadPres();
+    if ((this.canUse('presentaciones') && this.state.tab === 'pres') || this.state.tab === 'prov') this.loadPres();
     if (this.canUse('mailings') && this.state.tab === 'mailings') this.loadMailings();
   }
 
@@ -921,33 +1167,35 @@ class Component extends DCLogic {
   selectUser(email) {
     const u = this.state.users.find(x => x.email === email);
     if (!u) return;
-    this.setState({ selEmail: email, selMods: (u.modules || []).slice(), userMsg: '' });
+    this.setState({ selEmail: email, selMods: (u.modules || []).slice(), selRole: u.role || 'user', userMsg: '' }, () => {
+      if (this.selRoleRef.current) this.selRoleRef.current.value = u.role || 'user';
+    });
   }
   toggleMod(key) { const s = this.state.selMods; this.setState({ selMods: s.includes(key) ? s.filter(k => k !== key) : s.concat([key]) }); }
   toggleNewMod(key) { const s = this.state.newMods; this.setState({ newMods: s.includes(key) ? s.filter(k => k !== key) : s.concat([key]) }); }
 
   async saveMods() {
-    const email = this.state.selEmail, mods = this.state.selMods.slice();
+    const email = this.state.selEmail, mods = this.state.selMods.slice(), role = this.state.selRole;
     if (!email) return;
     try {
-      await this.api('/api/users', { method: 'PATCH', body: JSON.stringify({ email, modules: mods }) });
-      this.setState({ users: this.state.users.map(u => u.email === email ? Object.assign({}, u, { modules: mods }) : u), userOk: true, userMsg: 'Partes guardadas para ' + email + '. Lo verá al recargar el panel.' });
+      const j = await this.api('/api/users', { method: 'PATCH', body: JSON.stringify({ email, modules: mods, role }) });
+      this.setState({ users: this.state.users.map(u => u.email === email ? Object.assign({}, u, j.user) : u), selMods: (j.user.modules || []).slice(), userOk: true, userMsg: 'Cambios guardados para ' + email + '. Los verá al recargar el panel.' });
     } catch (e) {
-      this.setState({ userOk: false, userMsg: 'No se han podido guardar las partes: ' + e.message });
+      this.setState({ userOk: false, userMsg: 'No se han podido guardar los cambios: ' + e.message });
     }
   }
 
   async createUser() {
     const val = r => ((r.current && r.current.value) || '');
     const email = val(this.nuEmailRef).trim(), name = val(this.nuNameRef).trim(), password = val(this.nuPwRef);
-    const role = this.nuAdminRef.current && this.nuAdminRef.current.checked ? 'admin' : 'user';
+    const role = (this.nuRoleRef.current && this.nuRoleRef.current.value) || 'user';
     if (!email || !password) return this.setState({ userMsg: 'Indica al menos el email y una contraseña.', userOk: false });
     this.setState({ usersBusy: true, userMsg: '' });
     try {
       const j = await this.api('/api/users', { method: 'POST', body: JSON.stringify({ email, name, password, role, modules: this.state.newMods }) });
       [this.nuEmailRef, this.nuNameRef, this.nuPwRef].forEach(r => { if (r.current) r.current.value = ''; });
-      if (this.nuAdminRef.current) this.nuAdminRef.current.checked = false;
-      this.setState({ usersBusy: false, userOk: true, userMsg: 'Cuenta creada para ' + j.user.email + '. Compártele la contraseña por un canal seguro.', users: this.state.users.concat([j.user]), selEmail: j.user.email, selMods: (j.user.modules || []).slice() });
+      if (this.nuRoleRef.current) this.nuRoleRef.current.value = 'user';
+      this.setState({ nuRole: 'user', selRole: j.user.role, usersBusy: false, userOk: true, userMsg: 'Cuenta creada para ' + j.user.email + '. Compártele la contraseña por un canal seguro.', users: this.state.users.concat([j.user]), selEmail: j.user.email, selMods: (j.user.modules || []).slice() });
     } catch (e) {
       this.setState({ usersBusy: false, userOk: false, userMsg: 'No se ha podido crear la cuenta: ' + e.message });
     }
@@ -1221,16 +1469,40 @@ class Component extends DCLogic {
     if (canDevs) tabs.push(T('devs', 'Desarrollos'));
     if (canAna) tabs.push(T('analytics', 'Analítica'));
     if (canPres) tabs.push(T('pres', 'Presentaciones'));
+    const isProvTab = live && me.role === 'proveedor';
     if (canMail) tabs.push(T('mailings', 'Mailings'));
     if (isAdmin) tabs.push(T('users', 'Usuarios'));
     if (live && tabs.length) tabs.unshift(T('home', 'Inicio'));
 
     const fmtDate = s => s ? new Date(s).toLocaleDateString('es-ES', { dateStyle: 'medium' }) : '—';
     const fmtExp = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+    const isProv = live && me.role === 'proveedor';
+    const kindOf = p => p.kind || 'link';
+    const provName = e => (this.state.providers.find(x => x.email === e) || { name: e }).name;
+    const canEditP = p => isAdmin || (!!me.email && me.email === p.owner);
+    const editRec = this.state.presEdit ? this.state.pres.find(x => x.token === this.state.presEdit) : null;
+    const pill = (on, label, toggle) => ({ label, toggle, pressed: on ? 'true' : 'false', bg: on ? '#16374D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16374D', bd: on ? '#16374D' : '#CBD9DE' });
+    const linkOf = p => C.publicOrigin() + '/p/' + p.token;
+    const baseRow = p => ({
+      title: p.title, link: linkOf(p),
+      copy: () => this.copyLink(p.token), del: () => this.delPres(p.token), edit: () => this.editPres(p.token),
+      mkLink: () => this.reusePres(p.token, { link: true }),
+      canEdit: canEditP(p), editing: this.state.presEdit === p.token
+    });
+    const empList = this.state.pres.filter(p => kindOf(p) === 'empresa');
+    const provList = this.state.pres.filter(p => kindOf(p) === 'proveedor');
+    const linkList = this.state.pres.filter(p => kindOf(p) === 'link');
+    const empRows = empList.map(baseRow);
+    const provRowsList = provList.map(p => Object.assign(baseRow(p), { provs: (p.providers || []).map(e => ({ name: provName(e) })) }));
+    const provPick = this.state.providers.map(v => pill(this.state.provSel.includes(v.email), v.name, () => this.toggleProv(v.email)));
+    const peProvRows = this.state.providers.map(v => pill(this.state.peProv.includes(v.email), v.name, () => this.togglePeProv(v.email)));
+    const kBox = on => ({ bg: on ? '#EEF6F7' : '#FFFFFF', bd: on ? '#0E8C99' : '#E3E9EA' });
+    const kinds = this.state.kinds;
+    const nKinds = ['empresa', 'proveedor', 'link'].filter(x => kinds[x]).length;
     const pq = this.state.presQ.trim().toLowerCase();
-    const presShown = this.state.pres.filter(p => !pq || [p.title, p.recipient, p.notes, p.name, p.ownerName].join(' ').toLowerCase().includes(pq));
+    const presShown = linkList.filter(p => !pq || [p.title, p.recipient, p.notes, p.name, p.ownerName].join(' ').toLowerCase().includes(pq));
     const presRows = presShown.map(p => {
-      const link = C.publicOrigin() + '/p/' + p.token;
+      const link = linkOf(p);
       const st = p.expired ? { t: 'Caducado', bg: '#FBEDEB', fg: '#8A2F25' }
         : p.opens ? { t: p.opens === 1 ? 'Abierto 1 vez' : 'Abierto ' + p.opens + ' veces', bg: '#E8F5EE', fg: '#1B6B4A' }
         : { t: 'Sin abrir', bg: '#EEF3F5', fg: '#44525C' };
@@ -1239,37 +1511,41 @@ class Component extends DCLogic {
         (p.expires ? '\n\nEl enlace estará disponible hasta el ' + fmtExp(p.expires) + '.' : '') + '\n\nUn saludo.';
       const meta = [p.name, C.fmtSize(p.size), 'creado el ' + fmtDate(p.created), isAdmin ? 'por ' + (p.ownerName || p.owner) : ''].filter(Boolean).join(' · ');
       const openOn = this.state.presOpensFor === p.token, opens = openOn ? this.state.presOpens : null;
-      return {
-        title: p.title, to: p.recipient ? 'Para: ' + p.recipient : 'Sin destinatario indicado', meta, link,
+      return Object.assign(baseRow(p), {
+        to: 'Para: ' + p.recipient, hasTo: !!p.recipient, meta,
         status: st.t, stBg: st.bg, stFg: st.fg,
         lastTxt: p.lastOpen ? 'Última apertura: ' + C.openTxt(p.lastOpen) : 'Todavía no se ha abierto',
-        hasExp: !!p.expires, expTxt: p.expires ? (p.expired ? 'Caducó el ' + fmtExp(p.expires) : 'Vence el ' + fmtExp(p.expires)) : '',
+        hasExp: !!p.expires, expTxt: p.expires ? (p.expired ? 'Caducó el ' + fmtExp(p.expires) : 'Caduca el ' + fmtExp(p.expires)) : '',
         expColor: p.expired ? '#8A2F25' : '#44525C',
         hasNotes: !!p.notes, notes: p.notes,
         mailto: 'mailto:?subject=' + encodeURIComponent('Presentación: ' + p.title) + '&body=' + encodeURIComponent(body),
-        copy: () => this.copyLink(p.token), del: () => this.delPres(p.token),
-        edit: () => this.editPres(p.token), another: () => this.linkFromPres(p.token),
         toggleOpens: () => this.toggleOpens(p.token), opensLabel: openOn ? 'Ocultar aperturas' : 'Ver aperturas',
         showOpens: openOn, opensEmpty: openOn && (!opens || !opens.length),
         opensEmptyTxt: opens ? 'Todavía nadie ha abierto este enlace.' : 'Cargando…',
-        opensList: (opens || []).map(o => ({ txt: C.openTxt(o) })),
-        editing: this.state.presEdit === p.token
-      };
+        opensList: (opens || []).map(o => ({ txt: C.openTxt(o) }))
+      });
     });
+    // Vista del proveedor: solo lo asignado.
+    const provView = isProv ? this.state.pres.map(p => ({
+      title: p.title, notes: p.notes, hasNotes: !!p.notes, link: linkOf(p),
+      meta: [String(p.ext || '').toUpperCase(), C.fmtSize(p.size), fmtDate(p.created)].filter(Boolean).join(' · '),
+      copy: () => this.copyLink(p.token)
+    })) : [];
     const linkSrc = this.state.linkFrom ? this.state.pres.find(x => x.token === this.state.linkFrom) : null;
-    const presOpened = this.state.pres.filter(p => p.opens > 0).length;
+    const presOpened = linkList.filter(p => p.opens > 0).length;
+    const nLinks = linkList.length;
 
     const cat = this.state.modCatalog || [];
     const catLabel = k => ((cat.find(m => m.key === k) || { label: k }).label);
-    const pill = (on, label, toggle) => ({ label, toggle, bg: on ? '#16374D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16374D' });
     const newModRows = cat.map(m => pill(this.state.newMods.includes(m.key), m.label, () => this.toggleNewMod(m.key)));
     const modRows = cat.map(m => pill(this.state.selMods.includes(m.key), m.label, () => this.toggleMod(m.key)));
 
+    const ROLE_TXT = { admin: 'Administrador', user: 'Equipo', proveedor: 'Proveedor' };
     const usersRows = this.state.users.map(u => {
       const on = this.state.selEmail === u.email;
       return {
-        name: u.name, email: u.email, role: u.role === 'admin' ? 'Administrador' : 'Usuario',
-        mods: (u.modules || []).map(catLabel).join(' · ') || 'Sin partes',
+        name: u.name, email: u.email, role: ROLE_TXT[u.role] || 'Equipo',
+        mods: u.role === 'proveedor' ? 'Solo presentaciones asignadas' : (u.modules || []).map(catLabel).join(' · ') || 'Sin partes',
         sel: () => this.selectUser(u.email),
         bg: on ? '#EEF6F7' : '#FFFFFF', border: on ? '#0E8C99' : '#E3E9EA'
       };
@@ -1334,8 +1610,8 @@ class Component extends DCLogic {
       value: this.state.devsLoaded ? C.fmt(nDev) : wait, sub: this.state.devsLoaded ? countSt('desarrollo') + ' en desarrollo · ' + countSt('pruebas') + ' en pruebas' : '', cta: 'Abrir desarrollos' });
     if (canAna) card({ tab: 'analytics', kicker: 'Web', title: 'Analítica web', desc: 'Visitas, conversiones y comportamiento en advantecnia.com, sin cookies.',
       value: d0 ? C.fmt(d0.cur.visitors) : (this.state.err ? '—' : wait), sub: d0 ? 'visitantes ' + (this.state.range === 1 ? 'hoy' : 'en los últimos ' + this.state.range + ' días') + ' · ' + C.fmt(d0.live) + ' ahora' : '', cta: 'Ver analítica' });
-    if (canPres) card({ tab: 'pres', kicker: 'Comercial', title: 'Presentaciones', desc: 'Enlaces únicos para enviar presentaciones y saber cuándo se abren.',
-      value: this.state.presLoaded ? C.fmt(presCount) : wait, sub: this.state.presLoaded ? (presCount === 1 ? 'enlace' : 'enlaces') + ' · ' + presOpened + ' abiertos' + (isAdmin ? ' (todo el equipo)' : '') : '', cta: 'Abrir presentaciones' });
+    if (canPres) card({ tab: 'pres', kicker: 'Comercial', title: 'Presentaciones', desc: 'Presentaciones de la empresa, material para proveedores y links únicos con seguimiento.',
+      value: this.state.presLoaded ? C.fmt(presCount) : wait, sub: this.state.presLoaded ? empList.length + ' de empresa · ' + provList.length + ' de proveedores · ' + nLinks + ' links (' + presOpened + ' abiertos)' : '', cta: 'Abrir presentaciones' });
     if (canMail) card({ tab: 'mailings', kicker: 'Marketing', title: 'Mailings', desc: 'Envíos desde news@advantecnia.com con baja automática.',
       value: this.state.mailLoaded ? C.fmt(nMail) : wait, sub: this.state.mailLoaded ? (lastMail ? 'último el ' + fmtDay(lastMail.created) : 'todavía sin envíos') : '', cta: 'Abrir mailings' });
     if (isAdmin) card({ tab: 'users', kicker: 'Administración', title: 'Usuarios', desc: 'Cuentas del equipo y partes que tiene habilitadas cada una.',
@@ -1348,7 +1624,7 @@ class Component extends DCLogic {
 
     return {
       headTitle: live ? 'Central Advantecnia' : 'Analítica web',
-      headSub: live ? (SUBS[tab] || SUBS.home) : 'advantecnia.com',
+      headSub: live ? (tab === 'prov' ? 'Presentaciones compartidas contigo' : (SUBS[tab] || SUBS.home)) : 'advantecnia.com',
       showHome: live && tab === 'home' && tabs.length > 0,
       hello: me.email && first ? 'Hola, ' + first : 'Bienvenido a la central',
       hubCards,
@@ -1372,43 +1648,61 @@ class Component extends DCLogic {
       devEmptyTxt: nDev === 0 ? 'Todavía no hay desarrollos. Pulsa «Nuevo desarrollo» para registrar el primero.' : 'Ningún desarrollo coincide con el filtro o la búsqueda.',
       showLogin: this.state.login,
       showMain: !this.state.login && !this.state.checking,
-      showTabs: live,
+      showTabs: live && tabs.length > 0,
       showAnalytics: tab === 'analytics' && canAna,
       showPres: tab === 'pres' && canPres,
+      showProv: isProvTab && tab === 'prov',
       showUsers: tab === 'users' && isAdmin,
       showMail: tab === 'mailings' && canMail,
-      showNoMods: live && !this.state.login && !this.state.checking && tabs.length === 0,
+      showNoMods: live && !this.state.login && !this.state.checking && tabs.length === 0 && !isProvTab,
       pwRef: this.pwRef, emailRef: this.emailRef, keyRef: this.keyRef,
       pwKey: e => { if (e.key === 'Enter') this.login(); },
       login: () => this.login(), adminKey: () => this.adminKey(),
       hasPwErr: !!this.state.pwErr, pwErr: this.state.pwErr,
       tabs,
       canLogout: live && !!this.state.me,
-      userLabel: (me.name || '') + (isAdmin ? ' · administrador' : ''),
+      userLabel: (me.name || '') + (isAdmin ? ' · administrador' : me.role === 'proveedor' ? ' · proveedor' : ''),
       logout: () => this.logout(),
       fileRef: this.fileRef, presTitleRef: this.presTitleRef,
-      uploadFile: () => this.upload(),
-      uploadLabel: this.state.uploading ? (linkSrc ? 'Creando…' : 'Subiendo…') : (linkSrc ? 'Crear enlace' : 'Subir y crear enlace'),
-      presFormTitle: linkSrc ? 'Otro enlace para «' + linkSrc.title + '»' : 'Nueva presentación',
+      uploadFile: () => this.upload(), nKinds: nKinds,
+      uploadLabel: this.state.uploading ? (linkSrc ? 'Guardando…' : 'Subiendo…') : (linkSrc ? 'Guardar' : 'Subir presentación'),
+      presFormTitle: linkSrc ? 'Reutilizar «' + linkSrc.title + '»' : 'Subir una presentación',
       presFormHelp: linkSrc
-        ? 'Se usa el mismo archivo (' + linkSrc.name + ') sin volver a subirlo. Este enlace tiene su propio seguimiento: indica para quién es.'
-        : 'PowerPoint (.pptx, .ppt, .ppsx, .pptm…), Keynote (.key), OpenDocument (.odp) o PDF, hasta 100 MB. Cada enlace es único y registra cuándo se abre.',
+        ? 'Elige dónde quieres guardarla. Se usa el mismo archivo, sin volver a subirlo.'
+        : 'PowerPoint (.pptx, .ppt, .ppsx, .pptm…), Keynote (.key), OpenDocument (.odp) o PDF, hasta 100 MB. Elige el archivo, marca para qué es y completa los datos una sola vez.',
       presFormBorder: linkSrc ? '#0E8C99' : '#E3E9EA',
-      presNeedsFile: !linkSrc, presLinkMode: !!linkSrc,
+      presNeedsFile: !linkSrc, presLinkMode: !!linkSrc, fromName: linkSrc ? linkSrc.name : '',
       cancelLinkFrom: () => { this.clearPresForm(); this.setState({ linkFrom: null, upMsg: '' }); },
+      presPick: e => this.presPick(e),
+      presFileTxt: this.state.presFile ? this.state.presFile.name + ' · ' + C.fmtSize(this.state.presFile.size) : 'Ningún archivo elegido',
+      fileWeight: this.state.presFile ? 700 : 400, fileColor: this.state.presFile ? '#16374D' : '#55636E',
+      kindChange: () => this.kindChange(),
+      kEmpRef: this.kEmpRef, kProvRef: this.kProvRef, kLinkRef: this.kLinkRef,
+      kEmp: kBox(kinds.empresa), kProv: kBox(kinds.proveedor), kLink: kBox(kinds.link),
+      kLinkOn: !!kinds.link, kProvOn: !!kinds.proveedor,
+      provPick, noProviders: this.state.providers.length === 0,
       presAccept: Object.keys(C.PRES_TYPES).map(k => '.' + k).join(','),
       todayIso: C.todayIso(),
-      presToRef: this.presToRef, presExpRef: this.presExpRef, presNotesRef: this.presNotesRef,
-      peTitleRef: this.peTitleRef, peToRef: this.peToRef, peExpRef: this.peExpRef, peNotesRef: this.peNotesRef,
+      presExpRef: this.presExpRef, presNotesRef: this.presNotesRef,
+      peTitleRef: this.peTitleRef, peExpRef: this.peExpRef, peNotesRef: this.peNotesRef,
+      editIsLink: !!editRec && kindOf(editRec) === 'link', editIsProv: !!editRec && kindOf(editRec) === 'proveedor', peProvRows,
       savePresEdit: () => this.savePresEdit(), cancelPresEdit: () => this.setState({ presEdit: null }),
       presSearch: e => this.setState({ presQ: e.target.value }),
-      presEmptyTxt: presCount ? 'Ningún enlace coincide con la búsqueda.' : 'Todavía no hay enlaces. Sube la primera presentación arriba.',
       hasUpMsg: !!this.state.upMsg, upMsg: this.state.upMsg, upMsgColor: this.state.upOk ? '#1F7A55' : '#B4443A',
-      presCountTxt: presCount + (presCount === 1 ? ' enlace' : ' enlaces') + ' · ' + presOpened + ' abiertos · ' + (presCount - presOpened) + ' sin abrir',
-      presEmpty: presRows.length === 0,
+      empRows, empEmpty: this.state.presLoaded && empRows.length === 0,
+      empCountTxt: empRows.length + (empRows.length === 1 ? ' presentación' : ' presentaciones') + ' · las ve todo el equipo · no caducan',
+      provRowsList, provEmpty: this.state.presLoaded && provRowsList.length === 0,
+      provCountTxt: provRowsList.length + (provRowsList.length === 1 ? ' presentación asignada' : ' presentaciones asignadas') + ' · cada proveedor ve solo las suyas',
+      presEmptyTxt: nLinks ? 'Ningún link coincide con la búsqueda.' : 'Todavía no hay links únicos. Súbelos arriba marcando Link único.',
+      presCountTxt: nLinks + (nLinks === 1 ? ' link' : ' links') + ' · ' + presOpened + ' abiertos · ' + (nLinks - presOpened) + ' sin abrir',
+      presEmpty: this.state.presLoaded && presRows.length === 0,
       presRows,
+      provView, provViewEmpty: isProv && this.state.presLoaded && provView.length === 0,
       hasPresMsg: !!this.state.presMsg, presMsg: this.state.presMsg, presMsgColor: this.state.presOk ? '#1F7A55' : '#B4443A',
-      nuEmailRef: this.nuEmailRef, nuNameRef: this.nuNameRef, nuPwRef: this.nuPwRef, nuAdminRef: this.nuAdminRef,
+      nuEmailRef: this.nuEmailRef, nuNameRef: this.nuNameRef, nuPwRef: this.nuPwRef, nuRoleRef: this.nuRoleRef, selRoleRef: this.selRoleRef,
+      nuRoleChange: e => this.setState({ nuRole: e.target.value }), selRoleChange: e => this.setState({ selRole: e.target.value }),
+      nuIsProv: this.state.nuRole === 'proveedor', nuNotProv: this.state.nuRole !== 'proveedor',
+      selIsProv: this.state.selRole === 'proveedor', selNotProv: this.state.selRole !== 'proveedor',
       createUser: () => this.createUser(),
       createLabel: this.state.usersBusy ? 'Creando…' : 'Crear cuenta',
       newModRows,
@@ -1416,7 +1710,7 @@ class Component extends DCLogic {
       usersRows,
       hasSel: !!sel,
       selName: sel ? sel.name : '', selEmail: sel ? sel.email : '',
-      selRole: sel ? (sel.role === 'admin' ? 'Administrador' : 'Usuario') : '',
+      selRoleTxt: sel ? (ROLE_TXT[sel.role] || 'Equipo') : '',
       selCreated: sel ? fmtDate(sel.created) : '',
       hasAdminNote: !!sel && sel.role === 'admin',
       modRows,
