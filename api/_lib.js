@@ -111,7 +111,8 @@ const MODULES = [
   { key: 'analitica', label: 'Analítica web' },
   { key: 'presentaciones', label: 'Presentaciones' },
   { key: 'mailings', label: 'Mailings' },
-  { key: 'desarrollos', label: 'Desarrollos' }
+  { key: 'desarrollos', label: 'Desarrollos' },
+  { key: 'drive', label: 'Drive' }
 ];
 const MODULE_KEYS = MODULES.map(m => m.key);
 const cleanModules = list => (Array.isArray(list) ? list : []).filter((k, i, a) => MODULE_KEYS.includes(k) && a.indexOf(k) === i);
@@ -400,7 +401,30 @@ const PRES_FORMATS = {
 };
 const presExt = name => { const m = /\.([a-z0-9]+)$/i.exec(String(name || '')); return m && PRES_FORMATS[m[1].toLowerCase()] ? m[1].toLowerCase() : null; };
 
+// ---------- Almacenamiento (Vercel Blob, plan Hobby) ----------
+// Hobby incluye 1 GB de almacenamiento y 2.000 operaciones avanzadas (subidas) al mes. Si se superan, Vercel corta el
+// acceso a Blob durante 30 días (también a las presentaciones), así que el panel se para antes, con margen.
+// Se pueden cambiar con STORAGE_LIMIT_MB y UPLOADS_MONTH_LIMIT si se contrata más.
+const STORAGE_LIMIT = Math.max(1, parseInt(process.env.STORAGE_LIMIT_MB, 10) || 900) * 1024 * 1024;
+const UPLOADS_LIMIT = Math.max(1, parseInt(process.env.UPLOADS_MONTH_LIMIT, 10) || 1900);
+const FILE_MAX = 100 * 1024 * 1024; // por archivo (subida directa desde el navegador, sin partes)
+const monthKey = () => 'blobups:' + dayOf(Date.now()).slice(0, 7);
+
+// Espacio ocupado: suma de los archivos distintos de presentaciones y del Drive (un archivo compartido por varias entradas cuenta una vez).
+async function storageUsage() {
+  const [pres, files, ups] = await redis([['SMEMBERS', 'presall'], ['SMEMBERS', 'drv:files'], ['GET', monthKey()]]);
+  const keys = (pres || []).map(t => 'pres:' + t).concat((files || []).map(i => 'drvd:' + i));
+  const raw = keys.length ? await redis(keys.map(k => ['GET', k])) : [];
+  const seen = new Map();
+  raw.filter(Boolean).forEach(v => { const r = JSON.parse(v); if (r.pathname && !seen.has(r.pathname)) seen.set(r.pathname, Math.max(0, +r.size || 0)); });
+  let used = 0; seen.forEach(n => { used += n; });
+  return { used, limit: STORAGE_LIMIT, free: Math.max(0, STORAGE_LIMIT - used), files: seen.size, uploads: parseInt(ups || '0', 10) || 0, uploadsLimit: UPLOADS_LIMIT, fileMax: FILE_MAX };
+}
+// Cuenta una subida en el mes (caduca sola a los 40 días).
+const countUpload = () => redis([['INCR', monthKey()], ['EXPIRE', monthKey(), 60 * 60 * 24 * 40]]);
+
 module.exports = {
+  STORAGE_LIMIT, UPLOADS_LIMIT, FILE_MAX, storageUsage, countUpload,
   PRES_FORMATS, presExt, readSession, roleOf, cleanRole,
   redis, dayOf, hourOf, daysBack, authed, BOT, parseUA, sha, aggregate, readDay, merge, json, DAY_TTL,
   COOKIE, normEmail, folderOf, adminEmails, setSessionCookie, clearSessionCookie, getUser, isAdminUser,
