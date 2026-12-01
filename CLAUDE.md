@@ -8,8 +8,11 @@ Web corporativa de Advantecnia (sistemas hospitalarios, ecosistema SmartHospital
 ## Cómo está hecha
 - `index.html` y `dashboard.dc.html` son "Design Components": plantilla HTML con huecos `{{ ruta }}` dentro de `<x-dc>` y una clase `class Component extends DCLogic` en `<script type="text/x-dc" data-dc-script>`. `support.js` los renderiza (React por debajo). No editar `support.js`.
 - Plantilla: solo estilos inline, `<sc-if value="{{ x }}">`, `<sc-for list="{{ xs }}" as="x">`. Los huecos solo admiten rutas, nunca expresiones; todo cálculo va en `renderVals()`.
-- Idiomas: el texto en la plantilla está en español; `Component.DICT` traduce al inglés por coincidencia exacta de texto. Al cambiar un texto en español, actualiza su clave en DICT.
-- Navegación interna por estado (`this.go('soluciones')`), sin URLs por página.
+- Idiomas de la home: ES (texto de la plantilla), EN, CA, FR, AR y HE. `Component.DICT` (EN), `DICT_CA`, `DICT_FR`, `DICT_AR` y `DICT_HE` traducen por coincidencia exacta de texto. Al cambiar o añadir un texto en español, añade su clave en los cinco diccionarios.
+- Navegación interna por estado (`this.go('soluciones')`). El menú y el pie son enlaces `<a href>` a las páginas estáticas (`/soluciones`, `/proyectos`, `/empresa`, `/blog`, `/preguntas-frecuentes`, y `/en/...` en inglés) para que Google los siga; un clic normal hace `preventDefault` y abre la vista interna. No vuelvas a convertirlos en `<button>`.
+- La home lee `?lang=`, `?p=legal&t=aviso|privacidad|cookies` y `#auditoria`: las páginas estáticas enlazan así a la home.
+- SEO que no debe perderse: en `index.html`, título y descripción, `canonical`, `hreflang`, enlace a `llms.txt`, tres bloques `ld+json` (Organization, FAQPage, WebSite) y las secciones `#adv2-blog` (de `Component.BLOG`, copia de `blog/latest.json`) y `#adv2-faq` (sus preguntas son las del FAQPage). En `vercel.json`, las 153 redirecciones del WordPress antiguo. En `robots.txt`, los permisos a buscadores e IA y el `Sitemap`.
+- **No subas archivos a mano sobre los del repositorio** ("Add files via upload"): el 16-11-2026 una subida así borró todo lo anterior y dejó en 404 las URLs antiguas. Haz los cambios con una rama y un pull request.
 
 ## Marca y estilo de la web
 Manrope; navy #16374D; teal #0E8C99 (acción); texto secundario #55636E; bordes #E3E9EA / #CBD9DE. Logo `assets/adv-logo-color.svg` (fondo claro) y `assets/adv-logo-reverse.svg` (fondo azul de la home). Productos: Connect.IA + Servidor MQTT, NurIA, SmartRoom, SmartSense (SmartBlanket, SmartEye), SmartFlow, SmartCore, AdvantCare.
