@@ -23,11 +23,15 @@ module.exports = async (req, res) => {
       onBeforeGenerateToken: async (pathname) => {
         const isPres = pathname.startsWith('presentations/' + who.folder + '/');
         const isDrive = pathname.startsWith('drive/' + who.folder + '/');
+        const isCat = pathname.startsWith('catalogo/' + who.folder + '/');
         if (isPres) {
           if (!hasModule(who, 'presentaciones')) throw new Error('Tu cuenta no tiene habilitadas las presentaciones.');
           if (!presExt(pathname)) throw new Error('Formato no admitido. Sube una presentación (PowerPoint, Keynote, OpenDocument o PDF).');
         } else if (isDrive) {
           if (!hasModule(who, 'drive')) throw new Error('Tu cuenta no tiene habilitado el Drive.');
+        } else if (isCat) {
+          if (who.role !== 'admin') throw new Error('Solo un administrador puede cambiar las fotos del catálogo.');
+          if (!/\.(webp|jpe?g|png)$/i.test(pathname)) throw new Error('La foto tiene que ser JPEG, PNG o WebP.');
         } else {
           throw new Error('Ruta de subida no permitida');
         }
@@ -37,6 +41,7 @@ module.exports = async (req, res) => {
         if (u.free < 1024) throw new Error('No queda espacio. Borra archivos que ya no necesites (límite ' + MB(u.limit) + ' MB).');
         const opts = { maximumSizeInBytes: Math.min(FILE_MAX, u.free), tokenPayload: JSON.stringify({ email: who.email }) };
         if (isPres) opts.allowedContentTypes = PRES_TYPES;
+        if (isCat) { opts.allowedContentTypes = ['image/webp', 'image/jpeg', 'image/png']; opts.maximumSizeInBytes = Math.min(opts.maximumSizeInBytes, 5 * 1024 * 1024); }
         return opts;
       }
     });

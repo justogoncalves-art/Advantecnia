@@ -158,6 +158,8 @@
   ],
   "rewrites": [
     {"source": "/dashboard", "destination": "/dashboard.dc.html"},
+    {"source": "/api/refresh", "destination": "/api/stats?action=refresh"},
+    {"source": "/q/:token", "destination": "/api/view?quote=:token"},
     {"source": "/api/login", "destination": "/api/session?action=login"},
     {"source": "/api/logout", "destination": "/api/session?action=logout"},
     {"source": "/api/me", "destination": "/api/session?action=me"},
@@ -166,7 +168,7 @@
     {"source": "/baja", "destination": "/api/unsubscribe"}
   ],
   "crons": [
-    {"path": "/api/refresh?days=3", "schedule": "0 6 * * *"}
+    {"path": "/api/stats?action=refresh&days=3", "schedule": "0 6 * * *"}
   ],
   "headers": [
     {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}, {"key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains"}]},

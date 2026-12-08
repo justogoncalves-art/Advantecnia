@@ -10,8 +10,7 @@ dashboard.dc.html     Central de la empresa: inicio, desarrollos, analítica y h
 support.js            Motor que pinta index.html y dashboard.dc.html
 assets/at.js          Etiquetado: envía los eventos a /api/track
 api/track.js          Recibe eventos y los guarda en Redis
-api/refresh.js        Recalcula los totales por día (cron diario y botón manual)
-api/stats.js          Devuelve los datos al panel
+api/stats.js          Datos del panel y recálculo de totales por día (?action=refresh: cron diario y botón manual)
 api/session.js        Entrada (/api/login), salida (/api/logout) y quién está conectado (/api/me), en una sola función
 api/users.js          Cuentas de usuario (solo administración)
 api/presentations.js  Enlaces de presentaciones: crear, editar, otro enlace del mismo archivo, aperturas y borrar
@@ -70,6 +69,16 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
 - Compresión: con la casilla marcada (por defecto), las fotos se reducen a 2560 px y se recomprimen antes de subir; PDF, Office, vídeo y ZIP se guardan tal cual porque ya van comprimidos.
 - Espacio: barra con lo usado y lo disponible (incluye las presentaciones) y las subidas del mes. Límite por defecto 900 MB y 1.900 subidas al mes, por debajo de lo que incluye el plan Hobby de Vercel (1 GB y 2.000), porque al superarlo Vercel corta el acceso a los archivos durante 30 días. Se cambian con `STORAGE_LIMIT_MB` y `UPLOADS_MONTH_LIMIT` si se amplía el plan.
 - Máximo 100 MB por archivo. Borrar: quien lo subió o un administrador; una carpeta solo se puede borrar vacía.
+
+## Presupuestos
+
+- Pestaña **Presupuestos** (parte habilitable por usuario). Tres apartados y un botón **Crear presupuesto**:
+  - **Catálogo**: cada producto en una fila compacta (foto, código, nombre, familia, precio y stock) que se expande con la descripción completa. Buscar por palabras y filtrar por familia. Los administradores importan el Excel de Presto (español y, opcional, inglés), editan productos, cambian fotos y fijan el stock.
+  - **Presupuestos**: lista con estado (borrador, enviado, aceptado, rechazado) y cuántas veces lo ha abierto el cliente. Descargar PDF, copiar enlace, enviar por email o WhatsApp, duplicar, editar y borrar.
+  - **Clientes**: buscar, crear y editar. Al hacer un presupuesto se elige uno o se da de alta y queda guardado.
+- Crear presupuesto: buscar productos y añadirlos (cantidad, precio y descuento por línea), elegir o crear el cliente, completar título, idioma del PDF (español o inglés), IVA, validez, forma de pago, plazo de entrega, observaciones y datos del comercial. Al guardar se numera (P-AAAA-NNNN) y se crea el enlace `https://advantecnia.com/q/<código>`.
+- El PDF (portada, productos por familia con foto y descripción, totales y condiciones) se genera en el navegador, en el panel o desde el enlace del cliente.
+- Los precios y los clientes están en la base de datos, nunca en el repositorio (es público).
 
 ## Central de desarrollos
 
