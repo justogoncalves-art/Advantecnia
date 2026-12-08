@@ -128,6 +128,7 @@ section.list{box-shadow:none}
 .item-row{display:flex;align-items:center;gap:8px;padding-right:12px}
 .item-row .item-head{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+@media (max-width:640px){ .prod-grid{grid-template-columns:1fr !important} .qb-line{grid-template-columns:1fr !important} }
 
 /* Entrada */
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -996,6 +997,311 @@ section.list{box-shadow:none}
     </section>
   </sc-if>
 
+  <sc-if value="{{ showVentas }}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Apartados de presupuestos" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div role="tablist" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--border)">
+        <sc-for list="{{ vTabs }}" as="v" hint-placeholder-count="3">
+          <button type="button" role="tab" aria-selected="{{ v.on }}" onClick="{{ v.go }}" style="height:34px;padding:0 16px;border:0;border-radius:10px;background:{{ v.bg }};color:{{ v.fg }};font:inherit;font-size:13px;font-weight:800;cursor:pointer">{{ v.label }}</button>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ newQuote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:40px;padding:0 20px" style-hover="background:var(--accent-hover)">+ Crear presupuesto</button>
+    </nav>
+    <sc-if value="{{ hasVentMsg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:13px;line-height:1.5;color:{{ ventMsgColor }};overflow-wrap:anywhere">{{ ventMsg }}</p></sc-if>
+    <sc-if value="{{ vCatalog }}" hint-placeholder-val="{{ true }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:17px;font-weight:800">Catálogo</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ catCountTxt }}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <input type="search" value="{{ catQ }}" onInput="{{ catSearch }}" placeholder="Código o nombre" aria-label="Buscar en el catálogo" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:220px;border-radius:999px">
+          <select value="{{ catFam }}" onChange="{{ catFamChange }}" aria-label="Filtrar por familia" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:auto;max-width:260px">
+            <option value="">Todas las familias</option>
+            <sc-for list="{{ famOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+          </select>
+        </div>
+      </div>
+      <sc-if value="{{ catAdmin }}" hint-placeholder-val="{{ false }}">
+        <details style="border:1px dashed var(--border-strong);border-radius:12px;padding:12px 14px;background:var(--surface-2)">
+          <summary style="cursor:pointer;font-size:14px;font-weight:800">Importar o actualizar el catálogo desde Excel</summary>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <p style="margin:0;font-size:13px;line-height:1.55;color:var(--muted)">Usa la lista de precios exportada de Presto (columnas Código, Nat, Ud, Resumen, CanPres, PrPres). Se actualizan nombre, descripción, unidad, precio y familia; el stock y las fotos se conservan. {{ catMetaTxt }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <label style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;position:relative;overflow:hidden" style-hover="background:var(--accent-hover)">Excel en español
+                <input type="file" accept=".xlsx,.xls" onChange="{{ importEs }}" aria-label="Excel del catálogo en español" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+              </label>
+              <label style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;position:relative;overflow:hidden" style-hover="border-color:var(--accent);color:var(--accent-ink)">Textos en inglés (opcional)
+                <input type="file" accept=".xlsx,.xls" onChange="{{ importEn }}" aria-label="Excel del catálogo en inglés" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+              </label>
+              <button type="button" onClick="{{ newProduct }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Nuevo producto</button>
+            </div>
+            <sc-if value="{{ hasImportMsg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;font-weight:700;color:{{ importColor }}">{{ importMsg }}</p></sc-if>
+          </div>
+        </details>
+      </sc-if>
+      <sc-if value="{{ catEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:14px;color:var(--muted)">{{ catEmptyTxt }}</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ catRows }}" as="p" hint-placeholder-count="4">
+          <div class="item">
+            <button class="item-head" onClick="{{ p.toggle }}" aria-expanded="{{ p.exp }}">
+              <span style="flex:none;width:44px;height:44px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden"><sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="" loading="lazy" style="max-width:100%;max-height:100%"></sc-if></span>
+              <span class="item-title"><strong>{{ p.name }}</strong><span>{{ p.sub }}</span></span>
+              <span style="flex:none;display:grid;justify-items:end;gap:2px"><strong style="font-size:15px">{{ p.priceTxt }}</strong><span class="badge" style="height:20px;background:{{ p.stBg }};color:{{ p.stFg }}">{{ p.stockTxt }}</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+            <sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+              <div class="item-body">
+                <div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:start" class="prod-grid">
+                  <div style="aspect-ratio:1;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden">
+                    <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="max-width:100%;max-height:100%"></sc-if>
+                    <sc-if value="{{ p.noImg }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--subtle)">Sin foto</span></sc-if>
+                  </div>
+                  <div style="display:grid;gap:8px;min-width:0">
+                    <span style="font-size:12px;font-weight:800;color:var(--accent-ink)">{{ p.code }} · {{ p.unit }}</span>
+                    <span style="font-size:12px;color:var(--muted)">{{ p.famTxt }}</span>
+                    <p style="margin:0;font-size:13px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere">{{ p.desc }}</p>
+                    <span style="font-size:12px;color:var(--subtle)">{{ p.updatedTxt }}</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <button type="button" onClick="{{ p.addToQuote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Añadir a un presupuesto</button>
+                  <sc-if value="{{ catAdmin }}" hint-placeholder-val="{{ false }}">
+                    <button type="button" onClick="{{ p.edit }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button>
+                    <label style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;position:relative;overflow:hidden" style-hover="border-color:var(--accent);color:var(--accent-ink)">Cambiar foto<input type="file" accept="image/*" onChange="{{ p.pickImg }}" aria-label="Foto del producto" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+                    <button type="button" onClick="{{ p.del }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre<input ref="{{ peName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Precio (€)<input ref="{{ pePrice }}" type="number" step="0.01" min="0" inputmode="decimal" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Stock<input ref="{{ peStock }}" type="number" step="1" inputmode="numeric" placeholder="Sin control" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Unidad<input ref="{{ peUnit }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                    </div>
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción<textarea ref="{{ peDesc }}" rows="6" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Arquitectura o familia<input ref="{{ peFam }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Subfamilia<input ref="{{ peSub }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ saveProduct }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar producto</button><button type="button" onClick="{{ cancelProduct }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button></div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ catMore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ catShowMore }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-self:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ catMoreTxt }}</button></sc-if>
+    </section>
+    <sc-if value="{{ newProdOpen }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;border-color:var(--accent)">
+        <h2 style="margin:0;font-size:17px;font-weight:800">Nuevo producto</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Código<input ref="{{ npCode }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre<input ref="{{ npName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Precio (€)<input ref="{{ npPrice }}" type="number" step="0.01" min="0" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Unidad<input ref="{{ npUnit }}" type="text" placeholder="ud" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descripción<textarea ref="{{ npDesc }}" rows="4" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Arquitectura o familia<input ref="{{ npFam }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Subfamilia<input ref="{{ npSub }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Stock<input ref="{{ npStock }}" type="number" step="1" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ createProduct }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Crear producto</button><button type="button" onClick="{{ newProduct }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button></div>
+      </section>
+    </sc-if>
+    </sc-if>
+    <sc-if value="{{ vQuotes }}" hint-placeholder-val="{{ false }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">Presupuestos</h2><p style="margin:0;font-size:13px;color:var(--muted)">{{ quoteCountTxt }}</p></div>
+        <input type="search" value="{{ qQ }}" onInput="{{ quoteSearch }}" placeholder="Número, cliente o título" aria-label="Buscar presupuestos" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:240px;border-radius:999px">
+      </div>
+      <sc-if value="{{ quotesEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:14px;color:var(--muted)">{{ quotesEmptyTxt }}</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ quoteRows }}" as="q" hint-placeholder-count="3">
+          <div class="item">
+            <button class="item-head" onClick="{{ q.toggle }}" aria-expanded="{{ q.exp }}">
+              <span class="item-title"><strong>{{ q.head }}</strong><span>{{ q.sub }}</span></span>
+              <span style="flex:none;display:grid;justify-items:end;gap:2px"><strong style="font-size:15px">{{ q.totalTxt }}</strong><span class="badge" style="height:20px;background:{{ q.stBg }};color:{{ q.stFg }}">{{ q.stTxt }}</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+            <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+              <div class="item-body">
+                <span style="font-size:13px;color:var(--muted)">{{ q.meta }}</span>
+                <a href="{{ q.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ q.link }}</a>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <button type="button" onClick="{{ q.pdf }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Descargar PDF</button>
+                  <button type="button" onClick="{{ q.copy }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
+                  <a href="{{ q.mailto }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por email</a>
+                  <a href="{{ q.wa }}" target="_blank" rel="noopener" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por WhatsApp</a>
+                  <button type="button" onClick="{{ q.dup }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Duplicar</button>
+                  <sc-if value="{{ q.canEdit }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{ q.edit }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700">Estado
+                      <select value="{{ q.status }}" onChange="{{ q.setStatus }}" aria-label="Estado del presupuesto" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:auto;height:36px">
+                        <sc-for list="{{ q.stOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+                      </select>
+                    </label>
+                    <button type="button" onClick="{{ q.del }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{ vClients }}" hint-placeholder-val="{{ false }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">Clientes</h2><p style="margin:0;font-size:13px;color:var(--muted)">{{ clientCountTxt }}</p></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><input type="search" value="{{ clQ }}" onInput="{{ clientSearch }}" placeholder="Nombre, contacto, email o NIF" aria-label="Buscar clientes" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:240px;border-radius:999px"><button type="button" onClick="{{ openNewClient }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Nuevo cliente</button></div>
+      </div>
+      <sc-if value="{{ clientFormOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+          <strong style="font-size:15px">{{ clientFormTitle }}</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Empresa o nombre<input ref="{{ cfName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Persona de contacto<input ref="{{ cfContact }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input ref="{{ cfEmail }}" type="email"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono<input ref="{{ cfPhone }}" type="tel"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">NIF / CIF<input ref="{{ cfNif }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Dirección<input ref="{{ cfAddress }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Código postal<input ref="{{ cfZip }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Ciudad<input ref="{{ cfCity }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">País<input ref="{{ cfCountry }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Notas<textarea ref="{{ cfNotes }}" rows="2" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ saveClient }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">{{ clientSaveTxt }}</button><button type="button" onClick="{{ closeClient }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ clientsEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:14px;color:var(--muted)">{{ clientsEmptyTxt }}</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ clientRows }}" as="c" hint-placeholder-count="3">
+          <div class="item">
+            <button class="item-head" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}">
+              <span class="item-title"><strong>{{ c.name }}</strong><span>{{ c.sub }}</span></span>
+              <span class="badge" style="background:var(--sunken);color:var(--muted)">{{ c.nQuotes }}</span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+            </button>
+            <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+              <div class="item-body">
+                <span style="font-size:13px;line-height:1.6;color:var(--muted);white-space:pre-line">{{ c.details }}</span>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button type="button" onClick="{{ c.quote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Nuevo presupuesto</button>
+                  <button type="button" onClick="{{ c.edit }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button>
+                  <sc-if value="{{ catAdmin }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.del }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{ vBuilder }}" hint-placeholder-val="{{ false }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">1. Productos</h2><p style="margin:0;font-size:13px;color:var(--muted)">Busca por código o nombre y añádelos. Puedes cambiar cantidad, precio y descuento de cada línea.</p></div>
+        <input ref="{{ qbSearchRef }}" type="search" value="{{ qbQ }}" onInput="{{ qbSearch }}" placeholder="Buscar producto para añadir" aria-label="Buscar producto para añadir" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:280px;border-radius:999px">
+      </div>
+      <sc-if value="{{ qbHasResults }}" hint-placeholder-val="{{ false }}">
+        <div class="list" style="max-height:360px;overflow:auto;padding:2px">
+          <sc-for list="{{ qbResults }}" as="r" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)">
+              <span style="flex:none;width:40px;height:40px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden"><sc-if value="{{ r.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.img }}" alt="" loading="lazy" style="max-width:100%;max-height:100%"></sc-if></span>
+              <span class="item-title"><strong style="font-size:14px">{{ r.name }}</strong><span>{{ r.sub }}</span></span>
+              <strong style="flex:none;font-size:14px">{{ r.priceTxt }}</strong>
+              <button type="button" onClick="{{ r.add }}" aria-label="{{ r.aria }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:34px;flex:none">{{ r.addTxt }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ qbNoLines }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:20px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:14px;color:var(--muted)">Todavía no hay productos en este presupuesto.</p></sc-if>
+      <div class="list">
+        <sc-for list="{{ qbLines }}" as="l" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px" class="qb-line">
+            <span style="flex:none;width:52px;height:52px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden"><sc-if value="{{ l.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ l.img }}" alt="" loading="lazy" style="max-width:100%;max-height:100%"></sc-if></span>
+            <div style="display:grid;gap:10px;min-width:0">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px">
+                <span class="item-title"><strong>{{ l.name }}</strong><span>{{ l.code }} · {{ l.stockTxt }}</span></span>
+                <strong style="font-size:15px">{{ l.amountTxt }}</strong>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:96px">Cantidad<input type="number" min="0" step="1" inputmode="decimal" value="{{ l.qty }}" onInput="{{ l.setQty }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:130px">Precio (€)<input type="number" min="0" step="0.01" inputmode="decimal" value="{{ l.price }}" onInput="{{ l.setPrice }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:96px">Dto. %<input type="number" min="0" max="100" step="1" inputmode="decimal" value="{{ l.disc }}" onInput="{{ l.setDisc }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                <button type="button" onClick="{{ l.remove }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer;height:38px">Quitar</button>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">2. Cliente</h2><p style="margin:0;font-size:13px;color:var(--muted)">Búscalo entre los clientes o da de alta uno nuevo: quedará guardado en Clientes.</p></div>
+      <sc-if value="{{ qbHasClient }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:12px;background:var(--accent-soft)">
+          <span class="item-title"><strong>{{ qbClientName }}</strong><span>{{ qbClientSub }}</span></span>
+          <button type="button" onClick="{{ qbClearClient }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Cambiar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ qbNoClient }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <input type="search" value="{{ cq }}" onInput="{{ qbClientSearch }}" placeholder="Buscar cliente por nombre, email o NIF" aria-label="Buscar cliente" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;flex:1 1 260px;width:auto;border-radius:999px">
+          <button type="button" onClick="{{ qbNewClient }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Nuevo cliente</button>
+        </div>
+        <div class="list">
+          <sc-for list="{{ qbClientResults }}" as="c" hint-placeholder-count="2">
+            <button type="button" onClick="{{ c.pick }}" style="display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;text-align:left;cursor:pointer" style-hover="border-color:var(--accent)"><span class="item-title"><strong style="font-size:14px">{{ c.name }}</strong><span>{{ c.sub }}</span></span><span style="font-size:13px;font-weight:800;color:var(--accent-ink)">Elegir</span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ clientFormOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
+            <strong style="font-size:15px">Nuevo cliente</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Empresa o nombre<input ref="{{ cfName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Persona de contacto<input ref="{{ cfContact }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input ref="{{ cfEmail }}" type="email"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono<input ref="{{ cfPhone }}" type="tel"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">NIF / CIF<input ref="{{ cfNif }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Dirección<input ref="{{ cfAddress }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Código postal<input ref="{{ cfZip }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Ciudad<input ref="{{ cfCity }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">País<input ref="{{ cfCountry }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Notas<textarea ref="{{ cfNotes }}" rows="2" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ saveClient }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar y elegir</button><button type="button" onClick="{{ closeClient }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button></div>
+          </div>
+        </sc-if>
+      </sc-if>
+    </section>
+
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
+      <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">3. Datos del presupuesto</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Título o referencia<input ref="{{ qfTitle }}" type="text" maxlength="160" placeholder="Por ejemplo: Planta 3, 32 habitaciones" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Idioma del PDF<select value="{{ qbLang }}" onChange="{{ qbLangChange }}" aria-label="Idioma del PDF" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"><option value="es">Español</option><option value="en">Inglés</option></select></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">IVA<select value="{{ qbVat }}" onChange="{{ qbVatChange }}" aria-label="IVA" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"><sc-for list="{{ vatOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Validez (días)<input ref="{{ qfValidity }}" type="number" min="1" max="365" step="1" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Forma de pago<input ref="{{ qfPayment }}" type="text" maxlength="200" placeholder="Por ejemplo: transferencia a 60 días" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Plazo de entrega<input ref="{{ qfDelivery }}" type="text" maxlength="200" placeholder="Por ejemplo: 4 a 6 semanas" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+      </div>
+      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Observaciones<textarea ref="{{ qfNotes }}" rows="3" placeholder="Condiciones, alcance, lo que no incluye…" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Comercial<input ref="{{ qfSellerName }}" type="text" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email del comercial<input ref="{{ qfSellerEmail }}" type="email" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono del comercial<input ref="{{ qfSellerPhone }}" type="tel" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+      </div>
+    </section>
+
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;position:sticky;bottom:12px;z-index:5;border-color:var(--accent)">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)">
+          <span>{{ qbCountTxt }}</span><span>Base {{ qbBaseTxt }}</span><span>IVA {{ qbVatTxt }}</span>
+          <strong style="font-size:18px;color:var(--ink)">Total {{ qbTotalTxt }}</strong>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" onClick="{{ cancelQuote }}" style="height:40px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
+          <button type="button" onClick="{{ saveQuote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:42px;padding:0 22px;font-size:14px" style-hover="background:var(--accent-hover)">{{ qbSaveTxt }}</button>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vDone }}" hint-placeholder-val="{{ false }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px;border-color:var(--ok)">
+      <div style="display:grid;gap:4px"><span style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok)">Presupuesto guardado</span><h2 style="margin:0;font-size:24px;font-weight:800">{{ doneTitle }}</h2><p style="margin:0;font-size:14px;color:var(--muted)">{{ doneSub }}</p></div>
+      <a href="{{ doneLink }}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">{{ doneLink }}</a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" onClick="{{ donePdf }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:42px" style-hover="background:var(--accent-hover)">{{ donePdfTxt }}</button>
+        <a href="{{ doneMail }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por email</a>
+        <a href="{{ doneWa }}" target="_blank" rel="noopener" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por WhatsApp</a>
+        <button type="button" onClick="{{ doneCopy }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
+        <button type="button" onClick="{{ goQuotes }}" style="height:42px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Ver todos los presupuestos</button>
+      </div>
+    </section>
+    </sc-if>
+  </sc-if>
+
   <sc-if value="{{ showNoMods }}" hint-placeholder-val="{{ false }}">
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;display:grid;gap:8px">
       <h2 style="margin:0;font-size:16px;font-weight:800">Todavía no tienes partes habilitadas</h2>
@@ -1093,6 +1399,9 @@ section.list{box-shadow:none}
 class Component extends DCLogic {
   state = {
     exp: {},
+    vt: 'catalog', cat: null, imgSet: null, catQ: '', catFam: '', catShow: 60, clients: [], clientsLoaded: false, quotes: [], quotesLoaded: false,
+    ventMsg: '', ventOk: true, prodEdit: null, newProdOpen: false, importMsg: '', importOk: true, qd: null, qbQ: '', cq: '', qQ: '', clQ: '',
+    clientForm: null, clientCtx: 'list', saving: false, done: null, pdfBusy: false,
     drive: null, driveFolder: '', driveQ: '', driveMsg: '', driveOk: true, driveBusy: false, driveUsage: null, upQueue: [], compress: true, newFolderOpen: false, dragging: false,
     theme: (() => { try { return localStorage.getItem('advdash-theme') || 'auto'; } catch (e) { return 'auto'; } })(),
     key: null, me: null, checking: true, login: false, tab: 'home', pwErr: '',
@@ -1109,6 +1418,40 @@ class Component extends DCLogic {
   fileRef = React.createRef();
   presTitleRef = React.createRef();
   kEmpRef = React.createRef();
+  rPeName = React.createRef();
+  rPePrice = React.createRef();
+  rPeStock = React.createRef();
+  rPeUnit = React.createRef();
+  rPeDesc = React.createRef();
+  rPeFam = React.createRef();
+  rPeSub = React.createRef();
+  rNpCode = React.createRef();
+  rNpName = React.createRef();
+  rNpPrice = React.createRef();
+  rNpUnit = React.createRef();
+  rNpDesc = React.createRef();
+  rNpFam = React.createRef();
+  rNpSub = React.createRef();
+  rNpStock = React.createRef();
+  rCfName = React.createRef();
+  rCfContact = React.createRef();
+  rCfEmail = React.createRef();
+  rCfPhone = React.createRef();
+  rCfNif = React.createRef();
+  rCfAddress = React.createRef();
+  rCfZip = React.createRef();
+  rCfCity = React.createRef();
+  rCfCountry = React.createRef();
+  rCfNotes = React.createRef();
+  rQbSearch = React.createRef();
+  rQfTitle = React.createRef();
+  rQfValidity = React.createRef();
+  rQfPayment = React.createRef();
+  rQfDelivery = React.createRef();
+  rQfNotes = React.createRef();
+  rQfSellerName = React.createRef();
+  rQfSellerEmail = React.createRef();
+  rQfSellerPhone = React.createRef();
   driveFileRef = React.createRef();
   driveFolderRef = React.createRef();
   compressRef = React.createRef();
@@ -1222,6 +1565,453 @@ class Component extends DCLogic {
     try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
     try { localStorage.removeItem('advdash-key'); } catch (e) {}
     this.setState({ key: null, login: true, me: null, data: null, pres: [], users: [], devs: [], devsLoaded: false, devEdit: null, mailCamps: [], mailLoaded: false, presLoaded: false, usersLoaded: false, pwErr: '', tab: 'home' });
+  }
+
+  // ----- Presupuestos: catálogo, clientes y presupuestos -----
+  static money(n) { const v = Number(n) || 0; const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d + ' €'; }
+  static QSTATUS = [
+    { k: 'borrador', label: 'Borrador', bg: 'var(--sunken)', fg: 'var(--muted)' },
+    { k: 'enviado', label: 'Enviado', bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' },
+    { k: 'aceptado', label: 'Aceptado', bg: 'var(--ok-soft)', fg: 'var(--ok)' },
+    { k: 'rechazado', label: 'Rechazado', bg: 'var(--danger-soft)', fg: 'var(--danger)' }
+  ];
+  static norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  // Búsqueda por palabras: todas tienen que aparecer, en cualquier orden, sin tildes ni puntuación.
+  static hit(hay, q) {
+    const words = Component.norm(q).split(/[^a-z0-9ñ]+/).filter(Boolean);
+    if (!words.length) return true;
+    const h = Component.norm(hay).replace(/[^a-z0-9ñ]+/g, ' ');
+    return words.every(w => h.includes(w));
+  }
+
+  setVent(msg, ok) { this.setState({ ventMsg: msg, ventOk: ok !== false }); }
+  async loadVentas() {
+    const tasks = [this.loadCatalog(), this.loadQuotes(), this.loadClients()];
+    if (!this.state.imgSet) tasks.push(fetch('/assets/catalogo/index.json').then(r => r.json()).then(a => this.setState({ imgSet: new Set(a) })).catch(() => this.setState({ imgSet: new Set() })));
+    await Promise.all(tasks);
+  }
+  async loadCatalog() {
+    try { const j = await this.api('/api/ventas?action=catalog'); this.setState({ cat: j }); }
+    catch (e) { if (e.auth) return this.setState({ login: true, me: null }); this.setVent('No se ha podido cargar el catálogo: ' + e.message, false); }
+  }
+  async loadQuotes() {
+    try { const j = await this.api('/api/ventas?action=quotes'); this.setState({ quotes: j.items || [], quotesLoaded: true }); }
+    catch (e) { if (!e.auth) this.setVent('No se han podido cargar los presupuestos: ' + e.message, false); }
+  }
+  async loadClients() {
+    try { const j = await this.api('/api/ventas?action=clients'); this.setState({ clients: j.items || [], clientsLoaded: true }); }
+    catch (e) { if (!e.auth) this.setVent('No se han podido cargar los clientes: ' + e.message, false); }
+  }
+  setVt(v) { this.setState({ vt: v, ventMsg: '', prodEdit: null, newProdOpen: false, clientForm: null }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  prodImg(p) {
+    if (!p) return '';
+    if (p.img && p.img.pathname) return '/api/ventas?action=img&code=' + encodeURIComponent(p.code) + '&v=' + encodeURIComponent(p.img.at || '');
+    return this.state.imgSet && this.state.imgSet.has(p.code) ? '/assets/catalogo/' + p.code + '.webp' : '';
+  }
+  prodByCode(code) { return ((this.state.cat || {}).products || []).find(p => p.code === code) || null; }
+
+  // ---- Catálogo (administración) ----
+  editProduct(code) {
+    const p = this.prodByCode(code);
+    if (!p) return;
+    this.setState({ prodEdit: code, exp: Object.assign({}, this.state.exp, { ['c:' + code]: true }) }, () => {
+      const set = (r, v) => { if (r.current) r.current.value = v == null ? '' : v; };
+      set(this.rPeName, p.name); set(this.rPePrice, p.price); set(this.rPeStock, p.stock); set(this.rPeUnit, p.unit);
+      set(this.rPeDesc, p.desc); set(this.rPeFam, p.fam); set(this.rPeSub, p.sub);
+    });
+  }
+  async saveProduct() {
+    const code = this.state.prodEdit;
+    const v = r => (r.current ? r.current.value : '');
+    try {
+      const j = await this.api('/api/ventas?action=product', { method: 'POST', body: JSON.stringify({ code, name: v(this.rPeName).trim(), price: v(this.rPePrice), stock: v(this.rPeStock), unit: v(this.rPeUnit).trim(), desc: v(this.rPeDesc), fam: v(this.rPeFam).trim(), sub: v(this.rPeSub).trim() }) });
+      this.setState({ prodEdit: null, cat: Object.assign({}, this.state.cat, { products: this.state.cat.products.map(p => p.code === code ? j.item : p) }) });
+      this.setVent('Producto ' + code + ' guardado.');
+    } catch (e) { this.setVent('No se ha podido guardar el producto: ' + e.message, false); }
+  }
+  async createProduct() {
+    const v = r => (r.current ? r.current.value : '');
+    const body = { code: v(this.rNpCode).trim(), name: v(this.rNpName).trim(), price: v(this.rNpPrice), unit: v(this.rNpUnit).trim() || 'ud', desc: v(this.rNpDesc), fam: v(this.rNpFam).trim(), sub: v(this.rNpSub).trim(), stock: v(this.rNpStock) };
+    if (!body.code || !body.name) return this.setVent('Escribe al menos el código y el nombre.', false);
+    if (this.prodByCode(body.code.toUpperCase())) return this.setVent('Ya existe un producto con el código ' + body.code.toUpperCase() + '.', false);
+    try {
+      const j = await this.api('/api/ventas?action=product', { method: 'POST', body: JSON.stringify(body) });
+      const products = [j.item].concat(this.state.cat.products).sort((a, b) => a.code.localeCompare(b.code));
+      this.setState({ newProdOpen: false, cat: Object.assign({}, this.state.cat, { products }), catQ: j.item.code });
+      this.setVent('Producto ' + j.item.code + ' creado.');
+    } catch (e) { this.setVent('No se ha podido crear el producto: ' + e.message, false); }
+  }
+  async delProduct(code) {
+    if (!window.confirm('¿Borrar el producto ' + code + ' del catálogo? Los presupuestos ya hechos no cambian.')) return;
+    try {
+      await this.api('/api/ventas?action=product&code=' + encodeURIComponent(code), { method: 'DELETE' });
+      this.setState({ cat: Object.assign({}, this.state.cat, { products: this.state.cat.products.filter(p => p.code !== code) }) });
+      this.setVent('Producto ' + code + ' borrado.');
+    } catch (e) { this.setVent('No se ha podido borrar: ' + e.message, false); }
+  }
+  async pickProdImg(code, e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (!f) return;
+    const me = this.state.me || {};
+    if (!/^image\//.test(f.type)) return this.setVent('Elige una imagen (JPEG, PNG o WebP).', false);
+    this.setVent('Subiendo la foto de ' + code + '…');
+    try {
+      const c = await Component.compressImage(f, 900);
+      const body = c ? c.blob : f, type = c ? c.type : f.type;
+      const ext = type === 'image/webp' ? 'webp' : type === 'image/png' ? 'png' : 'jpg';
+      const mod = await new Function('u', 'return import(u)')('/assets/vendor/blob-client-2.9.0.js');
+      const pathname = 'catalogo/' + me.folder + '/' + code.replace(/[^A-Za-z0-9._-]+/g, '-') + '-' + Date.now() + '.' + ext;
+      const blob = await mod.upload(pathname, body, { access: 'private', handleUploadUrl: '/api/blob-upload', contentType: type });
+      const j = await this.api('/api/ventas?action=prodimg', { method: 'POST', body: JSON.stringify({ code, url: blob.url, pathname: blob.pathname, size: body.size, type }) });
+      this.setState({ cat: Object.assign({}, this.state.cat, { products: this.state.cat.products.map(p => p.code === code ? j.item : p) }) });
+      this.setVent('Foto de ' + code + ' actualizada (' + Component.fmtBytes(body.size) + ').');
+    } catch (err) { this.setVent('No se ha podido subir la foto: ' + err.message, false); }
+    if (e.target) e.target.value = '';
+  }
+
+  // Lee el Excel de Presto (Código, Nat, Ud, Resumen, …, PrPres). Capítulo = familia (el primero, arquitectura; el último, subfamilia),
+  // Partida = producto; la fila siguiente sin código es su descripción; una fila con el código del capítulo en Resumen lo cierra.
+  static parsePresto(rows) {
+    const S = v => String(v == null ? '' : v).trim();
+    const hi = rows.findIndex(r => r && S(r[0]) === 'Código' && S(r[1]) === 'Nat');
+    if (hi < 0) throw new Error('No encuentro la fila de encabezados (Código, Nat, Ud, Resumen…). ¿Es la lista de precios de Presto?');
+    const H = rows[hi].map(S);
+    const col = n => H.indexOf(n);
+    const cC = 0, cN = 1, cU = col('Ud'), cR = col('Resumen'), cP = col('PrPres');
+    if (cR < 0 || cP < 0) throw new Error('Faltan las columnas Resumen o PrPres.');
+    const out = [], seen = new Set(), stack = [];
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const code = S(r[cC]), nat = S(r[cN]), res = S(r[cR]);
+      if (nat === 'Capítulo') { stack.push({ code, name: res }); continue; }
+      if (!code && !nat && res && stack.length && res === stack[stack.length - 1].code) { stack.pop(); continue; }
+      if (nat !== 'Partida' || !code) continue;
+      const next = rows[i + 1] || [];
+      const desc = !S(next[cC]) && !S(next[cN]) && S(next[cR]) && !stack.some(s => s.code === S(next[cR])) ? S(next[cR]) : '';
+      const c = code.toUpperCase();
+      if (seen.has(c)) continue;
+      seen.add(c);
+      const price = Number(String(r[cP]).replace(',', '.')) || 0;
+      out.push({ code: c, name: res, desc: desc.replace(/\n{2,}/g, '\n').trim(), unit: S(r[cU]) || 'ud', price, fam: stack.length ? stack[0].name : '', sub: stack.length > 1 ? stack[stack.length - 1].name : '' });
+    }
+    return out;
+  }
+  async importCatalog(e, lang) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (!f) return;
+    this.setState({ importMsg: 'Leyendo ' + f.name + '…', importOk: true });
+    try {
+      const X = await new Function('u', 'return import(u)')('/assets/vendor/xlsx-0.18.5.js');
+      const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+      const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
+      let items = Component.parsePresto(rows);
+      if (!items.length) throw new Error('No he encontrado productos (filas "Partida") en el archivo.');
+      if (lang === 'en') {
+        const have = new Set(((this.state.cat || {}).products || []).map(p => p.code));
+        items = items.filter(i => have.has(i.code)).map(i => ({ code: i.code, nameEn: i.name, descEn: i.desc }));
+        if (!items.length) throw new Error('Ningún código del Excel en inglés está en el catálogo. Importa antes el Excel en español.');
+      }
+      let added = 0, updated = 0;
+      for (let k = 0; k < items.length; k += 150) {
+        const chunk = items.slice(k, k + 150), last = k + 150 >= items.length;
+        this.setState({ importMsg: 'Importando ' + Math.min(k + 150, items.length) + ' de ' + items.length + '…' });
+        const j = await this.api('/api/ventas?action=import', { method: 'POST', body: JSON.stringify({ items: chunk, last: last && lang !== 'en', total: items.length, source: f.name }) });
+        added += j.added; updated += j.updated;
+      }
+      this.setState({ importOk: true, importMsg: lang === 'en'
+        ? 'Textos en inglés añadidos a ' + updated + ' productos.'
+        : 'Catálogo importado: ' + added + ' productos nuevos y ' + updated + ' actualizados.' });
+      this.loadCatalog();
+    } catch (err) { this.setState({ importOk: false, importMsg: 'No se ha podido importar: ' + err.message }); }
+    if (e.target) e.target.value = '';
+  }
+
+  // ---- Clientes ----
+  openClientForm(id, ctx) {
+    const c = id && id !== 'new' ? this.state.clients.find(x => x.id === id) : null;
+    this.setState({ clientForm: id || 'new', clientCtx: ctx || 'list' }, () => {
+      [['rCfName', 'name'], ['rCfContact', 'contact'], ['rCfEmail', 'email'], ['rCfPhone', 'phone'], ['rCfNif', 'nif'], ['rCfAddress', 'address'], ['rCfZip', 'zip'], ['rCfCity', 'city'], ['rCfCountry', 'country'], ['rCfNotes', 'notes']]
+        .forEach(([r, k]) => { if (this[r].current) this[r].current.value = c ? (c[k] || '') : (k === 'country' ? 'España' : ''); });
+      if (this.rCfName.current) this.rCfName.current.focus();
+    });
+  }
+  async saveClient() {
+    const v = r => (r.current ? r.current.value : '');
+    const body = { name: v(this.rCfName).trim(), contact: v(this.rCfContact).trim(), email: v(this.rCfEmail).trim(), phone: v(this.rCfPhone).trim(), nif: v(this.rCfNif).trim(), address: v(this.rCfAddress).trim(), zip: v(this.rCfZip).trim(), city: v(this.rCfCity).trim(), country: v(this.rCfCountry).trim(), notes: v(this.rCfNotes) };
+    if (!body.name) return this.setVent('Escribe el nombre del cliente o de la empresa.', false);
+    const editing = this.state.clientForm && this.state.clientForm !== 'new';
+    try {
+      const j = await this.api('/api/ventas?action=client', { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(editing ? Object.assign({ id: this.state.clientForm }, body) : body) });
+      const clients = editing ? this.state.clients.map(c => c.id === j.item.id ? j.item : c) : this.state.clients.concat([j.item]).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const st = { clients, clientForm: null };
+      if (this.state.clientCtx === 'builder') st.qd = Object.assign({}, this.state.qd, { client: j.item });
+      this.setState(st);
+      this.setVent(editing ? 'Cliente ' + j.item.name + ' guardado.' : 'Cliente ' + j.item.name + ' creado' + (this.state.clientCtx === 'builder' ? ' y elegido para este presupuesto.' : '.'));
+    } catch (e) {
+      // Si ya existía, se ofrece elegirlo.
+      if (e.message && /Ya existe/.test(e.message) && this.state.clientCtx === 'builder') this.setState({ cq: body.name });
+      this.setVent('No se ha podido guardar el cliente: ' + e.message, false);
+    }
+  }
+  async delClient(id) {
+    const c = this.state.clients.find(x => x.id === id);
+    if (!c || !window.confirm('¿Borrar el cliente ' + c.name + '? Los presupuestos ya hechos conservan sus datos.')) return;
+    try {
+      await this.api('/api/ventas?action=client&id=' + encodeURIComponent(id), { method: 'DELETE' });
+      this.setState({ clients: this.state.clients.filter(x => x.id !== id) });
+      this.setVent('Cliente borrado.');
+    } catch (e) { this.setVent('No se ha podido borrar: ' + e.message, false); }
+  }
+
+  // ---- Crear o editar un presupuesto ----
+  quoteDraft(from, copy) {
+    const me = this.state.me || {};
+    const d = from ? JSON.parse(JSON.stringify(from)) : {};
+    return {
+      id: copy ? null : (d.id || null), number: copy ? '' : (d.number || ''),
+      lines: (d.lines || []).map(l => ({ code: l.code, qty: l.qty, price: l.price, disc: l.disc || 0, name: l.name, desc: l.desc, unit: l.unit, fam: l.fam, sub: l.sub, img: l.img })),
+      client: d.client || null, vat: d.vat == null ? 21 : d.vat, lang: d.lang || 'es',
+      title: copy && d.title ? d.title + ' (copia)' : (d.title || ''), validity: d.validity || 30, payment: d.payment || '', delivery: d.delivery || '', notes: d.notes || '',
+      seller: d.seller && !copy ? d.seller : { name: me.name || '', email: me.email || '', phone: (d.seller && d.seller.phone) || '' }
+    };
+  }
+  openBuilder(qd) {
+    this.setState({ qd, vt: 'builder', qbQ: '', cq: '', clientForm: null, ventMsg: '', done: null }, () => {
+      const set = (r, v) => { if (r.current) r.current.value = v == null ? '' : v; };
+      set(this.rQfTitle, qd.title); set(this.rQfValidity, qd.validity); set(this.rQfPayment, qd.payment); set(this.rQfDelivery, qd.delivery);
+      set(this.rQfNotes, qd.notes); set(this.rQfSellerName, qd.seller.name); set(this.rQfSellerEmail, qd.seller.email); set(this.rQfSellerPhone, qd.seller.phone);
+      if (typeof window !== 'undefined') window.scrollTo(0, 0);
+    });
+  }
+  newQuote(extra) {
+    const qd = this.quoteDraft(null);
+    if (extra && extra.client) qd.client = extra.client;
+    this.openBuilder(qd);
+    if (extra && extra.code) this.addLine(extra.code);
+  }
+  addLine(code) {
+    const p = this.prodByCode(code);
+    if (!p) return;
+    const qd = this.state.qd || this.quoteDraft(null);
+    const ex = qd.lines.find(l => l.code === code);
+    const lines = ex ? qd.lines.map(l => l.code === code ? Object.assign({}, l, { qty: (Number(l.qty) || 0) + 1 }) : l)
+      : qd.lines.concat([{ code, qty: 1, price: p.price, disc: 0 }]);
+    this.setState({ qd: Object.assign({}, qd, { lines }), ventMsg: (ex ? 'Una unidad más de ' : 'Añadido ') + p.name + '.', ventOk: true });
+  }
+  setLine(code, field, value) {
+    const qd = this.state.qd;
+    this.setState({ qd: Object.assign({}, qd, { lines: qd.lines.map(l => l.code === code ? Object.assign({}, l, { [field]: value }) : l) }) });
+  }
+  // Nombre, descripción y familia salen del catálogo en el idioma del presupuesto (las líneas ya guardadas conservan los suyos si el producto ya no existe).
+  lineTexts(l, lang) {
+    const p = this.prodByCode(l.code);
+    if (!p) return { name: l.name || l.code, desc: l.desc || '', unit: l.unit || 'ud', fam: l.fam || '', sub: l.sub || '', img: l.img || '' };
+    const en = lang === 'en';
+    return { name: (en && p.nameEn) || p.name, desc: (en && p.descEn) || p.desc || '', unit: p.unit || 'ud', fam: p.fam || '', sub: p.sub || '', img: this.prodImg(p) };
+  }
+  qdTotals(qd) {
+    const n = v => Number(String(v).replace(',', '.')) || 0;
+    const gross = qd.lines.reduce((s, l) => s + n(l.qty) * n(l.price), 0);
+    const base = qd.lines.reduce((s, l) => s + n(l.qty) * n(l.price) * (1 - Math.min(100, n(l.disc)) / 100), 0);
+    const vat = base * n(qd.vat) / 100;
+    return { gross, base, vat, total: base + vat };
+  }
+  async saveQuote() {
+    const qd = this.state.qd;
+    if (!qd || this.state.saving) return;
+    const v = r => (r.current ? r.current.value : '');
+    if (!qd.lines.length) return this.setVent('Añade al menos un producto.', false);
+    if (qd.lines.some(l => !(Number(String(l.qty).replace(',', '.')) > 0))) return this.setVent('Revisa las cantidades: todas tienen que ser mayores que cero.', false);
+    if (!qd.client) return this.setVent('Elige o da de alta el cliente.', false);
+    const body = {
+      id: qd.id || undefined, client: qd.client, lang: qd.lang, vat: qd.vat,
+      title: v(this.rQfTitle).trim(), validity: v(this.rQfValidity) || 30, payment: v(this.rQfPayment).trim(), delivery: v(this.rQfDelivery).trim(), notes: v(this.rQfNotes),
+      seller: { name: v(this.rQfSellerName).trim(), email: v(this.rQfSellerEmail).trim(), phone: v(this.rQfSellerPhone).trim() },
+      lines: qd.lines.map(l => Object.assign({ code: l.code, qty: l.qty, price: l.price, disc: l.disc }, this.lineTexts(l, qd.lang)))
+    };
+    this.setState({ saving: true });
+    try {
+      const j = await this.api('/api/ventas?action=quote', { method: qd.id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+      const quotes = qd.id ? this.state.quotes.map(x => x.id === j.item.id ? Object.assign({}, x, j.item) : x) : [j.item].concat(this.state.quotes);
+      this.setState({ saving: false, quotes, done: j.item, vt: 'done', qd: null, ventMsg: '' });
+      if (typeof window !== 'undefined') window.scrollTo(0, 0);
+    } catch (e) { this.setState({ saving: false }); this.setVent('No se ha podido guardar el presupuesto: ' + e.message, false); }
+  }
+  quoteLink(x) { return Component.publicOrigin() + '/q/' + x.token; }
+  quoteMail(x) {
+    const c = x.client || {}, en = x.lang === 'en';
+    const hello = (en ? 'Hello' : 'Hola') + (c.contact ? ' ' + c.contact.split(',')[0].trim() : '') + ',';
+    const body = hello + '\n\n' + (en ? 'Please find our quotation ' : 'Te enviamos el presupuesto ') + x.number + (x.title ? ' (' + x.title + ')' : '') + (en ? '. You can view it and download the PDF here:' : '. Puedes verlo y descargar el PDF aquí:') + '\n\n' + this.quoteLink(x) + '\n\n' + (en ? 'Best regards,' : 'Un saludo,') + '\n' + ((x.seller && x.seller.name) || '');
+    return 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent((en ? 'Quotation ' : 'Presupuesto ') + x.number + ' · Advantecnia') + '&body=' + encodeURIComponent(body);
+  }
+  quoteWa(x) {
+    const c = x.client || {}, en = x.lang === 'en';
+    let ph = String(c.phone || '').replace(/[^\d+]/g, '');
+    if (ph.startsWith('+')) ph = ph.slice(1); else if (ph.startsWith('00')) ph = ph.slice(2); else if (ph.length === 9) ph = '34' + ph;
+    const text = (en ? 'Hello, here is our quotation ' : 'Hola, te envío el presupuesto ') + x.number + (x.title ? ' (' + x.title + ')' : '') + ': ' + this.quoteLink(x);
+    return 'https://wa.me/' + (ph.length >= 10 ? ph : '') + '?text=' + encodeURIComponent(text);
+  }
+  async quotePdf(x) {
+    if (this.state.pdfBusy) return;
+    this.setState({ pdfBusy: true });
+    try { const m = await new Function('u', 'return import(u)')('/assets/presupuesto-pdf.js'); await m.downloadQuotePdf(x, { base: location.origin }); }
+    catch (e) { this.setVent('No se ha podido generar el PDF: ' + e.message, false); }
+    this.setState({ pdfBusy: false });
+  }
+  copyQuote(x) {
+    const link = this.quoteLink(x);
+    const show = ok => this.setVent(ok ? 'Enlace copiado: ' + link : 'Copia este enlace: ' + link);
+    try { navigator.clipboard.writeText(link).then(() => show(true), () => show(false)); } catch (e) { show(false); }
+  }
+  async quoteStatus(x, status) {
+    try {
+      const j = await this.api('/api/ventas?action=quote', { method: 'PATCH', body: JSON.stringify({ id: x.id, status }) });
+      this.setState({ quotes: this.state.quotes.map(y => y.id === x.id ? Object.assign({}, y, j.item) : y) });
+      this.setVent(x.number + ': ' + (Component.QSTATUS.find(s => s.k === status) || {}).label + '.');
+    } catch (e) { this.setVent('No se ha podido cambiar el estado: ' + e.message, false); }
+  }
+  async delQuote(x) {
+    if (!window.confirm('¿Borrar el presupuesto ' + x.number + '? Su enlace dejará de funcionar.')) return;
+    try {
+      await this.api('/api/ventas?action=quote&id=' + encodeURIComponent(x.id), { method: 'DELETE' });
+      this.setState({ quotes: this.state.quotes.filter(y => y.id !== x.id) });
+      this.setVent('Presupuesto ' + x.number + ' borrado.');
+    } catch (e) { this.setVent('No se ha podido borrar: ' + e.message, false); }
+  }
+
+  ventasVals(show, fmtDate) {
+    const C = Component, M = C.money, me = this.state.me || {};
+    const cat = this.state.cat || { products: [] }, all = cat.products || [];
+    const admin = me.role === 'admin';
+    const vt = this.state.vt || 'catalog';
+    const tabs = [['catalog', 'Catálogo'], ['quotes', 'Presupuestos'], ['clients', 'Clientes']];
+    const vTabs = tabs.map(([k, label]) => { const on = vt === k; return { label, on: on ? 'true' : 'false', bg: on ? 'var(--solid)' : 'transparent', fg: on ? 'var(--on-solid)' : 'var(--ink)', go: () => this.setVt(k) }; });
+
+    // Catálogo
+    const q = String(this.state.catQ || '').trim(), fam = this.state.catFam;
+    const fams = Array.from(new Set(all.map(p => p.fam).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+    const filtered = all.filter(p => (!fam || p.fam === fam) && (!q || C.hit(p.code + ' ' + p.name + ' ' + (p.nameEn || '') + ' ' + p.sub, q)));
+    const shown = filtered.slice(0, this.state.catShow);
+    const stockBadge = s => s == null ? { t: 'Sin stock fijado', bg: 'var(--sunken)', fg: 'var(--muted)' } : s <= 0 ? { t: 'Sin existencias', bg: 'var(--danger-soft)', fg: 'var(--danger)' } : s < 5 ? { t: s + ' en stock', bg: 'var(--warn-soft)', fg: 'var(--warn)' } : { t: s + ' en stock', bg: 'var(--ok-soft)', fg: 'var(--ok)' };
+    const catRows = shown.map(p => {
+      const img = this.prodImg(p), st = stockBadge(p.stock);
+      return Object.assign({
+        code: p.code, name: p.name, unit: p.unit || 'ud', desc: p.desc || 'Sin descripción.', img, hasImg: !!img, noImg: !img,
+        sub: p.code + (p.sub ? ' · ' + p.sub : p.fam ? ' · ' + p.fam : ''), famTxt: [p.fam, p.sub].filter(Boolean).join(' › '),
+        priceTxt: M(p.price), stockTxt: st.t, stBg: st.bg, stFg: st.fg,
+        updatedTxt: p.updated ? 'Actualizado el ' + fmtDate(p.updated) + (p.updatedBy ? ' por ' + p.updatedBy : '') : '',
+        addToQuote: () => { if (this.state.qd) { this.addLine(p.code); this.setState({ vt: 'builder' }); } else this.newQuote({ code: p.code }); },
+        edit: () => this.editProduct(p.code), del: () => this.delProduct(p.code), pickImg: e => this.pickProdImg(p.code, e),
+        editing: this.state.prodEdit === p.code
+      }, this.expRow('c:' + p.code, this.state.prodEdit === p.code));
+    });
+    const meta = cat.meta;
+
+    // Presupuestos
+    const qq = String(this.state.qQ || '').trim();
+    const quotes = (this.state.quotes || []).filter(x => !qq || C.hit(x.number + ' ' + ((x.client || {}).name || '') + ' ' + (x.title || ''), qq));
+    const quoteRows = quotes.map(x => {
+      const st = C.QSTATUS.find(s => s.k === x.status) || C.QSTATUS[0];
+      return Object.assign({
+        head: x.number + ' · ' + ((x.client || {}).name || 'Sin cliente'),
+        sub: [x.title, fmtDate(x.created), (x.lines || []).length + ((x.lines || []).length === 1 ? ' producto' : ' productos')].filter(Boolean).join(' · '),
+        totalTxt: M((x.totals || {}).total), stTxt: st.label + (x.views ? ' · visto ' + x.views + (x.views === 1 ? ' vez' : ' veces') : ''), stBg: st.bg, stFg: st.fg, status: x.status || 'borrador',
+        meta: 'Creado por ' + (x.ownerName || '-') + ' el ' + fmtDate(x.created) + (x.updated && x.updated !== x.created ? ' · modificado el ' + fmtDate(x.updated) : '') + (x.lastView ? ' · última apertura del cliente el ' + fmtDate(x.lastView) : ' · el cliente aún no lo ha abierto'),
+        link: this.quoteLink(x), mailto: this.quoteMail(x), wa: this.quoteWa(x), canEdit: !!x.canEdit,
+        pdf: () => this.quotePdf(x), copy: () => this.copyQuote(x), dup: () => this.openBuilder(this.quoteDraft(x, true)), edit: () => this.openBuilder(this.quoteDraft(x)),
+        setStatus: e => this.quoteStatus(x, e.target.value), del: () => this.delQuote(x),
+        stOpts: C.QSTATUS.map(s => ({ value: s.k, label: s.label }))
+      }, this.expRow('q:' + x.id));
+    });
+
+    // Clientes
+    const nQ = id => (this.state.quotes || []).filter(x => x.client && x.client.id === id).length;
+    const cl = String(this.state.clQ || '').trim();
+    const clientRows = (this.state.clients || []).filter(c => !cl || C.hit([c.name, c.contact, c.email, c.nif, c.city].join(' '), cl)).map(c => Object.assign({
+      name: c.name, sub: [c.contact, c.email, c.city].filter(Boolean).join(' · ') || 'Sin datos de contacto',
+      nQuotes: nQ(c.id) + (nQ(c.id) === 1 ? ' presupuesto' : ' presupuestos'),
+      details: [c.contact && 'Contacto: ' + c.contact, c.email && 'Email: ' + c.email, c.phone && 'Teléfono: ' + c.phone, c.nif && 'NIF: ' + c.nif,
+        [c.address, [c.zip, c.city].filter(Boolean).join(' '), c.country].filter(Boolean).join(', '), c.notes].filter(Boolean).join('\n'),
+      quote: () => this.newQuote({ client: c }), edit: () => this.openClientForm(c.id, 'list'), del: () => this.delClient(c.id)
+    }, this.expRow('k:' + c.id)));
+
+    // Constructor
+    const qd = this.state.qd || { lines: [], vat: 21, lang: 'es' };
+    const tq = String(this.state.qbQ || '').trim();
+    const inQuote = new Set(qd.lines.map(l => l.code));
+    const qbResults = tq.length >= 2 ? all.filter(p => C.hit(p.code + ' ' + p.name + ' ' + (p.nameEn || '') + ' ' + (p.sub || ''), tq)).slice(0, 25).map(p => {
+      const img = this.prodImg(p);
+      return { name: p.name, sub: p.code + (p.sub ? ' · ' + p.sub : '') + (p.stock != null ? ' · ' + p.stock + ' en stock' : ''), priceTxt: M(p.price), img, hasImg: !!img,
+        add: () => this.addLine(p.code), addTxt: inQuote.has(p.code) ? '+1' : 'Añadir', aria: 'Añadir ' + p.name };
+    }) : [];
+    const n = v => Number(String(v).replace(',', '.')) || 0;
+    const qbLines = qd.lines.map(l => {
+      const tx = this.lineTexts(l, qd.lang), p = this.prodByCode(l.code);
+      return { code: l.code, name: tx.name, img: tx.img, hasImg: !!tx.img, qty: l.qty, price: l.price, disc: l.disc,
+        stockTxt: p && p.stock != null ? (p.stock <= 0 ? 'sin existencias' : p.stock + ' en stock') + (p.stock != null && n(l.qty) > p.stock ? ' (no llega)' : '') : 'precio de catálogo ' + M(p ? p.price : l.price),
+        amountTxt: M(n(l.qty) * n(l.price) * (1 - Math.min(100, n(l.disc)) / 100)),
+        setQty: e => this.setLine(l.code, 'qty', e.target.value), setPrice: e => this.setLine(l.code, 'price', e.target.value), setDisc: e => this.setLine(l.code, 'disc', e.target.value),
+        remove: () => this.setState({ qd: Object.assign({}, qd, { lines: qd.lines.filter(x => x.code !== l.code) }) }) };
+    });
+    const tot = this.qdTotals(qd);
+    const ccq = String(this.state.cq || '').trim();
+    const qbClientResults = (this.state.clients || []).filter(c => !ccq || C.hit([c.name, c.contact, c.email, c.nif].join(' '), ccq)).slice(0, ccq ? 8 : 5)
+      .map(c => ({ name: c.name, sub: [c.contact, c.email, c.nif].filter(Boolean).join(' · '), pick: () => this.setState({ qd: Object.assign({}, this.state.qd, { client: c }), cq: '', clientForm: null }) }));
+    const qc = qd.client;
+    const done = this.state.done;
+    const nLines = qd.lines.length;
+
+    return {
+      showVentas: show, vTabs, catQ: this.state.catQ, qQ: this.state.qQ, clQ: this.state.clQ, qbQ: this.state.qbQ, cq: this.state.cq, catFam: this.state.catFam, newQuote: () => this.newQuote(),
+      hasVentMsg: !!this.state.ventMsg, ventMsg: this.state.ventMsg, ventMsgColor: this.state.ventOk ? 'var(--ok)' : 'var(--danger)',
+      vCatalog: vt === 'catalog', vQuotes: vt === 'quotes', vClients: vt === 'clients', vBuilder: vt === 'builder' && !!this.state.qd, vDone: vt === 'done' && !!done,
+      catCountTxt: !this.state.cat ? 'Cargando el catálogo…' : all.length + ' productos' + (filtered.length !== all.length ? ' · ' + filtered.length + ' con el filtro' : '') + ' · ' + fams.length + ' familias',
+      catSearch: e => this.setState({ catQ: e.target.value, catShow: 60 }), catFamChange: e => this.setState({ catFam: e.target.value, catShow: 60 }),
+      famOpts: fams.map(f => ({ value: f, label: f })), catAdmin: admin,
+      catMetaTxt: meta ? 'Última importación: ' + fmtDate(meta.at) + ' por ' + meta.by + (meta.source ? ' (' + meta.source + ')' : '') + '.' : 'Todavía no se ha importado ningún Excel.',
+      importEs: e => this.importCatalog(e, 'es'), importEn: e => this.importCatalog(e, 'en'),
+      hasImportMsg: !!this.state.importMsg, importMsg: this.state.importMsg, importColor: this.state.importOk ? 'var(--ok)' : 'var(--danger)',
+      newProduct: () => this.setState({ newProdOpen: !this.state.newProdOpen }),
+      catEmpty: !!this.state.cat && filtered.length === 0,
+      catEmptyTxt: all.length ? 'Ningún producto coincide con la búsqueda.' : (admin ? 'El catálogo está vacío. Impórtalo desde el Excel de Presto aquí arriba.' : 'El catálogo está vacío. Pide a un administrador que lo importe.'),
+      catRows, catMore: filtered.length > shown.length, catMoreTxt: 'Ver más (' + (filtered.length - shown.length) + ' restantes)',
+      catShowMore: () => this.setState({ catShow: this.state.catShow + 120 }),
+      peName: this.rPeName, pePrice: this.rPePrice, peStock: this.rPeStock, peUnit: this.rPeUnit, peDesc: this.rPeDesc, peFam: this.rPeFam, peSub: this.rPeSub,
+      saveProduct: () => this.saveProduct(), cancelProduct: () => this.setState({ prodEdit: null }),
+      newProdOpen: this.state.newProdOpen,
+      npCode: this.rNpCode, npName: this.rNpName, npPrice: this.rNpPrice, npUnit: this.rNpUnit, npDesc: this.rNpDesc, npFam: this.rNpFam, npSub: this.rNpSub, npStock: this.rNpStock,
+      createProduct: () => this.createProduct(),
+      quoteCountTxt: !this.state.quotesLoaded ? 'Cargando…' : (this.state.quotes || []).length + ' presupuestos · ' + (this.state.quotes || []).filter(x => x.status === 'aceptado').length + ' aceptados',
+      quoteSearch: e => this.setState({ qQ: e.target.value }), quoteRows,
+      quotesEmpty: this.state.quotesLoaded && quoteRows.length === 0,
+      quotesEmptyTxt: (this.state.quotes || []).length ? 'Ningún presupuesto coincide con la búsqueda.' : 'Todavía no hay presupuestos. Pulsa «Crear presupuesto» para hacer el primero.',
+      clientCountTxt: !this.state.clientsLoaded ? 'Cargando…' : (this.state.clients || []).length + ' clientes',
+      clientSearch: e => this.setState({ clQ: e.target.value }), openNewClient: () => this.openClientForm('new', 'list'),
+      clientFormOpen: !!this.state.clientForm, clientFormTitle: this.state.clientForm === 'new' ? 'Nuevo cliente' : 'Editar cliente',
+      clientSaveTxt: this.state.clientForm === 'new' ? 'Crear cliente' : 'Guardar cliente',
+      cfName: this.rCfName, cfContact: this.rCfContact, cfEmail: this.rCfEmail, cfPhone: this.rCfPhone, cfNif: this.rCfNif, cfAddress: this.rCfAddress, cfZip: this.rCfZip, cfCity: this.rCfCity, cfCountry: this.rCfCountry, cfNotes: this.rCfNotes,
+      saveClient: () => this.saveClient(), closeClient: () => this.setState({ clientForm: null }),
+      clientsEmpty: this.state.clientsLoaded && clientRows.length === 0,
+      clientsEmptyTxt: (this.state.clients || []).length ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay clientes. Se crean al hacer un presupuesto o con «Nuevo cliente».',
+      clientRows,
+      qbSearchRef: this.rQbSearch, qbSearch: e => this.setState({ qbQ: e.target.value }), qbHasResults: qbResults.length > 0, qbResults,
+      qbNoLines: nLines === 0, qbLines,
+      qbHasClient: !!qc, qbNoClient: !qc, qbClientName: qc ? qc.name : '', qbClientSub: qc ? [qc.contact, qc.email, qc.phone, qc.nif].filter(Boolean).join(' · ') : '',
+      qbClearClient: () => this.setState({ qd: Object.assign({}, qd, { client: null }) }),
+      qbClientSearch: e => this.setState({ cq: e.target.value }), qbNewClient: () => this.openClientForm('new', 'builder'), qbClientResults,
+      qfTitle: this.rQfTitle, qfValidity: this.rQfValidity, qfPayment: this.rQfPayment, qfDelivery: this.rQfDelivery, qfNotes: this.rQfNotes,
+      qfSellerName: this.rQfSellerName, qfSellerEmail: this.rQfSellerEmail, qfSellerPhone: this.rQfSellerPhone,
+      qbLang: qd.lang, qbLangChange: e => this.setState({ qd: Object.assign({}, this.state.qd, { lang: e.target.value }) }),
+      qbVat: String(qd.vat), qbVatChange: e => this.setState({ qd: Object.assign({}, this.state.qd, { vat: Number(e.target.value) }) }),
+      vatOpts: [[21, '21 % (general)'], [10, '10 % (reducido)'], [4, '4 % (superreducido)'], [0, 'Sin IVA (exportación o exento)']].map(([v, label]) => ({ value: String(v), label })),
+      qbCountTxt: nLines + (nLines === 1 ? ' producto' : ' productos'), qbBaseTxt: M(tot.base), qbVatTxt: M(tot.vat), qbTotalTxt: M(tot.total),
+      cancelQuote: () => { if (!nLines || window.confirm('¿Salir sin guardar el presupuesto?')) this.setState({ qd: null, vt: 'quotes' }); },
+      saveQuote: () => this.saveQuote(),
+      qbSaveTxt: this.state.saving ? 'Guardando…' : qd.id ? 'Guardar cambios de ' + qd.number : 'Guardar y crear enlace',
+      doneTitle: done ? done.number + ' · ' + ((done.client || {}).name || '') : '', doneSub: done ? 'Total ' + M((done.totals || {}).total) + ' · ' + (done.lines || []).length + ' productos. Descarga el PDF o envía el enlace: el cliente lo ve en el navegador y descarga el PDF desde ahí.' : '',
+      doneLink: done ? this.quoteLink(done) : '', donePdf: () => done && this.quotePdf(done), donePdfTxt: this.state.pdfBusy ? 'Generando el PDF…' : 'Descargar PDF',
+      doneMail: done ? this.quoteMail(done) : '#', doneWa: done ? this.quoteWa(done) : '#', doneCopy: () => done && this.copyQuote(done), goQuotes: () => this.setVt('quotes')
+    };
   }
 
   // ----- Drive -----
@@ -1351,13 +2141,13 @@ class Component extends DCLogic {
   // Compresión en el navegador antes de subir: solo imágenes (JPEG, PNG, WebP, BMP), que es donde se gana espacio sin
   // estropear el archivo. Se reducen a 2560 px por el lado mayor; JPEG se recomprime, el resto pasa a WebP (con transparencia).
   // Si no ahorra al menos un 10 %, se sube el original. PDF, Office, ZIP o vídeo ya van comprimidos y se suben tal cual.
-  static async compressImage(file) {
+  static async compressImage(file, maxPx) {
     const t = String(file.type || '').toLowerCase();
     const target = /jpe?g/.test(t) ? 'image/jpeg' : /png|webp|bmp/.test(t) ? 'image/webp' : null;
     if (!target || typeof createImageBitmap !== 'function') return null;
     let bmp;
     try { bmp = await createImageBitmap(file); } catch (e) { return null; }
-    const k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+    const k = Math.min(1, (maxPx || 2560) / Math.max(bmp.width, bmp.height));
     const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
@@ -1430,6 +2220,7 @@ class Component extends DCLogic {
       if (t === 'mailings') this.loadMailings();
       if (t === 'devs') this.loadDevs();
       if (t === 'drive') this.loadDrive(this.state.driveFolder);
+      if (t === 'ventas') this.loadVentas();
       if (t === 'home') this.loadHome();
     });
   }
@@ -1708,6 +2499,7 @@ class Component extends DCLogic {
   loadHome() {
     if (this.canUse('desarrollos')) this.loadDevs();
     if (this.canUse('drive')) this.loadDriveUsage();
+    if (this.canUse('presupuestos')) this.loadQuotes();
     if (this.canUse('presentaciones')) this.loadPres();
     if (this.canUse('mailings')) this.loadMailings();
     if ((this.state.me || {}).role === 'admin') this.loadUsers();
@@ -1770,13 +2562,14 @@ class Component extends DCLogic {
     }
   }
 
-  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', none: 'Central Advantecnia' };
+  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', ventas: 'Presupuestos', none: 'Central Advantecnia' };
   static ICONS = {
     home: 'M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52h-48v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120Z',
     devs: 'M69.12 94.15 28.5 128l40.62 33.85a8 8 0 1 1-10.24 12.29l-48-40a8 8 0 0 1 0-12.29l48-40a8 8 0 0 1 10.24 12.3Zm176 27.7-48-40a8 8 0 1 0-10.24 12.3L227.5 128l-40.62 33.85a8 8 0 1 0 10.24 12.29l48-40a8 8 0 0 0 0-12.29ZM162.73 32.48a8 8 0 0 0-10.25 4.79l-64 176a8 8 0 0 0 4.79 10.26A8.14 8.14 0 0 0 96 224a8 8 0 0 0 7.52-5.27l64-176a8 8 0 0 0-4.79-10.25Z',
     analytics: 'M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16ZM160 48h40v152h-40Zm-56 48h40v104h-40Zm-48 48h32v56H56Z',
     pres: 'M216 40h-80V24a8 8 0 0 0-16 0v16H40a16 16 0 0 0-16 16v120a16 16 0 0 0 16 16h39.36l-21.61 27a8 8 0 0 0 12.5 10l29.59-37h56.32l29.59 37a8 8 0 1 0 12.5-10l-21.61-27H216a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm0 136H40V56h176Z',
     mailings: 'M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.71a8 8 0 0 0 10.82 0L216 74.19V192Z',
+    ventas: 'M72 104a8 8 0 0 1 8-8h96a8 8 0 0 1 0 16H80a8 8 0 0 1-8-8Zm8 40h96a8 8 0 0 0 0-16H80a8 8 0 0 0 0 16Zm152-88v152a8 8 0 0 1-11.58 7.15L192 200.94l-28.42 14.21a8 8 0 0 1-7.16 0L128 200.94l-28.42 14.21a8 8 0 0 1-7.16 0L64 200.94l-28.42 14.21A8 8 0 0 1 24 208V56a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16Zm-16 0H40v139.06l20.42-10.22a8 8 0 0 1 7.16 0L96 199.06l28.42-14.22a8 8 0 0 1 7.16 0L160 199.06l28.42-14.22a8 8 0 0 1 7.16 0L216 195.06Z',
     drive: 'M208 136H48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16Zm0 64H48v-48h160v48Zm-12-24a12 12 0 1 1-12-12 12 12 0 0 1 12 12ZM48 120h160a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16H48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16Zm0-64h160v48H48Zm148 24a12 12 0 1 1-12-12 12 12 0 0 1 12 12Z',
     users: 'M117.25 157.92a60 60 0 1 0-66.5 0 95.83 95.83 0 0 0-47.22 37.71 8 8 0 1 0 13.4 8.74 80 80 0 0 1 134.14 0 8 8 0 0 0 13.4-8.74 95.83 95.83 0 0 0-47.22-37.71ZM40 108a44 44 0 1 1 44 44 44.05 44.05 0 0 1-44-44Zm210.14 98.7a8 8 0 0 1-11.07-2.33A79.83 79.83 0 0 0 172 168a8 8 0 0 1 0-16 44 44 0 1 0-16.34-84.87 8 8 0 1 1-5.94-14.85 60 60 0 0 1 55.53 105.64 95.83 95.83 0 0 1 47.22 37.71 8 8 0 0 1-2.33 11.07Z'
   };
@@ -1965,6 +2758,8 @@ class Component extends DCLogic {
     if (canPres) tabs.push(T('pres', 'Presentaciones'));
     const canDrive = live && this.canUse('drive');
     if (canDrive) tabs.push(T('drive', 'Drive'));
+    const canVentas = live && this.canUse('presupuestos');
+    if (canVentas) tabs.push(T('ventas', 'Presupuestos'));
     const isProvTab = live && me.role === 'proveedor';
     if (canMail) tabs.push(T('mailings', 'Mailings'));
     if (isAdmin) tabs.push(T('users', 'Usuarios'));
@@ -2118,12 +2913,14 @@ class Component extends DCLogic {
     const usH = this.state.driveUsage;
     if (canDrive) card({ tab: 'drive', kicker: 'Documentos', title: 'Drive', desc: 'Carpetas y documentos del equipo, a mano para descargarlos cuando hagan falta.',
       value: usH ? C.fmtBytes(usH.free) : wait, sub: usH ? 'disponibles de ' + C.fmtBytes(usH.limit) : '', cta: 'Abrir Drive' });
+    if (canVentas) card({ tab: 'ventas', kicker: 'Ventas', title: 'Presupuestos', desc: 'Catálogo con precios y stock, clientes y presupuestos con PDF y enlace para enviar.',
+      value: this.state.quotesLoaded ? C.fmt((this.state.quotes || []).length) : wait, sub: this.state.quotesLoaded ? (this.state.quotes || []).filter(x => x.status === 'aceptado').length + ' aceptados · ' + (this.state.quotes || []).filter(x => x.status === 'enviado').length + ' enviados' : '', cta: 'Abrir presupuestos' });
     if (isAdmin) card({ tab: 'users', kicker: 'Administración', title: 'Usuarios', desc: 'Cuentas del equipo y partes que tiene habilitadas cada una.',
       value: this.state.usersLoaded ? C.fmt(this.state.users.length) : wait, sub: this.state.usersLoaded ? 'cuentas con acceso' : '', cta: 'Gestionar usuarios' });
     if (live) card({ href: '/', kicker: 'En línea', title: 'Web advantecnia.com', desc: 'La web pública en español e inglés. Los cambios se hacen desde el repositorio.',
       value: 'En línea', sub: 'advantecnia.com · abre en otra pestaña', cta: 'Ver la web' });
 
-    const SUBS = { home: 'Herramientas y desarrollos de la empresa', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
+    const SUBS = { home: 'Herramientas y desarrollos de la empresa', ventas: 'Catálogo de productos, clientes y presupuestos con PDF y enlace', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
     const first = String(me.name || '').trim().split(/\s+/)[0];
 
     return {
@@ -2142,6 +2939,7 @@ class Component extends DCLogic {
       devRecent, devRecentEmpty: this.state.devsLoaded && nDev === 0, devCountTxt,
       showDevs: tab === 'devs' && canDevs,
       ...this.driveVals(tab === 'drive' && canDrive, fmtDate),
+      ...this.ventasVals(tab === 'ventas' && canVentas, fmtDate),
       newDev: () => this.openDev('new'),
       devFilters, devSearch: e => this.setState({ devQ: e.target.value }),
       hasDevMsg: !!this.state.devMsg, devMsg: this.state.devMsg, devMsgColor: this.state.devOk ? 'var(--ok)' : 'var(--danger)',
@@ -2246,7 +3044,7 @@ class Component extends DCLogic {
       setTimeout(() => this.setState({ refreshing: false, data: Object.assign({}, this.state.data, { at: new Date().toISOString(), by: 'manual' }) }), 700);
       return;
     }
-    try { await this.api('/api/refresh?days=2', { method: 'POST' }); await this.load(true); }
+    try { await this.api('/api/stats?action=refresh&days=2', { method: 'POST' }); await this.load(true); }
     catch (e) { this.setState({ err: e.auth ? 'La sesión ha caducado. Vuelve a entrar.' : 'No se ha podido actualizar: ' + e.message }); }
     this.setState({ refreshing: false });
   }

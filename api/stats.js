@@ -1,9 +1,32 @@
-const { redis, daysBack, dayOf, authed, merge, json, hasModule } = require('./_lib');
+const { redis, daysBack, dayOf, authed, merge, json, hasModule, aggregate, readDay, DAY_TTL } = require('./_lib');
+
+// Recalcula los totales por día (antes api/refresh.js; se unió aquí para no pasar de 12 funciones en Vercel Hobby).
+// Cron diario: /api/stats?action=refresh&days=3. /api/refresh sigue funcionando por la reescritura de vercel.json.
+async function refresh(req, res, who) {
+  const by = who === 'cron' ? 'cron' : 'manual';
+  const n = Math.max(1, Math.min(400, parseInt((req.query && req.query.days) || '3', 10) || 3));
+  try {
+    const days = daysBack(n);
+    for (const d of days) {
+      const agg = aggregate(d, await readDay(d));
+      await redis([['SET', 'agg:' + d, JSON.stringify(agg), 'EX', DAY_TTL]]);
+    }
+    const at = new Date().toISOString();
+    await redis([['SET', 'meta:last', JSON.stringify({ at, by, days: n })]]);
+    json(res, 200, { ok: true, at, by, days });
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+}
 
 module.exports = async (req, res) => {
   const who = await authed(req);
   if (!who) return json(res, 401, { error: 'No autorizado' });
-  if (!hasModule(who, 'analitica')) return json(res, 403, { error: 'Tu cuenta no tiene habilitada la analítica.' });
+  if (req.query && req.query.action === 'refresh') {
+    if (who !== 'cron' && !hasModule(who, 'analitica')) return json(res, 403, { error: 'Tu cuenta no tiene habilitada la analítica.' });
+    return refresh(req, res, who);
+  }
+  if (who === 'cron' || !hasModule(who, 'analitica')) return json(res, 403, { error: 'Tu cuenta no tiene habilitada la analítica.' });
   const n = Math.max(1, Math.min(365, parseInt((req.query && req.query.days) || '30', 10) || 30));
   try {
     const cur = daysBack(n);

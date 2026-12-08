@@ -112,7 +112,8 @@ const MODULES = [
   { key: 'presentaciones', label: 'Presentaciones' },
   { key: 'mailings', label: 'Mailings' },
   { key: 'desarrollos', label: 'Desarrollos' },
-  { key: 'drive', label: 'Drive' }
+  { key: 'drive', label: 'Drive' },
+  { key: 'presupuestos', label: 'Presupuestos' }
 ];
 const MODULE_KEYS = MODULES.map(m => m.key);
 const cleanModules = list => (Array.isArray(list) ? list : []).filter((k, i, a) => MODULE_KEYS.includes(k) && a.indexOf(k) === i);
@@ -412,11 +413,13 @@ const monthKey = () => 'blobups:' + dayOf(Date.now()).slice(0, 7);
 
 // Espacio ocupado: suma de los archivos distintos de presentaciones y del Drive (un archivo compartido por varias entradas cuenta una vez).
 async function storageUsage() {
-  const [pres, files, ups] = await redis([['SMEMBERS', 'presall'], ['SMEMBERS', 'drv:files'], ['GET', monthKey()]]);
+  const [pres, files, ups, cat] = await redis([['SMEMBERS', 'presall'], ['SMEMBERS', 'drv:files'], ['GET', monthKey()], ['HVALS', 'catalog']]);
   const keys = (pres || []).map(t => 'pres:' + t).concat((files || []).map(i => 'drvd:' + i));
   const raw = keys.length ? await redis(keys.map(k => ['GET', k])) : [];
   const seen = new Map();
   raw.filter(Boolean).forEach(v => { const r = JSON.parse(v); if (r.pathname && !seen.has(r.pathname)) seen.set(r.pathname, Math.max(0, +r.size || 0)); });
+  // Fotos de producto subidas desde el panel (las del catálogo original van con la web, en assets/catalogo).
+  (cat || []).forEach(v => { try { const p = JSON.parse(v); if (p.img && p.img.pathname && !seen.has(p.img.pathname)) seen.set(p.img.pathname, Math.max(0, +p.img.size || 0)); } catch (e) {} });
   let used = 0; seen.forEach(n => { used += n; });
   return { used, limit: STORAGE_LIMIT, free: Math.max(0, STORAGE_LIMIT - used), files: seen.size, uploads: parseInt(ups || '0', 10) || 0, uploadsLimit: UPLOADS_LIMIT, fileMax: FILE_MAX };
 }
