@@ -32,7 +32,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Tres tipos de presentación (campo `kind`): `empresa` (las ve todo el equipo con la parte habilitada, no caducan), `proveedor` (asignadas a proveedores en `providers`, cada proveedor ve solo las suyas) y `link` (enlace único con caducidad y seguimiento; las entradas sin `kind` son de este tipo). Al subir se marcan uno o varios: el archivo se sube una vez y `POST /api/presentations` crea una entrada por tipo (`kinds`). `from` reutiliza el archivo de otra entrada.
 - Cuentas de proveedor: `role: 'proveedor'` (Usuarios). Sin partes del panel: `canUse` y `hasModule` devuelven false; el panel les muestra solo su vista (`tab: 'prov'`) y `GET /api/presentations` devuelve solo lo asignado (`presprov:<email>`). Editar y borrar: quien la subió o un administrador.
 - Redis: `pres:<token>`, `presby:<email>`, `presall`, `presprov:<email>` (asignadas a cada proveedor), `presblob:<pathname>` (enlaces que comparten archivo), `presopens:<token>` (contador), `presopen:<token>` (últimas 100 aperturas), `presseen:<token>:<hash>` (30 min).
-- Límite de Vercel Hobby: 12 funciones por despliegue (cada archivo de `api/` sin `_` delante es una). **Hay 12: no queda hueco.** Un endpoint nuevo tiene que ir dentro de uno existente (por `?action=`) o agrupar dos. Ya agrupados: `/api/refresh` → `api/stats.js?action=refresh` (el cron llama a `/api/stats?action=refresh&days=3`) y la página pública de presupuestos dentro de `api/view.js`. `/api/login`, `/api/logout` y `/api/me` son una sola función, `api/session.js`, mediante reescrituras en `vercel.json`. Antes de añadir un endpoint, agrúpalo con otro si se supera el límite.
+- Límite de Vercel Hobby: 12 funciones por despliegue (cada archivo de `api/` sin `_` delante es una). **Hay 12: no queda hueco.** Un endpoint nuevo tiene que ir dentro de uno existente (por `?action=`) o agrupar dos. Ya agrupados: `/api/refresh` → `api/stats.js?action=refresh` (el cron llama a `/api/stats?action=refresh&days=3`) la página pública de presupuestos dentro de `api/view.js` y los leads dentro de `api/ventas.js` (lógica en `api/_leads.js`). `/api/login`, `/api/logout` y `/api/me` son una sola función, `api/session.js`, mediante reescrituras en `vercel.json`. Antes de añadir un endpoint, agrúpalo con otro si se supera el límite.
 - Pruebas: no hay suite en el repositorio. Los endpoints de acceso se probaron con un Redis simulado y el panel en Chromium; no se ha probado contra Vercel real.
 
 ## Diseño del panel (`dashboard.dc.html`)
@@ -65,6 +65,16 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - PDF: `assets/presupuesto-pdf.js` (`buildQuotePdf`, `downloadQuotePdf`) con jsPDF (`assets/vendor/jspdf-2.5.2.js`, bundle ESM con esbuild). Se genera en el navegador, tanto en el panel como en el enlace público; no se guarda en Blob. Logos en `assets/presupuesto/`. Fuentes estándar (WinAnsi): `clean()` quita los caracteres que no caben.
 - Enlace público: `/q/<token>` → `api/view.js?quote=` (página con resumen, botón de PDF y contacto del comercial; cuenta aperturas como las presentaciones).
 
+## Leads
+- Módulo `leads` (en `MODULES`). Base de datos de contactos de todos los formularios y QR. Lógica en `api/_leads.js`, servida por `api/ventas.js` (no hay hueco para otra función).
+- Entrada pública: `POST /api/lead` (reescritura a `/api/ventas?action=lead`) con `{source, name, email, phone, company, role, message, lang, page, ref, utm, consent: true, website}`. Exige nombre, email válido y `consent`; mismo origen (o `ALLOWED_ORIGINS`); descarta robots y el campo trampa `website`; 8 envíos por IP cada 10 min. Un lead por email: si vuelve a escribir, se suma a su historial (`entries`, últimas 50) y vuelve a estado `nuevo`.
+- `source`: `web-asesor` (formulario de la home), `manual`, `feria`, `llamada`, `visita`, `referido`; para QR usa `qr-<nombre>`. Etiquetas en `SOURCES` de `_leads.js` y `Component.LEAD_SOURCES` del panel.
+- El formulario de la home envía a `/api/lead` y, en paralelo, la copia de siempre a info@ por formsubmit; vale con que llegue uno.
+- Aviso por correo con Resend (`RESEND_API_KEY`) desde `LEAD_FROM` (por defecto `leads@advantecnia.com`), con `reply_to` al lead y enlace a `/dashboard?tab=leads`. Destinatarios en `leadcfg` (por defecto hsotos@advantecnia.com); los cambia un administrador en Leads → Avisos por correo, con botón de prueba. Si el aviso falla, el lead se guarda igual y la entrada guarda `notifyErr`.
+- Panel: GET/POST/PATCH `?action=leads`, DELETE `?action=leads&id=` (administración), `?action=leadcfg`, `?action=leadtest`. Estados: `nuevo`, `contactado`, `cualificado`, `cliente`, `descartado`. Exportar CSV (punto y coma, para Excel) en el navegador.
+- Redis: `leads` (hash id → lead), `leadmail` (email → id), `leadcfg`, `leadrl:<hash ip>`.
+- El panel abre una pestaña con `?tab=` (`leads`, `ventas`, `drive`, `devs`, `pres`, `mailings`) si la cuenta la tiene.
+
 ## Mailings
 - Módulo `mailings` (en `MODULES` de `_lib.js`). Endpoints: `api/mailings.js` (crear, enviar por lotes de 100 con `?action=send&id=`, prueba con `?action=test`, historial) y `api/unsubscribe.js` (ruta `/baja`).
 - Envío con la API por lotes de Resend (`sendBatch` en `_lib.js`, requiere `RESEND_API_KEY`). `buildMail` personaliza `{{nombre}}`, `{{email}}`, `{{baja}}` y añade el pie y las cabeceras `List-Unsubscribe`.
@@ -73,6 +83,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Excel/CSV: se lee en el navegador con SheetJS (`assets/vendor/xlsx-0.18.5.js`, bundle de `xlsx` 0.18.5 generado con esbuild, como el de Blob). Parser `Component.parseRows` en `dashboard.dc.html`.
 
 ## Pendientes conocidos
+- Leads sin probar en Vercel real: el primer envío del formulario de la web y que el aviso llegue a hsotos desde leads@advantecnia.com. Probado con la API real, Redis y Resend simulados, la home y el panel en Chromium.
 - Presupuestos sin probar en Vercel real (importación del Excel completo, guardado y enlace /q/). Probado con los Excel reales, Redis simulado y Chromium.
 - Drive sin probar en Vercel real (subida, descarga firmada y cálculo de espacio frente al de Vercel). Probado con Redis y Blob simulados y el panel en Chromium.
 - Presentaciones sin probar en Vercel real: subida privada a Blob, URL firmada (`issueSignedToken`/`presignUrl`) y que el visor de Office y el PDF en iframe sigan la redirección a esa URL. Probado con Redis y Blob simulados y el panel en Chromium.

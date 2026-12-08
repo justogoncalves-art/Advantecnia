@@ -888,6 +888,154 @@ section.list{box-shadow:none}
     </section>
   </sc-if>
 
+  <sc-if value="{{ showLeads }}" hint-placeholder-val="{{ false }}">
+    <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:16px;font-weight:800">Base de datos de leads</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">{{ leadCountTxt }}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button onClick="{{ leadExport }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Exportar CSV</button>
+          <button onClick="{{ leadNew }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Nuevo lead</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:var(--sunken)">
+          <sc-for list="{{ leadFilters }}" as="f" hint-placeholder-count="6">
+            <button onClick="{{ f.go }}" aria-pressed="{{ f.pressed }}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ f.label }} · {{ f.n }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <select value="{{ leadSrc }}" onChange="{{ leadSrcChange }}" aria-label="Filtrar por origen" style="height:36px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);max-width:240px">
+            <option value="">Todos los orígenes</option>
+            <sc-for list="{{ leadSrcOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+          </select>
+          <input type="search" value="{{ leadQ }}" onInput="{{ leadSearch }}" placeholder="Nombre, email, organización…" aria-label="Buscar leads" style="height:36px;width:240px;max-width:100%;border:1px solid var(--border-strong);border-radius:999px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink)">
+        </div>
+      </div>
+      <sc-if value="{{ hasLeadMsg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;line-height:1.5;color:{{ leadMsgColor }};overflow-wrap:anywhere">{{ leadMsg }}</p></sc-if>
+    </section>
+
+    <div class="item">
+      <button class="item-head" onClick="{{ leadCfg.toggle }}" aria-expanded="{{ leadCfg.exp }}">
+        <span class="item-title"><strong>Avisos por correo</strong><span>{{ leadNotifyTxt }}</span></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+      </button>
+      <sc-if value="{{ leadCfg.open }}" hint-placeholder-val="{{ false }}">
+        <div class="item-body">
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Cada lead nuevo, o uno que vuelve a escribir, llega por correo a estas personas desde leads@advantecnia.com. Si responden al correo, le escriben directamente al lead.</p>
+          <sc-if value="{{ leadCfgAdmin }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;gap:6px">
+              <sc-for list="{{ leadNotifyUsers }}" as="u" hint-placeholder-count="3">
+                <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
+                  <input type="checkbox" checked="{{ u.checked }}" onChange="{{ u.toggle }}" style="width:18px;height:18px;margin:0;accent-color:var(--accent)">
+                  <span><strong>{{ u.name }}</strong> <span style="color:var(--muted)">{{ u.email }}</span></span>
+                </label>
+              </sc-for>
+            </div>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Otros correos (separados por comas)
+              <input type="text" value="{{ leadNotifyExtra }}" onInput="{{ leadNotifyExtraChange }}" placeholder="comercial@advantecnia.com" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+            </label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button onClick="{{ leadCfgSave }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar avisos</button>
+              <button onClick="{{ leadTest }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar aviso de prueba</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ leadCfgNoAdmin }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">Solo un administrador puede cambiar quién recibe los avisos.</p></sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ leadFormOpen }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:20px;display:grid;gap:16px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:16px;font-weight:800">Nuevo lead</h2>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Para contactos de ferias, llamadas o visitas. Si el email ya existe, se suma a su historial.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end">
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Nombre<input ref="{{ lfName }}" type="text" maxlength="120" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)"></label>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input ref="{{ lfEmail }}" type="email" maxlength="160" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)"></label>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono<input ref="{{ lfPhone }}" type="tel" maxlength="40" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)"></label>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Organización<input ref="{{ lfCompany }}" type="text" maxlength="160" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)"></label>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Rol<input ref="{{ lfRole }}" type="text" maxlength="80" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)"></label>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Origen
+            <select ref="{{ lfSource }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
+              <option value="manual">Alta manual</option>
+              <option value="feria">Feria o evento</option>
+              <option value="llamada">Llamada</option>
+              <option value="visita">Visita</option>
+              <option value="referido">Recomendación</option>
+            </select>
+          </label>
+        </div>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Notas
+          <textarea ref="{{ lfNotes }}" rows="3" maxlength="3000" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button onClick="{{ leadSaveNew }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar lead</button>
+          <button onClick="{{ leadCancelNew }}" style="height:36px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="color:var(--ink)">Cancelar</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ leadEmpty }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px">
+        <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted)">{{ leadEmptyTxt }}</p>
+      </section>
+    </sc-if>
+    <section class="list">
+      <sc-for list="{{ leadRows }}" as="l" hint-placeholder-count="4">
+        <div class="item">
+          <button class="item-head" onClick="{{ l.toggle }}" aria-expanded="{{ l.exp }}">
+            <span class="item-title"><strong>{{ l.title }}</strong><span>{{ l.meta }}</span></span>
+            <span class="badge" style="background:{{ l.stBg }};color:{{ l.stFg }}">{{ l.stLabel }}</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+          </button>
+          <sc-if value="{{ l.open }}" hint-placeholder-val="{{ false }}">
+            <div class="item-body">
+              <p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere">{{ l.details }}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <sc-if value="{{ l.hasEmail }}" hint-placeholder-val="{{ true }}"><a href="{{ l.mailto }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;text-decoration:none" style-hover="background:var(--accent-hover)">Escribir email</a></sc-if>
+                <sc-if value="{{ l.hasPhone }}" hint-placeholder-val="{{ false }}">
+                  <a href="{{ l.tel }}" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">Llamar</a>
+                  <a href="{{ l.wa }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">WhatsApp</a>
+                </sc-if>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Estado
+                  <select value="{{ l.status }}" onChange="{{ l.setStatus }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
+                    <sc-for list="{{ leadStatusOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+                  </select>
+                </label>
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Responsable
+                  <input type="text" value="{{ l.owner }}" onInput="{{ l.setOwner }}" maxlength="120" placeholder="Quién lo lleva" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
+                </label>
+              </div>
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Notas
+                <textarea value="{{ l.notes }}" onInput="{{ l.setNotes }}" rows="3" maxlength="4000" placeholder="Seguimiento, próximos pasos…" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
+              </label>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <sc-if value="{{ l.dirty }}" hint-placeholder-val="{{ false }}"><button onClick="{{ l.save }}" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar cambios</button></sc-if>
+                <sc-if value="{{ l.canDel }}" hint-placeholder-val="{{ false }}"><button onClick="{{ l.del }}" style="height:34px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar lead</button></sc-if>
+              </div>
+              <div style="display:grid;gap:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--muted)">{{ l.histTitle }}</span>
+                <sc-for list="{{ l.entries }}" as="e" hint-placeholder-count="2">
+                  <div style="display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--sunken)">
+                    <span style="font-size:12px;font-weight:700;color:var(--muted)">{{ e.head }}</span>
+                    <sc-if value="{{ e.hasBody }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere">{{ e.body }}</span></sc-if>
+                    <sc-if value="{{ e.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:{{ e.noteColor }}">{{ e.note }}</span></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
   <sc-if value="{{ showDrive }}" hint-placeholder-val="{{ false }}">
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
       <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px">
@@ -1405,6 +1553,7 @@ class Component extends DCLogic {
     drive: null, driveFolder: '', driveQ: '', driveMsg: '', driveOk: true, driveBusy: false, driveUsage: null, upQueue: [], compress: true, newFolderOpen: false, dragging: false,
     theme: (() => { try { return localStorage.getItem('advdash-theme') || 'auto'; } catch (e) { return 'auto'; } })(),
     key: null, me: null, checking: true, login: false, tab: 'home', pwErr: '',
+    leads: [], leadsLoaded: false, leadNotify: [], leadNotifyDraft: null, leadExtraDraft: null, leadQ: '', leadSt: '', leadSrc: '', leadDraft: {}, leadForm: false, leadMsg: '', leadOk: true,
     range: 30, metric: 'v', data: null, loading: true, err: '', demo: false, refreshing: false,
     pres: [], presMsg: '', presOk: true, uploading: false, upMsg: '', upOk: true, presQ: '', presEdit: null, presOpensFor: null, presOpens: null, linkFrom: null, providers: [], provSel: [], peProv: [], presFile: null, kinds: { empresa: false, proveedor: false, link: false }, nuRole: 'user', selRole: 'user',
     users: [], userMsg: '', userOk: true, usersBusy: false,
@@ -1444,6 +1593,7 @@ class Component extends DCLogic {
   rCfCountry = React.createRef();
   rCfNotes = React.createRef();
   rQbSearch = React.createRef();
+  lfName = React.createRef(); lfEmail = React.createRef(); lfPhone = React.createRef(); lfCompany = React.createRef(); lfRole = React.createRef(); lfSource = React.createRef(); lfNotes = React.createRef();
   rQfTitle = React.createRef();
   rQfValidity = React.createRef();
   rQfPayment = React.createRef();
@@ -2015,6 +2165,168 @@ class Component extends DCLogic {
   }
 
   // ----- Drive -----
+  // ----- Leads: formularios de la web, QR y altas a mano (api/_leads.js por /api/ventas?action=leads) -----
+  static LEAD_STATUS = [
+    { k: 'nuevo', label: 'Nuevo', bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' },
+    { k: 'contactado', label: 'Contactado', bg: 'var(--warn-soft)', fg: 'var(--warn)' },
+    { k: 'cualificado', label: 'Cualificado', bg: 'var(--ok-soft)', fg: 'var(--ok)' },
+    { k: 'cliente', label: 'Cliente', bg: 'var(--solid)', fg: 'var(--on-solid)' },
+    { k: 'descartado', label: 'Descartado', bg: 'var(--sunken)', fg: 'var(--muted)' }
+  ];
+  static LEAD_SOURCES = { 'web-asesor': 'Web · Hablar con un asesor', manual: 'Alta manual', feria: 'Feria o evento', llamada: 'Llamada', visita: 'Visita', referido: 'Recomendación' };
+  static leadSt(k) { return Component.LEAD_STATUS.find(s => s.k === k) || Component.LEAD_STATUS[0]; }
+  static leadSrcLabel(k) { return Component.LEAD_SOURCES[k] || (String(k).startsWith('qr-') ? 'QR · ' + k.slice(3) : k); }
+  setLeadMsg(msg, ok) { this.setState({ leadMsg: msg, leadOk: ok !== false }); }
+
+  async loadLeads() {
+    try {
+      const j = await this.api('/api/ventas?action=leads');
+      this.setState({ leads: j.items || [], leadNotify: j.notify || [], leadsLoaded: true });
+    } catch (e) {
+      if (e.auth) return this.setState({ login: true, me: null });
+      this.setLeadMsg('No se han podido cargar los leads: ' + e.message, false);
+    }
+  }
+  async patchLead(id, fields, okMsg) {
+    try {
+      const j = await this.api('/api/ventas?action=leads', { method: 'PATCH', body: JSON.stringify(Object.assign({ id }, fields)) });
+      const draft = Object.assign({}, this.state.leadDraft); delete draft[id];
+      this.setState({ leads: this.state.leads.map(l => l.id === id ? j.item : l), leadDraft: draft });
+      if (okMsg) this.setLeadMsg(okMsg);
+    } catch (e) { this.setLeadMsg('No se ha podido guardar: ' + e.message, false); }
+  }
+  setLeadDraft(id, k, v) {
+    const d = Object.assign({}, this.state.leadDraft);
+    d[id] = Object.assign({}, d[id] || {}, { [k]: v });
+    this.setState({ leadDraft: d });
+  }
+  async delLead(l) {
+    if (typeof window !== 'undefined' && !window.confirm('¿Borrar el lead ' + (l.name || l.email) + '? No se puede deshacer.')) return;
+    try {
+      await this.api('/api/ventas?action=leads&id=' + encodeURIComponent(l.id), { method: 'DELETE' });
+      this.setState({ leads: this.state.leads.filter(x => x.id !== l.id) });
+      this.setLeadMsg('Lead borrado.');
+    } catch (e) { this.setLeadMsg('No se ha podido borrar: ' + e.message, false); }
+  }
+  async saveNewLead() {
+    const v = r => (r.current && r.current.value || '').trim();
+    const body = { name: v(this.lfName), email: v(this.lfEmail), phone: v(this.lfPhone), company: v(this.lfCompany), role: v(this.lfRole), source: v(this.lfSource) || 'manual', notes: v(this.lfNotes) };
+    if (!body.name && !body.email) return this.setLeadMsg('Pon al menos el nombre o el email.', false);
+    try {
+      const j = await this.api('/api/ventas?action=leads', { method: 'POST', body: JSON.stringify(body) });
+      const others = this.state.leads.filter(l => l.id !== j.item.id);
+      const existed = others.length < this.state.leads.length;
+      this.setState({ leads: [j.item].concat(others), leadForm: false, exp: Object.assign({}, this.state.exp, { ['l:' + j.item.id]: true }) });
+      this.setLeadMsg(existed ? 'Ese email ya estaba: se ha sumado a su historial.' : 'Lead guardado.');
+    } catch (e) { this.setLeadMsg('No se ha podido guardar: ' + e.message, false); }
+  }
+  leadNotifyList() {
+    const base = this.state.leadNotifyDraft || this.state.leadNotify || [];
+    const extra = this.state.leadExtraDraft;
+    if (extra == null) return base;
+    const userEmails = new Set((this.state.users || []).map(u => u.email));
+    return base.filter(e => userEmails.has(e)).concat(extra.split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(Boolean));
+  }
+  async saveLeadCfg() {
+    try {
+      const j = await this.api('/api/ventas?action=leadcfg', { method: 'POST', body: JSON.stringify({ notify: this.leadNotifyList() }) });
+      this.setState({ leadNotify: j.notify, leadNotifyDraft: null, leadExtraDraft: null });
+      this.setLeadMsg(j.notify.length ? 'Avisos guardados: ' + j.notify.join(', ') + '.' : 'Avisos guardados: nadie recibirá correo de los leads nuevos.');
+    } catch (e) { this.setLeadMsg('No se han podido guardar los avisos: ' + e.message, false); }
+  }
+  async testLeadCfg() {
+    this.setLeadMsg('Enviando aviso de prueba…');
+    try {
+      const j = await this.api('/api/ventas?action=leadtest', { method: 'POST', body: '{}' });
+      this.setLeadMsg('Aviso de prueba enviado a ' + j.to.join(', ') + '.');
+    } catch (e) { this.setLeadMsg('No se ha podido enviar el aviso de prueba: ' + e.message, false); }
+  }
+  // CSV con punto y coma y BOM: Excel en español lo abre bien.
+  exportLeads(rows) {
+    const C = Component;
+    const d = s => s ? new Date(s).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }) : '';
+    const head = ['Alta', 'Último contacto', 'Estado', 'Nombre', 'Email', 'Teléfono', 'Organización', 'Rol', 'Origen', 'Ciudad', 'País', 'Responsable', 'Notas', 'Último mensaje', 'Envíos'];
+    const lines = rows.map(l => [d(l.created), d(l.lastAt), C.leadSt(l.status).label, l.name, l.email, l.phone, l.company, l.role,
+      (l.sources || [l.source]).map(C.leadSrcLabel).join(' / '), l.city, l.cc, l.owner, l.notes, ((l.entries || [])[0] || {}).message, (l.entries || []).length]);
+    const esc = v => { const x = String(v == null ? '' : v); return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const csv = '﻿' + [head].concat(lines).map(r => r.map(esc).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'leads-advantecnia-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  leadsVals(show, isAdmin) {
+    const C = Component, all = this.state.leads || [];
+    if (!show) return { showLeads: false, leadRows: [], leadFilters: [], leadSrcOpts: [], leadStatusOpts: [], leadNotifyUsers: [], leadCfg: { open: false, exp: 'false' } };
+    const q = String(this.state.leadQ || '').trim(), st = this.state.leadSt, src = this.state.leadSrc;
+    const fmt = s => s ? new Date(s).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const bySrc = all.filter(l => !src || (l.sources || [l.source]).includes(src));
+    const match = bySrc.filter(l => !q || C.hit([l.name, l.email, l.company, l.phone, l.role, l.city, l.owner, l.notes].join(' '), q));
+    const rows = match.filter(l => !st || l.status === st);
+    const month = new Date().toISOString().slice(0, 7);
+    const nNew = all.filter(l => l.status === 'nuevo').length, nMonth = all.filter(l => String(l.created || '').slice(0, 7) === month).length;
+    const pill = (k, label, n) => { const on = st === k; return { label, n, go: () => this.setState({ leadSt: k }), pressed: on ? 'true' : 'false', bg: on ? 'var(--solid)' : 'transparent', fg: on ? 'var(--on-solid)' : 'var(--ink)' }; };
+    const srcs = Array.from(new Set(all.flatMap(l => l.sources || [l.source]).filter(Boolean)));
+    const notify = this.leadNotifyList();
+    const team = (this.state.users || []).filter(u => u.role !== 'proveedor');
+    const teamEmails = new Set(team.map(u => u.email));
+    const extraTxt = this.state.leadExtraDraft != null ? this.state.leadExtraDraft : notify.filter(e => !teamEmails.has(e)).join(', ');
+    const toggleUser = email => {
+      const cur = this.leadNotifyList();
+      const next = cur.includes(email) ? cur.filter(e => e !== email) : cur.concat([email]);
+      this.setState({ leadNotifyDraft: next, leadExtraDraft: extraTxt });
+    };
+    return {
+      showLeads: true,
+      leadCountTxt: this.state.leadsLoaded ? C.fmt(all.length) + (all.length === 1 ? ' lead' : ' leads') + ' · ' + nNew + (nNew === 1 ? ' nuevo' : ' nuevos') + ' · ' + nMonth + ' este mes' : 'Cargando…',
+      leadExport: () => this.exportLeads(rows), leadNew: () => this.setState({ leadForm: true }),
+      leadFilters: [pill('', 'Todos', match.length)].concat(C.LEAD_STATUS.map(x => pill(x.k, x.label, match.filter(l => l.status === x.k).length))),
+      leadSrc: src, leadSrcChange: e => this.setState({ leadSrc: e.target.value }),
+      leadSrcOpts: srcs.map(k => ({ value: k, label: C.leadSrcLabel(k) })),
+      leadQ: this.state.leadQ, leadSearch: e => this.setState({ leadQ: e.target.value }),
+      hasLeadMsg: !!this.state.leadMsg, leadMsg: this.state.leadMsg, leadMsgColor: this.state.leadOk ? 'var(--ok)' : 'var(--danger)',
+      leadCfg: this.expRow('l:cfg'), leadCfgAdmin: isAdmin, leadCfgNoAdmin: !isAdmin,
+      leadNotifyTxt: notify.length ? 'Llegan a ' + notify.join(', ') : 'Nadie recibe aviso de los leads nuevos',
+      leadNotifyUsers: team.map(u => ({ name: u.name || u.email, email: u.email, checked: notify.includes(u.email), toggle: () => toggleUser(u.email) })),
+      leadNotifyExtra: extraTxt, leadNotifyExtraChange: e => this.setState({ leadExtraDraft: e.target.value, leadNotifyDraft: this.leadNotifyList() }),
+      leadCfgSave: () => this.saveLeadCfg(), leadTest: () => this.testLeadCfg(),
+      leadFormOpen: !!this.state.leadForm, leadSaveNew: () => this.saveNewLead(), leadCancelNew: () => this.setState({ leadForm: false }),
+      lfName: this.lfName, lfEmail: this.lfEmail, lfPhone: this.lfPhone, lfCompany: this.lfCompany, lfRole: this.lfRole, lfSource: this.lfSource, lfNotes: this.lfNotes,
+      leadEmpty: this.state.leadsLoaded && rows.length === 0,
+      leadEmptyTxt: all.length ? 'Ningún lead coincide con los filtros.' : 'Todavía no hay leads. Llegarán aquí los del formulario de la web, y los que des de alta a mano.',
+      leadStatusOpts: C.LEAD_STATUS.map(x => ({ value: x.k, label: x.label })),
+      leadRows: rows.map(l => {
+        const s = C.leadSt(l.status), dr = this.state.leadDraft[l.id] || {};
+        const phone = String(l.phone || '').replace(/[^\d+]/g, '');
+        const waNum = phone.replace(/^\+/, '').replace(/^00/, '');
+        const entries = (l.entries || []).map(e => ({
+          head: fmt(e.at) + ' · ' + C.leadSrcLabel(e.source) + (e.by ? ' · ' + e.by : ''),
+          body: [e.message, e.company && 'Organización: ' + e.company, e.role && 'Rol: ' + e.role, e.page && 'Página: ' + e.page, e.ref && 'Llega desde: ' + e.ref,
+            e.utm && Object.keys(e.utm).length && 'Campaña: ' + Object.entries(e.utm).map(([k, v]) => k + ' ' + v).join(' · ')].filter(Boolean).join('\n'),
+          note: e.notified ? 'Aviso enviado por correo' : e.notifyErr ? 'No se pudo enviar el aviso: ' + e.notifyErr : '',
+          noteColor: e.notifyErr ? 'var(--danger)' : 'var(--muted)'
+        })).map(e => Object.assign(e, { hasBody: !!e.body, hasNote: !!e.note }));
+        const owner = dr.owner != null ? dr.owner : (l.owner || ''), notes = dr.notes != null ? dr.notes : (l.notes || '');
+        return Object.assign({
+          title: l.name || l.email || 'Sin nombre',
+          meta: [l.company, l.email, C.leadSrcLabel(l.source), fmt(l.lastAt || l.created)].filter(Boolean).join(' · '),
+          stLabel: s.label, stBg: s.bg, stFg: s.fg, status: l.status,
+          details: [l.email && 'Email: ' + l.email, l.phone && 'Teléfono: ' + l.phone, l.company && 'Organización: ' + l.company, l.role && 'Rol: ' + l.role,
+            (l.city || l.cc) && 'Ubicación: ' + [l.city, l.cc].filter(Boolean).join(', '), l.lang && 'Idioma: ' + l.lang.toUpperCase(),
+            'Origen: ' + (l.sources || [l.source]).map(C.leadSrcLabel).join(' / '), 'Alta: ' + fmt(l.created)].filter(Boolean).join('\n'),
+          hasEmail: !!l.email, mailto: 'mailto:' + (l.email || ''), hasPhone: !!phone, tel: 'tel:' + phone, wa: 'https://wa.me/' + (waNum.length <= 9 ? '34' + waNum : waNum),
+          setStatus: e => this.patchLead(l.id, { status: e.target.value }, 'Estado cambiado a ' + C.leadSt(e.target.value).label.toLowerCase() + '.'),
+          owner, notes, setOwner: e => this.setLeadDraft(l.id, 'owner', e.target.value), setNotes: e => this.setLeadDraft(l.id, 'notes', e.target.value),
+          dirty: owner !== (l.owner || '') || notes !== (l.notes || ''), save: () => this.patchLead(l.id, { owner, notes }, 'Cambios guardados.'),
+          canDel: isAdmin, del: () => this.delLead(l),
+          histTitle: (l.entries || []).length === 1 ? 'Historial · 1 entrada' : 'Historial · ' + (l.entries || []).length + ' entradas', entries
+        }, this.expRow('l:' + l.id));
+      })
+    };
+  }
+
   driveVals(show, fmtDate) {
     const C = Component, B = C.fmtBytes;
     const dv = this.state.drive || { folders: [], files: [], path: [], tree: [] };
@@ -2221,6 +2533,7 @@ class Component extends DCLogic {
       if (t === 'devs') this.loadDevs();
       if (t === 'drive') this.loadDrive(this.state.driveFolder);
       if (t === 'ventas') this.loadVentas();
+      if (t === 'leads') { this.loadLeads(); if ((this.state.me || {}).role === 'admin') this.loadUsers(); }
       if (t === 'home') this.loadHome();
     });
   }
@@ -2423,6 +2736,9 @@ class Component extends DCLogic {
   tabFor(me) { return me.role === 'proveedor' ? 'prov' : me.role === 'admin' || (me.modules || []).length ? 'home' : 'none'; }
   afterLogin() {
     this.load();
+    const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tab') : '';
+    const mod = { leads: 'leads', ventas: 'presupuestos', drive: 'drive', devs: 'desarrollos', pres: 'presentaciones', mailings: 'mailings' }[want];
+    if (mod && this.canUse(mod)) return this.setTab(want);
     if (this.state.tab === 'home') this.loadHome();
     if ((this.canUse('presentaciones') && this.state.tab === 'pres') || this.state.tab === 'prov') this.loadPres();
     if (this.canUse('mailings') && this.state.tab === 'mailings') this.loadMailings();
@@ -2500,6 +2816,7 @@ class Component extends DCLogic {
     if (this.canUse('desarrollos')) this.loadDevs();
     if (this.canUse('drive')) this.loadDriveUsage();
     if (this.canUse('presupuestos')) this.loadQuotes();
+    if (this.canUse('leads')) this.loadLeads();
     if (this.canUse('presentaciones')) this.loadPres();
     if (this.canUse('mailings')) this.loadMailings();
     if ((this.state.me || {}).role === 'admin') this.loadUsers();
@@ -2562,7 +2879,7 @@ class Component extends DCLogic {
     }
   }
 
-  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', ventas: 'Presupuestos', none: 'Central Advantecnia' };
+  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', ventas: 'Presupuestos', leads: 'Leads', none: 'Central Advantecnia' };
   static ICONS = {
     home: 'M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52h-48v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120Z',
     devs: 'M69.12 94.15 28.5 128l40.62 33.85a8 8 0 1 1-10.24 12.29l-48-40a8 8 0 0 1 0-12.29l48-40a8 8 0 0 1 10.24 12.3Zm176 27.7-48-40a8 8 0 1 0-10.24 12.3L227.5 128l-40.62 33.85a8 8 0 1 0 10.24 12.29l48-40a8 8 0 0 0 0-12.29ZM162.73 32.48a8 8 0 0 0-10.25 4.79l-64 176a8 8 0 0 0 4.79 10.26A8.14 8.14 0 0 0 96 224a8 8 0 0 0 7.52-5.27l64-176a8 8 0 0 0-4.79-10.25Z',
@@ -2570,6 +2887,7 @@ class Component extends DCLogic {
     pres: 'M216 40h-80V24a8 8 0 0 0-16 0v16H40a16 16 0 0 0-16 16v120a16 16 0 0 0 16 16h39.36l-21.61 27a8 8 0 0 0 12.5 10l29.59-37h56.32l29.59 37a8 8 0 1 0 12.5-10l-21.61-27H216a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm0 136H40V56h176Z',
     mailings: 'M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.71a8 8 0 0 0 10.82 0L216 74.19V192Z',
     ventas: 'M72 104a8 8 0 0 1 8-8h96a8 8 0 0 1 0 16H80a8 8 0 0 1-8-8Zm8 40h96a8 8 0 0 0 0-16H80a8 8 0 0 0 0 16Zm152-88v152a8 8 0 0 1-11.58 7.15L192 200.94l-28.42 14.21a8 8 0 0 1-7.16 0L128 200.94l-28.42 14.21a8 8 0 0 1-7.16 0L64 200.94l-28.42 14.21A8 8 0 0 1 24 208V56a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16Zm-16 0H40v139.06l20.42-10.22a8 8 0 0 1 7.16 0L96 199.06l28.42-14.22a8 8 0 0 1 7.16 0L160 199.06l28.42-14.22a8 8 0 0 1 7.16 0L216 195.06Z',
+    leads: 'M256 136a8 8 0 0 1-8 8h-16v16a8 8 0 0 1-16 0v-16h-16a8 8 0 0 1 0-16h16v-16a8 8 0 0 1 16 0v16h16a8 8 0 0 1 8 8Zm-57.87 58.85a8 8 0 0 1-12.26 10.3C165.75 181.19 138.09 168 108 168s-57.75 13.19-77.87 37.15a8 8 0 0 1-12.25-10.3c14.94-17.78 33.52-30.41 54.17-37.17a68 68 0 1 1 71.9 0c20.65 6.76 39.23 19.39 54.18 37.17ZM108 152a52 52 0 1 0-52-52 52.06 52.06 0 0 0 52 52Z',
     drive: 'M208 136H48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16Zm0 64H48v-48h160v48Zm-12-24a12 12 0 1 1-12-12 12 12 0 0 1 12 12ZM48 120h160a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16H48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16Zm0-64h160v48H48Zm148 24a12 12 0 1 1-12-12 12 12 0 0 1 12 12Z',
     users: 'M117.25 157.92a60 60 0 1 0-66.5 0 95.83 95.83 0 0 0-47.22 37.71 8 8 0 1 0 13.4 8.74 80 80 0 0 1 134.14 0 8 8 0 0 0 13.4-8.74 95.83 95.83 0 0 0-47.22-37.71ZM40 108a44 44 0 1 1 44 44 44.05 44.05 0 0 1-44-44Zm210.14 98.7a8 8 0 0 1-11.07-2.33A79.83 79.83 0 0 0 172 168a8 8 0 0 1 0-16 44 44 0 1 0-16.34-84.87 8 8 0 1 1-5.94-14.85 60 60 0 0 1 55.53 105.64 95.83 95.83 0 0 1 47.22 37.71 8 8 0 0 1-2.33 11.07Z'
   };
@@ -2760,6 +3078,8 @@ class Component extends DCLogic {
     if (canDrive) tabs.push(T('drive', 'Drive'));
     const canVentas = live && this.canUse('presupuestos');
     if (canVentas) tabs.push(T('ventas', 'Presupuestos'));
+    const canLeads = live && this.canUse('leads');
+    if (canLeads) tabs.push(T('leads', 'Leads'));
     const isProvTab = live && me.role === 'proveedor';
     if (canMail) tabs.push(T('mailings', 'Mailings'));
     if (isAdmin) tabs.push(T('users', 'Usuarios'));
@@ -2915,12 +3235,15 @@ class Component extends DCLogic {
       value: usH ? C.fmtBytes(usH.free) : wait, sub: usH ? 'disponibles de ' + C.fmtBytes(usH.limit) : '', cta: 'Abrir Drive' });
     if (canVentas) card({ tab: 'ventas', kicker: 'Ventas', title: 'Presupuestos', desc: 'Catálogo con precios y stock, clientes y presupuestos con PDF y enlace para enviar.',
       value: this.state.quotesLoaded ? C.fmt((this.state.quotes || []).length) : wait, sub: this.state.quotesLoaded ? (this.state.quotes || []).filter(x => x.status === 'aceptado').length + ' aceptados · ' + (this.state.quotes || []).filter(x => x.status === 'enviado').length + ' enviados' : '', cta: 'Abrir presupuestos' });
+    const leadsAll = this.state.leads || [];
+    if (canLeads) card({ tab: 'leads', kicker: 'Ventas', title: 'Leads', desc: 'Contactos que entran por el formulario de la web, QR y altas a mano, con aviso por correo.',
+      value: this.state.leadsLoaded ? C.fmt(leadsAll.length) : wait, sub: this.state.leadsLoaded ? leadsAll.filter(l => l.status === 'nuevo').length + ' nuevos · ' + leadsAll.filter(l => String(l.created || '').slice(0, 7) === new Date().toISOString().slice(0, 7)).length + ' este mes' : '', cta: 'Abrir leads' });
     if (isAdmin) card({ tab: 'users', kicker: 'Administración', title: 'Usuarios', desc: 'Cuentas del equipo y partes que tiene habilitadas cada una.',
       value: this.state.usersLoaded ? C.fmt(this.state.users.length) : wait, sub: this.state.usersLoaded ? 'cuentas con acceso' : '', cta: 'Gestionar usuarios' });
     if (live) card({ href: '/', kicker: 'En línea', title: 'Web advantecnia.com', desc: 'La web pública en español e inglés. Los cambios se hacen desde el repositorio.',
       value: 'En línea', sub: 'advantecnia.com · abre en otra pestaña', cta: 'Ver la web' });
 
-    const SUBS = { home: 'Herramientas y desarrollos de la empresa', ventas: 'Catálogo de productos, clientes y presupuestos con PDF y enlace', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
+    const SUBS = { home: 'Herramientas y desarrollos de la empresa', leads: 'Contactos de los formularios de la web, QR y altas a mano', ventas: 'Catálogo de productos, clientes y presupuestos con PDF y enlace', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
     const first = String(me.name || '').trim().split(/\s+/)[0];
 
     return {
@@ -2940,6 +3263,7 @@ class Component extends DCLogic {
       showDevs: tab === 'devs' && canDevs,
       ...this.driveVals(tab === 'drive' && canDrive, fmtDate),
       ...this.ventasVals(tab === 'ventas' && canVentas, fmtDate),
+      ...this.leadsVals(tab === 'leads' && canLeads, isAdmin),
       newDev: () => this.openDev('new'),
       devFilters, devSearch: e => this.setState({ devQ: e.target.value }),
       hasDevMsg: !!this.state.devMsg, devMsg: this.state.devMsg, devMsgColor: this.state.devOk ? 'var(--ok)' : 'var(--danger)',
