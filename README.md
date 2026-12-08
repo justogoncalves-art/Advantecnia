@@ -40,6 +40,7 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
    - `MAIL_FROM` (opcional): remitente. Por defecto `Advantecnia <news@advantecnia.com>`.
    - `MAIL_REPLY_TO` (opcional): respuesta. Por defecto `info@advantecnia.com`.
    - `PUBLIC_URL` (opcional): dominio público para los enlaces de baja. Por defecto `https://advantecnia.com`.
+   - `LEAD_FROM` (opcional): remitente de los avisos de leads. Por defecto `Leads Advantecnia <leads@advantecnia.com>`.
 6. **Redeploy** para que tome las variables.
 7. Dominio: **Settings → Domains**, añade `advantecnia.com`. El panel queda en `https://advantecnia.com/dashboard`.
 
@@ -76,9 +77,17 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
   - **Catálogo**: cada producto en una fila compacta (foto, código, nombre, familia, precio y stock) que se expande con la descripción completa. Buscar por palabras y filtrar por familia. Los administradores importan el Excel de Presto (español y, opcional, inglés), editan productos, cambian fotos y fijan el stock.
   - **Presupuestos**: lista con estado (borrador, enviado, aceptado, rechazado) y cuántas veces lo ha abierto el cliente. Descargar PDF, copiar enlace, enviar por email o WhatsApp, duplicar, editar y borrar.
   - **Clientes**: buscar, crear y editar. Al hacer un presupuesto se elige uno o se da de alta y queda guardado.
-- Crear presupuesto: buscar productos y añadirlos (cantidad, precio y descuento por línea), elegir o crear el cliente, completar título, idioma del PDF (español o inglés), IVA, validez, forma de pago, plazo de entrega, observaciones y datos del comercial. Al guardar se numera (P-AAAA-NNNN) y se crea el enlace `https://advantecnia.com/q/<código>`.
+- Crear presupuesto: marcar productos en el selector (buscador, familia, casillas) y añadirlos de una vez (cantidad, precio y descuento por línea), elegir o crear el cliente, completar título, idioma del PDF (español o inglés), IVA, validez, forma de pago, plazo de entrega, observaciones y datos del comercial. Al guardar se numera (P-AAAA-NNNN) y se crea el enlace `https://advantecnia.com/q/<código>`.
 - El PDF (portada, productos por familia con foto y descripción, totales y condiciones) se genera en el navegador, en el panel o desde el enlace del cliente.
 - Los precios y los clientes están en la base de datos, nunca en el repositorio (es público).
+
+## Leads
+
+- Pestaña **Leads** (parte habilitable por usuario): la base de datos de contactos de todos los formularios y QR.
+- El formulario «Hablar con un asesor» de la web guarda cada envío aquí (y sigue mandando la copia a info@). Un lead por email: si vuelve a escribir, se suma a su historial.
+- Cada lead nuevo llega por correo a hsotos@advantecnia.com desde leads@advantecnia.com. Un administrador cambia los destinatarios en **Avisos por correo** y puede mandar un aviso de prueba. Responder al aviso escribe al lead.
+- Filtrar por estado (nuevo, contactado, cualificado, cliente, descartado) y origen, buscar, dar de alta a mano (ferias, llamadas…), anotar responsable y notas, y exportar a CSV para Excel.
+- Para un formulario o QR nuevo: enviar `POST /api/lead` con `source` propio (por ejemplo `qr-feria-2027`). Detalles en CLAUDE.md.
 
 ## Central de desarrollos
 
