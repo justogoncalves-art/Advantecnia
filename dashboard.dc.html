@@ -1186,19 +1186,42 @@ section.list{box-shadow:none}
     <sc-if value="{{ vBuilder }}" hint-placeholder-val="{{ false }}">
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
-        <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">1. Productos</h2><p style="margin:0;font-size:13px;color:var(--muted)">Busca por código o nombre y añádelos. Puedes cambiar cantidad, precio y descuento de cada línea.</p></div>
-        <input ref="{{ qbSearchRef }}" type="search" value="{{ qbQ }}" onInput="{{ qbSearch }}" placeholder="Buscar producto para añadir" aria-label="Buscar producto para añadir" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;width:280px;border-radius:999px">
+        <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">1. Productos</h2><p style="margin:0;font-size:13px;color:var(--muted)">Abre el selector, marca todos los que necesites y añádelos de una vez. Luego ajusta cantidad, precio y descuento de cada línea.</p></div>
+        <button type="button" onClick="{{ qbPickToggle }}" aria-expanded="{{ qbPickExp }}" aria-controls="qb-pick" style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:1px solid var(--field);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ qbPickLabel }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{ qbPickRot }};transition:transform .15s"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
-      <sc-if value="{{ qbHasResults }}" hint-placeholder-val="{{ false }}">
-        <div class="list" style="max-height:360px;overflow:auto;padding:2px">
-          <sc-for list="{{ qbResults }}" as="r" hint-placeholder-count="3">
-            <div style="display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)">
-              <span style="flex:none;width:40px;height:40px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden"><sc-if value="{{ r.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.img }}" alt="" loading="lazy" style="max-width:100%;max-height:100%"></sc-if></span>
-              <span class="item-title"><strong style="font-size:14px">{{ r.name }}</strong><span>{{ r.sub }}</span></span>
-              <strong style="flex:none;font-size:14px">{{ r.priceTxt }}</strong>
-              <button type="button" onClick="{{ r.add }}" aria-label="{{ r.aria }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:34px;flex:none">{{ r.addTxt }}</button>
-            </div>
-          </sc-for>
+      <sc-if value="{{ qbPickOpen }}" hint-placeholder-val="{{ false }}">
+        <div id="qb-pick" style="display:grid;gap:10px;padding:14px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-2)">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <input ref="{{ qbSearchRef }}" type="search" value="{{ qbQ }}" onInput="{{ qbSearch }}" placeholder="Buscar por código o nombre" aria-label="Buscar productos" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);flex:1 1 240px;border-radius:999px;background:var(--surface)">
+            <select value="{{ qbFam }}" onChange="{{ qbFamChange }}" aria-label="Filtrar por familia" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);max-width:260px;background:var(--surface)">
+              <option value="">Todas las familias</option>
+              <sc-for list="{{ famOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <span style="font-size:13px;color:var(--muted)">{{ qbPickCount }}</span>
+            <span style="display:flex;flex-wrap:wrap;gap:6px">
+              <button type="button" onClick="{{ qbSelVisible }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;height:32px">{{ qbSelVisibleTxt }}</button>
+              <sc-if value="{{ qbHasSel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ qbSelClear }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;height:32px">Desmarcar todo</button></sc-if>
+            </span>
+          </div>
+          <div role="group" aria-label="Productos del catálogo" style="display:grid;gap:4px;max-height:380px;overflow:auto;padding:2px">
+            <sc-for list="{{ qbResults }}" as="r" hint-placeholder-count="4">
+              <label style="display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid {{ r.border }};border-radius:10px;background:{{ r.bg }};cursor:pointer">
+                <input type="checkbox" checked="{{ r.checked }}" onChange="{{ r.toggle }}" aria-label="{{ r.aria }}" style="width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)">
+                <span style="flex:none;width:40px;height:40px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden"><sc-if value="{{ r.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.img }}" alt="" loading="lazy" style="max-width:100%;max-height:100%"></sc-if></span>
+                <span class="item-title"><strong style="font-size:14px">{{ r.name }}</strong><span>{{ r.sub }}</span></span>
+                <sc-if value="{{ r.inQuote }}" hint-placeholder-val="{{ false }}"><span class="badge" style="flex:none;background:var(--ok-soft);color:var(--ok)">En el presupuesto</span></sc-if>
+                <strong style="flex:none;font-size:14px">{{ r.priceTxt }}</strong>
+              </label>
+            </sc-for>
+            <sc-if value="{{ qbNoResults }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;text-align:center;font-size:14px;color:var(--muted)">{{ qbNoResultsTxt }}</p></sc-if>
+          </div>
+          <sc-if value="{{ qbMore }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">{{ qbMoreTxt }}</p></sc-if>
+          <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:4px;border-top:1px solid var(--border)">
+            <button type="button" onClick="{{ qbPickClose }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;height:40px;margin-top:8px">Cerrar</button>
+            <button type="button" onClick="{{ qbAddSel }}" disabled="{{ qbAddDisabled }}" style="display:inline-flex;align-items:center;height:40px;margin-top:8px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;opacity:{{ qbAddOpacity }}">{{ qbAddTxt }}</button>
+          </div>
         </div>
       </sc-if>
       <sc-if value="{{ qbNoLines }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:20px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:14px;color:var(--muted)">Todavía no hay productos en este presupuesto.</p></sc-if>
@@ -1400,7 +1423,7 @@ class Component extends DCLogic {
   state = {
     exp: {},
     vt: 'catalog', cat: null, imgSet: null, catQ: '', catFam: '', catShow: 60, clients: [], clientsLoaded: false, quotes: [], quotesLoaded: false,
-    ventMsg: '', ventOk: true, prodEdit: null, newProdOpen: false, importMsg: '', importOk: true, qd: null, qbQ: '', cq: '', qQ: '', clQ: '',
+    ventMsg: '', ventOk: true, prodEdit: null, newProdOpen: false, importMsg: '', importOk: true, qd: null, qbQ: '', qbFam: '', qbSel: {}, qbPick: false, cq: '', qQ: '', clQ: '',
     clientForm: null, clientCtx: 'list', saving: false, done: null, pdfBusy: false,
     drive: null, driveFolder: '', driveQ: '', driveMsg: '', driveOk: true, driveBusy: false, driveUsage: null, upQueue: [], compress: true, newFolderOpen: false, dragging: false,
     theme: (() => { try { return localStorage.getItem('advdash-theme') || 'auto'; } catch (e) { return 'auto'; } })(),
@@ -1776,7 +1799,7 @@ class Component extends DCLogic {
     };
   }
   openBuilder(qd) {
-    this.setState({ qd, vt: 'builder', qbQ: '', cq: '', clientForm: null, ventMsg: '', done: null }, () => {
+    this.setState({ qd, vt: 'builder', qbQ: '', qbFam: '', qbSel: {}, qbPick: false, cq: '', clientForm: null, ventMsg: '', done: null }, () => {
       const set = (r, v) => { if (r.current) r.current.value = v == null ? '' : v; };
       set(this.rQfTitle, qd.title); set(this.rQfValidity, qd.validity); set(this.rQfPayment, qd.payment); set(this.rQfDelivery, qd.delivery);
       set(this.rQfNotes, qd.notes); set(this.rQfSellerName, qd.seller.name); set(this.rQfSellerEmail, qd.seller.email); set(this.rQfSellerPhone, qd.seller.phone);
@@ -1797,6 +1820,28 @@ class Component extends DCLogic {
     const lines = ex ? qd.lines.map(l => l.code === code ? Object.assign({}, l, { qty: (Number(l.qty) || 0) + 1 }) : l)
       : qd.lines.concat([{ code, qty: 1, price: p.price, disc: 0 }]);
     this.setState({ qd: Object.assign({}, qd, { lines }), ventMsg: (ex ? 'Una unidad más de ' : 'Añadido ') + p.name + '.', ventOk: true });
+  }
+  qbPickToggle() {
+    const open = !this.state.qbPick;
+    this.setState({ qbPick: open }, () => { if (open && this.rQbSearch.current) this.rQbSearch.current.focus(); });
+  }
+  qbToggle(code) {
+    const next = Object.assign({}, this.state.qbSel || {});
+    if (next[code]) delete next[code]; else next[code] = true;
+    this.setState({ qbSel: next });
+  }
+  // Añade de una vez lo marcado en el selector: los nuevos con cantidad 1; los que ya estaban suman una unidad.
+  qbAddSel() {
+    const codes = Object.keys(this.state.qbSel || {}).filter(c => this.prodByCode(c));
+    if (!codes.length) return;
+    const qd = this.state.qd || this.quoteDraft(null);
+    const want = new Set(codes);
+    let lines = qd.lines.map(l => want.has(l.code) ? Object.assign({}, l, { qty: (Number(l.qty) || 0) + 1 }) : l);
+    const have = new Set(qd.lines.map(l => l.code));
+    codes.filter(c => !have.has(c)).forEach(c => { lines = lines.concat([{ code: c, qty: 1, price: this.prodByCode(c).price, disc: 0 }]); });
+    const added = codes.filter(c => !have.has(c)).length, more = codes.length - added;
+    const msg = [added && (added === 1 ? 'Añadido 1 producto' : 'Añadidos ' + added + ' productos'), more && (more === 1 ? 'una unidad más de 1 que ya estaba' : 'una unidad más de ' + more + ' que ya estaban')].filter(Boolean).join(' y ') + '.';
+    this.setState({ qd: Object.assign({}, qd, { lines }), qbSel: {}, qbPick: false, qbQ: '', ventMsg: msg.charAt(0).toUpperCase() + msg.slice(1), ventOk: true });
   }
   setLine(code, field, value) {
     const qd = this.state.qd;
@@ -1937,13 +1982,20 @@ class Component extends DCLogic {
 
     // Constructor
     const qd = this.state.qd || { lines: [], vat: 21, lang: 'es' };
-    const tq = String(this.state.qbQ || '').trim();
+    const tq = String(this.state.qbQ || '').trim(), tf = this.state.qbFam || '';
     const inQuote = new Set(qd.lines.map(l => l.code));
-    const qbResults = tq.length >= 2 ? all.filter(p => C.hit(p.code + ' ' + p.name + ' ' + (p.nameEn || '') + ' ' + (p.sub || ''), tq)).slice(0, 25).map(p => {
-      const img = this.prodImg(p);
+    const sel = this.state.qbSel || {};
+    const nSel = Object.keys(sel).length;
+    const qbMatch = this.state.qbPick ? all.filter(p => (!tf || p.fam === tf) && (!tq || C.hit(p.code + ' ' + p.name + ' ' + (p.nameEn || '') + ' ' + (p.sub || ''), tq))) : [];
+    const QB_MAX = 200;
+    const qbShown = qbMatch.slice(0, QB_MAX);
+    const qbResults = qbShown.map(p => {
+      const img = this.prodImg(p), on = !!sel[p.code];
       return { name: p.name, sub: p.code + (p.sub ? ' · ' + p.sub : '') + (p.stock != null ? ' · ' + p.stock + ' en stock' : ''), priceTxt: M(p.price), img, hasImg: !!img,
-        add: () => this.addLine(p.code), addTxt: inQuote.has(p.code) ? '+1' : 'Añadir', aria: 'Añadir ' + p.name };
-    }) : [];
+        checked: on, inQuote: inQuote.has(p.code), border: on ? 'var(--accent)' : 'var(--border)', bg: on ? 'var(--accent-soft)' : 'var(--surface)',
+        toggle: () => this.qbToggle(p.code), aria: 'Seleccionar ' + p.code + ' ' + p.name };
+    });
+    const allShownSel = qbShown.length > 0 && qbShown.every(p => sel[p.code]);
     const n = v => Number(String(v).replace(',', '.')) || 0;
     const qbLines = qd.lines.map(l => {
       const tx = this.lineTexts(l, qd.lang), p = this.prodByCode(l.code);
@@ -1994,7 +2046,17 @@ class Component extends DCLogic {
       clientsEmpty: this.state.clientsLoaded && clientRows.length === 0,
       clientsEmptyTxt: (this.state.clients || []).length ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay clientes. Se crean al hacer un presupuesto o con «Nuevo cliente».',
       clientRows,
-      qbSearchRef: this.rQbSearch, qbSearch: e => this.setState({ qbQ: e.target.value }), qbHasResults: qbResults.length > 0, qbResults,
+      qbSearchRef: this.rQbSearch, qbSearch: e => this.setState({ qbQ: e.target.value }), qbResults, qbFam: tf, qbFamChange: e => this.setState({ qbFam: e.target.value }),
+      qbPickOpen: !!this.state.qbPick, qbPickExp: this.state.qbPick ? 'true' : 'false', qbPickRot: this.state.qbPick ? 'rotate(180deg)' : 'none',
+      qbPickLabel: nSel ? 'Seleccionar productos (' + nSel + ')' : 'Seleccionar productos', qbPickToggle: () => this.qbPickToggle(), qbPickClose: () => this.setState({ qbPick: false }),
+      qbPickCount: (nSel ? nSel + (nSel === 1 ? ' seleccionado · ' : ' seleccionados · ') : '') + qbMatch.length + (qbMatch.length === 1 ? ' producto' : ' productos') + (tq || tf ? ' coinciden' : ' en el catálogo'),
+      qbHasSel: nSel > 0, qbSelClear: () => this.setState({ qbSel: {} }),
+      qbSelVisibleTxt: allShownSel ? 'Desmarcar los visibles' : 'Marcar los ' + qbShown.length + ' visibles',
+      qbSelVisible: () => { const next = Object.assign({}, sel); qbShown.forEach(p => { if (allShownSel) delete next[p.code]; else next[p.code] = true; }); this.setState({ qbSel: next }); },
+      qbNoResults: !!this.state.qbPick && qbMatch.length === 0, qbNoResultsTxt: all.length ? 'Ningún producto coincide con la búsqueda.' : 'El catálogo está vacío. Importa el Excel en Catálogo.',
+      qbMore: qbMatch.length > QB_MAX, qbMoreTxt: 'Se muestran ' + QB_MAX + ' de ' + qbMatch.length + '. Afina la búsqueda o filtra por familia para ver el resto.',
+      qbAddDisabled: nSel === 0, qbAddOpacity: nSel ? '1' : '.5',
+      qbAddTxt: nSel ? 'Añadir ' + nSel + (nSel === 1 ? ' producto' : ' productos') : 'Añadir productos', qbAddSel: () => this.qbAddSel(),
       qbNoLines: nLines === 0, qbLines,
       qbHasClient: !!qc, qbNoClient: !qc, qbClientName: qc ? qc.name : '', qbClientSub: qc ? [qc.contact, qc.email, qc.phone, qc.nif].filter(Boolean).join(' · ') : '',
       qbClearClient: () => this.setState({ qd: Object.assign({}, qd, { client: null }) }),
