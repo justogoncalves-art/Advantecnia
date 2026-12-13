@@ -459,6 +459,7 @@
           <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#16374D">Rol
             <select name="rol" style="height:46px;border:1px solid #C9D9DB;border-radius:4px;padding:0 12px;font-size:16px;background:#fff;color:#222222"><option>Selecciona</option><option>Dirección</option><option>Propiedad</option><option>Gerencia</option><option>Otro</option></select>
           </label>
+          <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0">
           <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:#55636E">
             <input name="rgpd" type="checkbox" style="margin-top:3px;width:18px;height:18px;accent-color:#0E8C99">
             <span>He leído y acepto la política de privacidad y el tratamiento de mis datos (RGPD).</span>
@@ -1186,12 +1187,24 @@ class Component extends DCLogic {
     if (!rgpd) return this.trk('form_error', { type: 'validacion', campo: 'rgpd' }),  this.setState({ auditErr: en ? 'Please accept the privacy policy.' : 'Debes aceptar la política de privacidad.' });
     this.setState({ auditSending: true, auditErr: '' });
     try {
-      const r = await fetch('https://formsubmit.co/ajax/info@advantecnia.com', {
+      const rolTxt = rol === 'Selecciona' ? '' : rol;
+      const qs = new URLSearchParams(location.search), utm = {};
+      ['source', 'medium', 'campaign', 'term', 'content'].forEach(k => { const x = qs.get('utm_' + k); if (x) utm[k] = x; });
+      // 1) Al apartado Leads del panel (avisa por correo). 2) Copia a info@ por formsubmit. Vale con que llegue uno.
+      const toLeads = fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'web-asesor', name: nombre, email, company: hospital, role: rolTxt, lang: en ? 'en' : 'es', consent: true,
+          page: location.pathname + location.hash, ref: document.referrer || '', utm, website: v('website') })
+      }).then(r => r.ok).catch(() => false);
+      const toMail = fetch('https://formsubmit.co/ajax/info@advantecnia.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ _subject: 'Nueva solicitud web: hablar con un asesor experto', _template: 'table', _captcha: 'false', _replyto: email, Nombre: nombre, Email: email, 'Hospital / Organización': hospital, Rol: rol === 'Selecciona' ? '' : rol, Idioma: en ? 'EN' : 'ES' })
-      });
-      if (!r.ok) throw new Error(r.status);
+        body: JSON.stringify({ _subject: 'Nueva solicitud web: hablar con un asesor experto', _template: 'table', _captcha: 'false', _replyto: email, Nombre: nombre, Email: email, 'Hospital / Organización': hospital, Rol: rolTxt, Idioma: en ? 'EN' : 'ES' })
+      }).then(r => r.ok).catch(() => false);
+      const [okLead, okMail] = await Promise.all([toLeads, toMail]);
+      if (!okLead && !okMail) throw new Error('lead y formsubmit');
+      if (!okLead) this.trk('form_error', { type: 'leads' });
       this.setState({ auditSent: true, auditSending: false });
       this.trk('form_submit', { form: 'asesor', rol: rol === 'Selecciona' ? '' : rol, hospital: hospital ? 1 : 0 });
     } catch (e) {

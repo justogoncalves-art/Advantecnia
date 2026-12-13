@@ -113,7 +113,8 @@ const MODULES = [
   { key: 'mailings', label: 'Mailings' },
   { key: 'desarrollos', label: 'Desarrollos' },
   { key: 'drive', label: 'Drive' },
-  { key: 'presupuestos', label: 'Presupuestos' }
+  { key: 'presupuestos', label: 'Presupuestos' },
+  { key: 'leads', label: 'Leads' }
 ];
 const MODULE_KEYS = MODULES.map(m => m.key);
 const cleanModules = list => (Array.isArray(list) ? list : []).filter((k, i, a) => MODULE_KEYS.includes(k) && a.indexOf(k) === i);

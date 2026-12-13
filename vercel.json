@@ -160,6 +160,7 @@
     {"source": "/dashboard", "destination": "/dashboard.dc.html"},
     {"source": "/api/refresh", "destination": "/api/stats?action=refresh"},
     {"source": "/q/:token", "destination": "/api/view?quote=:token"},
+    {"source": "/api/lead", "destination": "/api/ventas?action=lead"},
     {"source": "/api/login", "destination": "/api/session?action=login"},
     {"source": "/api/logout", "destination": "/api/session?action=logout"},
     {"source": "/api/me", "destination": "/api/session?action=me"},

@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const { Readable } = require('stream');
 const { del, get } = require('@vercel/blob');
 const { redis, authed, json, parseBody, hasModule, countUpload, normEmail } = require('./_lib');
+const leads = require('./_leads');
 
 // Ventas: catálogo de productos, clientes y presupuestos (parte "presupuestos" del panel).
 // Una sola función para no pasar de 12 en Vercel Hobby; cada operación va por ?action=.
@@ -20,6 +21,9 @@ const { redis, authed, json, parseBody, hasModule, countUpload, normEmail } = re
 // POST   ?action=client {…}  · PATCH ?action=client {id,…}
 // POST   ?action=quote {…}   · PATCH ?action=quote {id,…}
 // DELETE ?action=product&code= · client&id= · quote&id=
+//
+// Leads (parte "leads" del panel, en api/_leads.js): POST ?action=lead (público, formularios y QR),
+// ?action=leads | leadcfg | leadtest (panel).
 const HOST_RE = /\.blob\.vercel-storage\.com$/;
 const STATUS = ['borrador', 'enviado', 'aceptado', 'rechazado'];
 const newId = () => crypto.randomBytes(9).toString('base64url');
@@ -95,6 +99,10 @@ module.exports = async (req, res) => {
   const action = String(q.action || '');
 
   try {
+    // Leads: entrada pública de formularios y gestión desde el panel.
+    if (req.method === 'POST' && action === 'lead') return await leads.intake(req, res);
+    if (leads.LEAD_ACTIONS.includes(action)) return await leads.panel(req, res, action);
+
     // Foto de producto: pública (sale en el enlace del presupuesto y en el PDF).
     if (req.method === 'GET' && action === 'img') {
       const [v] = await redis([['HGET', 'catalog', code(q.code)]]);
