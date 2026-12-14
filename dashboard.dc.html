@@ -1174,7 +1174,7 @@ section.list{box-shadow:none}
         <details style="border:1px dashed var(--border-strong);border-radius:12px;padding:12px 14px;background:var(--surface-2)">
           <summary style="cursor:pointer;font-size:14px;font-weight:800">Importar o actualizar el catálogo desde Excel</summary>
           <div style="display:grid;gap:10px;margin-top:12px">
-            <p style="margin:0;font-size:13px;line-height:1.55;color:var(--muted)">Usa la lista de precios exportada de Presto (columnas Código, Nat, Ud, Resumen, CanPres, PrPres). Se actualizan nombre, descripción, unidad, precio y familia; el stock y las fotos se conservan. {{ catMetaTxt }}</p>
+            <p style="margin:0;font-size:13px;line-height:1.55;color:var(--muted)">Sirve la lista de precios de Presto (Código, Nat, Ud, Resumen, PrPres) o la tarifa de Advantecnia con hojas Español e English (se importan las dos de una vez). Se actualizan nombre, descripción, precio y familia; el stock y las fotos se conservan. {{ catMetaTxt }}</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
               <label style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;position:relative;overflow:hidden" style-hover="background:var(--accent-hover)">Excel en español
                 <input type="file" accept=".xlsx,.xls" onChange="{{ importEs }}" aria-label="Excel del catálogo en español" style="position:absolute;inset:0;opacity:0;cursor:pointer">
@@ -1869,6 +1869,83 @@ class Component extends DCLogic {
     }
     return out;
   }
+  // Tarifa de Advantecnia (Excel con hojas Español e English): Referencia, Producto, PVP, Capítulo, Subcapítulo, Apartado, Descripción técnica.
+  // Devuelve null si el libro no tiene ese formato.
+  static parseTarifa(X, wb) {
+    const S = v => String(v == null ? '' : v).trim();
+    const sheet = names => {
+      for (const n of wb.SheetNames) {
+        const rows = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false });
+        const hi = rows.findIndex(r => r && names.every(h => r.map(S).includes(h)));
+        if (hi >= 0) { const H = rows[hi].map(S); return { rows: rows.slice(hi + 1), col: h => H.indexOf(h) }; }
+      }
+      return null;
+    };
+    const es = sheet(['Referencia', 'Producto', 'PVP (EUR)']), en = sheet(['Reference', 'Product', 'RRP (EUR)']);
+    if (!es && !en) return null;
+    const strip = (v, w) => S(v).replace(new RegExp('^' + w + '\\s+\\S+\\s+', 'i'), '');
+    const num = v => Number(S(v).replace(/\s/g, '').replace(',', '.')) || 0;
+    const out = { es: [], en: [] };
+    if (es) {
+      const c = n => es.col(n), seen = new Set();
+      es.rows.forEach(r => {
+        const code = S(r[c('Referencia')]).toUpperCase();
+        if (!code || seen.has(code)) return;
+        seen.add(code);
+        const ap = c('Apartado') >= 0 ? strip(r[c('Apartado')], 'APARTADO') : '';
+        out.es.push({ code, name: S(r[c('Producto')]), desc: S(r[c('Descripción técnica')]).replace(/\r\n?/g, '\n').replace(/\n{2,}/g, '\n'), price: num(r[c('PVP (EUR)')]),
+          fam: strip(r[c('Capítulo')], 'CAP[ÍI]TULO'), sub: ap || strip(r[c('Subcapítulo')], 'SUBCAP[ÍI]TULO') });
+      });
+    }
+    if (en) {
+      const c = n => en.col(n), seen = new Set();
+      en.rows.forEach(r => {
+        const ref = S(r[c('Reference')]).toUpperCase();
+        if (!ref || seen.has(ref)) return;
+        seen.add(ref);
+        out.en.push({ ref, code: ref.replace(/(EN|ES)$/, ''), name: S(r[c('Product')]), desc: S(r[c('Technical description')]).replace(/\r\n?/g, '\n').replace(/\n{2,}/g, '\n'), price: num(r[c('RRP (EUR)')]) });
+      });
+    }
+    return out;
+  }
+  async importTarifa(t, have, fileName) {
+    // Español: productos nuevos solo si tienen precio; en los que ya existen no se pisa el precio con 0 ni la descripción con vacío.
+    const skipped = [];
+    const esItems = t.es.filter(i => { if (i.price > 0 || have.has(i.code)) return true; skipped.push(i.code); return false; }).map(i => {
+      const o = { code: i.code, name: i.name, fam: i.fam, sub: i.sub };
+      if (i.price > 0) o.price = i.price;
+      if (i.desc) o.desc = i.desc;
+      return o;
+    });
+    const all = new Set([...have, ...esItems.map(i => i.code)]);
+    // Inglés: por código (sin el sufijo EN/ES). Las referencias con numeración propia (01.06.07) se emparejan solo si su precio es de un único producto.
+    const byPrice = new Map();
+    t.es.forEach(i => { if (i.price > 0) { const k = i.price.toFixed(2); byPrice.set(k, (byPrice.get(k) || new Set()).add(i.code)); } });
+    const en = new Map();
+    t.en.forEach(i => { if (all.has(i.code) && !en.has(i.code)) en.set(i.code, i); });
+    let byPriceN = 0;
+    t.en.forEach(i => {
+      if (all.has(i.code) || !/^\d{2}\.\d{2}(\.\d{2})?$/.test(i.ref)) return;
+      const m = byPrice.get(i.price.toFixed(2));
+      if (m && m.size === 1) { const code = [...m][0]; if (!en.has(code)) { en.set(code, Object.assign({}, i, { code })); byPriceN++; } }
+    });
+    const enItems = [...en.values()].map(i => { const o = { code: i.code, nameEn: i.name }; if (i.desc) o.descEn = i.desc; return o; });
+    const esByCode = new Map(esItems.map(i => [i.code, i]));
+    enItems.forEach(i => { const e = esByCode.get(i.code); if (e) Object.assign(e, i); });
+    const items = esItems.concat(enItems.filter(i => !esByCode.has(i.code)));
+    let added = 0, updated = 0;
+    for (let k = 0; k < items.length; k += 150) {
+      const chunk = items.slice(k, k + 150), last = k + 150 >= items.length;
+      this.setState({ importMsg: 'Importando ' + Math.min(k + 150, items.length) + ' de ' + items.length + '…' });
+      const j = await this.api('/api/ventas?action=import', { method: 'POST', body: JSON.stringify({ items: chunk, last, total: all.size, source: fileName }) });
+      added += j.added; updated += j.updated;
+    }
+    const unmatched = t.en.length - en.size;
+    return 'Tarifa importada: ' + added + ' productos nuevos y ' + updated + ' actualizados, ' + enItems.length + ' con textos en inglés' +
+      (byPriceN ? ' (' + byPriceN + ' emparejados por precio)' : '') + '.' +
+      (skipped.length ? ' Sin precio y no estaban en el catálogo, no se añaden: ' + skipped.length + '.' : '') +
+      (unmatched > 0 ? ' Referencias en inglés sin su producto en español: ' + unmatched + '.' : '');
+  }
   async importCatalog(e, lang) {
     const f = e && e.target && e.target.files && e.target.files[0];
     if (!f) return;
@@ -1876,6 +1953,15 @@ class Component extends DCLogic {
     try {
       const X = await new Function('u', 'return import(u)')('/assets/vendor/xlsx-0.18.5.js');
       const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+      const tarifa = Component.parseTarifa(X, wb);
+      if (tarifa) {
+        const have = new Set(((this.state.cat || {}).products || []).map(p => p.code));
+        const msg = await this.importTarifa(tarifa, have, f.name);
+        this.setState({ importOk: true, importMsg: msg });
+        this.loadCatalog();
+        if (e.target) e.target.value = '';
+        return;
+      }
       const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
       let items = Component.parsePresto(rows);
       if (!items.length) throw new Error('No he encontrado productos (filas "Partida") en el archivo.');
