@@ -298,3 +298,24 @@ a.proj:hover{color:inherit;box-shadow:var(--shadow-2);transform:translateY(-3px)
 .faq-list{max-width:820px}
 .faq-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:56px}
 @media (max-width:900px){.faq-wrap{grid-template-columns:1fr;gap:20px}}
+
+/* ---------- Artículos del motor: respuesta rápida, guía del tema y fuentes ---------- */
+.answer{margin-bottom:36px;padding:24px 26px;border-radius:var(--r-card);background:var(--mist);border:1px solid #D3E6E8}
+.answer h2{font-size:15px;font-weight:800;color:var(--teal-d);margin-bottom:8px}
+.answer p{font-size:18px;line-height:1.65;color:var(--navy)}
+.answer a{color:var(--teal-d)}
+.cluster-box{margin:0 0 36px;padding:22px 26px;border-radius:var(--r-card);border:1px solid var(--line);background:#fff;display:grid;gap:6px}
+.cluster-box a strong{font-size:19px;color:var(--navy)}
+.cluster-box a:hover strong{color:var(--teal-d)}
+.cluster-box p{font-size:15px;line-height:1.55;color:var(--muted)}
+section.cluster-box{margin-top:48px}
+section.cluster-box h2{font-size:20px;font-weight:800;color:var(--navy)}
+section.cluster-box ul{margin-top:8px;display:grid;gap:10px}
+section.cluster-box li a{font-weight:700;color:var(--teal-d)}
+.sources{margin-top:40px}
+.sources h2{font-size:18px;font-weight:800;color:var(--navy)}
+.sources ol{margin-top:10px;padding-left:20px;list-style:decimal;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.sources a{color:var(--teal-d);word-break:break-word}
+.prose thead th{background:var(--paper);color:var(--navy);font-weight:700;text-align:left;padding:12px 16px}
+.prose tbody tr td{border-top:1px solid var(--line)}
+.prose tbody tr:first-child td{background:none;font-weight:400;color:inherit}

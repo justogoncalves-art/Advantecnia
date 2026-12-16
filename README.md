@@ -154,3 +154,17 @@ No usa cookies. No guarda IP: cada visitante se identifica con un hash de IP + n
 ## Probar el panel sin datos
 
 `/dashboard?demo=1` muestra el panel con datos ficticios.
+
+## Artículos nuevos del blog (motor en Markdown)
+
+Los artículos nuevos se escriben en `content/blog/<slug>.md` y se publican con `python3 _tools/blog_engine.py` (requiere `pip install pyyaml pillow`). El motor:
+
+- Genera `blog/<slug>/index.html` con el mismo diseño, la respuesta rápida, el índice, las preguntas frecuentes (FAQPage), las fuentes y el schema BlogPosting.
+- Crea las imágenes (WebP 1600/720 y JPG 1200×630 para redes) desde la ruta de `imagen`.
+- Regenera el índice del blog, las categorías, los últimos artículos de la portada (`Component.BLOG`), `sitemap.xml`, `llms.txt` y `llms-full.txt`.
+- Enlaza los clusters: el pilar lista sus satélites y cada satélite (nuevo o antiguo) enlaza al pilar.
+- Aplica `content/legacy_seo.yaml` (títulos y descripciones mejorados) a los artículos antiguos.
+- Valida antes de escribir: campos obligatorios, longitudes, mínimo 3 enlaces internos que existan, sin guiones largos. `--check` solo valida.
+- Es idempotente: ejecutarlo dos veces no cambia nada.
+
+Reglas de redacción, datos de producto comprobados y plantilla: `content/GUIA-BLOG.md`. Temas y orden de publicación: `content/calendario-editorial.md`. Una tarea programada publica un artículo cada 4 días siguiendo ese calendario.

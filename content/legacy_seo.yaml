@@ -1,0 +1,23 @@
+# Mejoras de título y descripción para artículos antiguos (HTML generado desde WordPress).
+# El motor (_tools/blog_engine.py) las aplica en cada ejecución. Título SEO: máx. 60 caracteres; descripción: 120-160.
+como-funciona-un-sistema-de-llamada-paciente-enfermera:
+  titulo_seo: "Cómo funciona un sistema de llamada paciente-enfermera"
+  descripcion: "Cómo funciona un sistema de llamada o llamado paciente-enfermera: pulsadores, luz de pasillo, consola, móviles y registro de avisos en hospitales y residencias."
+que-es-la-din-vde-0834:
+  titulo_seo: "DIN VDE 0834: la norma de los sistemas de llamada"
+  descripcion: "Qué es la DIN VDE 0834, la norma de referencia para los sistemas de llamada paciente-enfermera en hospitales y residencias, y qué requisitos exige."
+llamador-de-enfermeria-en-residencias:
+  titulo_seo: "Llamador de enfermería para residencias de mayores"
+  descripcion: "Cómo elegir un llamador de enfermería o sistema de llamada para residencias de mayores: qué debe incluir, sensores de cama, caídas y tiempos de respuesta."
+llamador-de-enfermeria-inalambrico:
+  titulo_seo: "Llamador de enfermería inalámbrico: cómo funciona"
+  descripcion: "Cómo funciona un llamador de enfermería inalámbrico, cuándo conviene frente al cableado y qué ventajas tiene en hospitales, clínicas y residencias."
+timbres-para-habitaciones-hospitalarias:
+  titulo_seo: "Timbres para habitaciones hospitalarias: tipos"
+  descripcion: "Tipos de timbres y pulsadores de llamada para habitaciones de hospital: pera, cabecera, baño y SOS. Cómo elegir el timbre de enfermería adecuado."
+sistema-de-llamada-en-banos-accesibles:
+  titulo_seo: "Sistema de llamada en baños accesibles: requisitos"
+  descripcion: "Qué debe tener el sistema de llamada de un baño accesible: tirador de emergencia, señal acústica y luminosa, rearme y conexión con enfermería."
+que-es-la-comunicacion-asistencial:
+  titulo_seo: "Qué es la comunicación asistencial en hospitales"
+  descripcion: "Qué es la comunicación asistencial, qué sistemas la forman (llamada paciente-enfermera, intercomunicación, megafonía) y cómo mejora la atención al paciente."

@@ -18,6 +18,11 @@ Web corporativa de Advantecnia (sistemas hospitalarios, ecosistema SmartHospital
 Manrope; navy #16374D; teal #0E8C99 (acción); texto secundario #55636E; bordes #E3E9EA / #CBD9DE. Logo `assets/adv-logo-color.svg` (fondo claro) y `assets/adv-logo-reverse.svg` (fondo azul de la home). Productos: Connect.IA + Servidor MQTT, NurIA, SmartRoom, SmartSense (SmartBlanket, SmartEye), SmartFlow, SmartCore, AdvantCare.
 Copy: tú en marketing, nosotros como empresa, sin guiones largos, sin exclamaciones salvo la burbuja de WhatsApp.
 
+## Blog
+- Artículos nuevos: Markdown en `content/blog/`, publicados con `python3 _tools/blog_engine.py`. No editar a mano el HTML que genera ni el índice, las categorías, `sitemap.xml` o los `llms*.txt`: se regeneran.
+- Antes de escribir un artículo, leer `content/GUIA-BLOG.md` (reglas SEO/GEO y datos de producto comprobados) y tomar el tema de `content/calendario-editorial.md`.
+- Cluster principal: llamada paciente-enfermera; pilar `/blog/sistema-de-llamada-paciente-enfermera-guia`. Los 50 artículos antiguos son HTML estático; sus títulos y descripciones se mejoran en `content/legacy_seo.yaml`.
+
 ## Contacto
 Teléfono web: +34 637 49 57 57. WhatsApp: +34 637 49 57 57 (el mismo que el teléfono). Formulario vía formsubmit.co a info@advantecnia.com.
 
