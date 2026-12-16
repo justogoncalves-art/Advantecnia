@@ -2,7 +2,7 @@
  "es": [
   [
    "¿Qué es Advantecnia?",
-   "Advantecnia es una empresa española de ACE Business Group que diseña y fabrica tecnología para hospitales y residencias: sistemas de llamada paciente-enfermera, monitorización sin cámaras, gestión de la operación y red hospitalaria. Su ecosistema SmartHospital está gobernado por Connect.IA, su inteligencia artificial propia, y ya funciona en más de 400 hospitales."
+   "Advantecnia es una empresa española de ACE Business Group que diseña y fabrica tecnología para hospitales y residencias: sistemas de llamada paciente-enfermera, detección de caídas y monitorización en cama, gestión de la operación y red hospitalaria. Su ecosistema SmartHospital está gobernado por Connect.IA, su inteligencia artificial propia, y ya funciona en más de 400 hospitales."
   ],
   [
    "¿Qué es Connect.IA?",
@@ -17,8 +17,8 @@
    "Sí. Connect.IA y el Servidor MQTT ofrecen más de 200 interfaces: control de accesos, cámaras, localización RTLS, detección de caídas, alarmas de incendio, BMS, domótica y otros sistemas de llamada enfermera como Tunstall, Televic o Austco. No hace falta sustituir lo que ya funciona ni parar el hospital."
   ],
   [
-   "¿Cómo se monitoriza a los pacientes sin cámaras?",
-   "Con AdvantSense, que combina sensores de nano-movimiento e inteligencia artificial para detectar caídas, salidas de cama, frecuencia cardíaca y respiratoria y calidad del sueño sin contacto y sin cámaras. Cuando detecta un riesgo avisa automáticamente al personal, respetando la intimidad del paciente y de su familia."
+   "¿Cómo se detectan las caídas y la salida de cama?",
+   "Con SmartSense. SmartEye, un sensor óptico en el techo, detecta caídas y la posición del paciente en la cama o en la silla. SmartBlanket, bajo el colchón, mide la frecuencia cardíaca y respiratoria y anticipa la salida de cama sin tocar al paciente. SmartTrack localiza a bebés, personas y activos del hospital. Cuando detecta un riesgo, avisa al personal al instante."
   ],
   [
    "¿Qué es NurIA?",
@@ -44,7 +44,7 @@
  "en": [
   [
    "What is Advantecnia?",
-   "Advantecnia is a Spanish company within ACE Business Group that designs and manufactures technology for hospitals and care homes: nurse call systems, camera-free monitoring, operations management and hospital networks. Its SmartHospital ecosystem is governed by Connect.IA, its own artificial intelligence, and already runs in more than 400 hospitals."
+   "Advantecnia is a Spanish company within ACE Business Group that designs and manufactures technology for hospitals and care homes: nurse call systems, fall detection and in-bed monitoring, operations management and hospital networks. Its SmartHospital ecosystem is governed by Connect.IA, its own artificial intelligence, and already runs in more than 400 hospitals."
   ],
   [
    "What is Connect.IA?",
@@ -59,8 +59,8 @@
    "Yes. Connect.IA and the MQTT Server offer more than 200 interfaces: access control, cameras, RTLS location, fall detection, fire alarms, BMS, home automation and other nurse call systems such as Tunstall, Televic or Austco. There is no need to replace what already works or to stop the hospital."
   ],
   [
-   "How can patients be monitored without cameras?",
-   "With AdvantSense, which combines nano-movement sensors and artificial intelligence to detect falls, bed exits, heart and breathing rate and sleep quality with no contact and no cameras. When it detects a risk it alerts staff automatically, respecting the privacy of patients and their families."
+   "How are falls and bed exits detected?",
+   "With SmartSense. SmartEye, an optical sensor on the ceiling, detects falls and the patient's position in bed or in a chair. SmartBlanket, under the mattress, measures heart and breathing rate and anticipates bed exits without touching the patient. SmartTrack locates babies, people and hospital assets. When it detects a risk, it alerts staff instantly."
   ],
   [
    "What is NurIA?",

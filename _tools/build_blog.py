@@ -463,8 +463,8 @@ def card(p, lang, hidden=False, heading='h3'):
 SOLS = {
     'smartroom': {'es': ('SmartRoom', 'La habitación que cuida. Comunicación, experiencia y acompañamiento del paciente.'),
                   'en': ('SmartRoom', 'The room that cares. Patient communication, experience and companionship.')},
-    'smartsense': {'es': ('SmartSense', 'Cuidar sin vigilar. Monitorización sin cámaras y sin contacto.'),
-                   'en': ('SmartSense', 'Care without watching. Monitoring with no cameras and no contact.')},
+    'smartsense': {'es': ('SmartSense', 'Cuidar sin vigilar. Detección de caídas, estado en cama y localización.'),
+                   'en': ('SmartSense', 'Care without watching. Fall detection, bed status and location.')},
     'smartflow': {'es': ('SmartFlow', 'Todo el hospital en sintonía. Operación, seguridad y gestión de todas las áreas.'),
                   'en': ('SmartFlow', 'The whole hospital in tune. Operations, security and management across every area.')},
     'smartcore': {'es': ('SmartCore', 'El cerebro y la red. La plataforma que integra todo y la red que lo sostiene.'),

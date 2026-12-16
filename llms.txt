@@ -1,12 +1,12 @@
 # Advantecnia
 
-> Fabricante español (ACE Business Group) de sistemas de llamada paciente-enfermera, monitorización de pacientes sin cámaras y soluciones Smart Hospital gobernadas por Connect.IA, su inteligencia artificial propia. Más de 400 hospitales, más de 30.000 habitaciones digitalizadas, más de 20 años de experiencia.
+> Fabricante español (ACE Business Group) de sistemas de llamada paciente-enfermera, detección de caídas y monitorización de pacientes y soluciones Smart Hospital gobernadas por Connect.IA, su inteligencia artificial propia. Más de 400 hospitales, más de 30.000 habitaciones digitalizadas, más de 20 años de experiencia.
 
 Datos clave:
 - Sede: C/ Colada de Pozuelo 20, 28925 Alcorcón (Madrid), España. Contacto: info@advantecnia.com, +34 637 49 57 57.
 - Certificaciones: ISO 9001:2015; UL Hospital Signaling and Nurse Call Equipment (E480716); marcado CE; según producto CE-EMC, IEC 60601 y FCC.
 - Presencia: Europa, Estados Unidos, Latinoamérica y Oriente Medio.
-- Familias de producto: SmartRoom (habitación y llamada paciente-enfermera), SmartSense (monitorización sin cámaras), SmartFlow (operación y seguridad), SmartCore (plataforma de integración y red). IA: Connect.IA y NurIA (asistente de voz).
+- Familias de producto: SmartRoom (habitación y llamada paciente-enfermera), SmartSense (detección de caídas con SmartEye, sensor de cama SmartBlanket y localización SmartTrack), SmartFlow (operación y seguridad), SmartCore (plataforma de integración y red). IA: Connect.IA y NurIA (asistente de voz).
 
 ## Páginas principales
 - [Inicio](https://advantecnia.com/): propuesta de valor, cifras y auditoría gratuita
