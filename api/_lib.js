@@ -180,12 +180,17 @@ async function getUser(email) {
   return v ? JSON.parse(v) : null;
 }
 const isAdminUser = u => !!u && (u.role === 'admin' || adminEmails().includes(u.email));
-// Tipos de cuenta: 'admin', 'user' (equipo) y 'proveedor' (sin partes del panel: solo ve las presentaciones que se le asignan).
-const roleOf = u => (isAdminUser(u) ? 'admin' : u.role === 'proveedor' ? 'proveedor' : 'user');
-const cleanRole = r => (r === 'admin' ? 'admin' : r === 'proveedor' ? 'proveedor' : 'user');
+// Tipos de cuenta: 'admin', 'user' (equipo), 'proveedor' (sin partes del panel: solo ve las presentaciones que se le asignan)
+// y 'distribuidor' (cliente profesional: solo Presupuestos, con sus clientes, sus ofertas y su descuento; enlazado a su ficha con `client`).
+const ROLES = ['admin', 'proveedor', 'distribuidor'];
+const roleOf = u => (isAdminUser(u) ? 'admin' : ROLES.includes(u.role) ? u.role : 'user');
+const cleanRole = r => (ROLES.includes(r) ? r : 'user');
+const modulesOf = (role, u) => (role === 'admin' ? MODULE_KEYS : role === 'proveedor' ? [] : role === 'distribuidor' ? ['presupuestos'] : cleanModules(u.modules));
 function publicUser(u) {
   const role = roleOf(u);
-  return { email: u.email, name: u.name || u.email, role, folder: folderOf(u.email), modules: role === 'admin' ? MODULE_KEYS : role === 'proveedor' ? [] : cleanModules(u.modules) };
+  const out = { email: u.email, name: u.name || u.email, role, folder: folderOf(u.email), modules: modulesOf(role, u) };
+  if (role === 'distribuidor') out.client = u.client || null;
+  return out;
 }
 
 // Devuelve 'cron' (tarea programada), o un objeto { email, name, role, folder } (usuario o clave de administración), o null.

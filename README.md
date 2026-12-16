@@ -81,6 +81,13 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
 - El PDF (portada, productos por familia con foto y descripción, totales y condiciones) se genera en el navegador, en el panel o desde el enlace del cliente.
 - Los precios y los clientes están en la base de datos, nunca en el repositorio (es público).
 
+### Distribuidores y descuentos
+
+- Cada ficha de cliente tiene un tipo (mayorista, distribuidor, integrador, instalador o cliente final) y dos descuentos sobre el PVP: producto propio (fabricación y software) y tercerizado (importado e integrado). Si se dejan vacíos, se usa el descuento de su tipo.
+- Los descuentos de cada tipo y qué familias son tercerizadas se cambian en **Presupuestos → Catálogo → Descuentos por tipo de cliente y familias tercerizadas** (solo administración).
+- Para dar acceso a un distribuidor: crear su ficha en **Clientes** con su tipo y, en **Usuarios**, una cuenta con el tipo **Distribuidor** enlazada a esa ficha. Entra directo a Presupuestos y ve el catálogo con su precio, solo sus clientes y solo sus presupuestos.
+- Un presupuesto de un profesional (hecho por el distribuidor, o por el equipo eligiendo "Precio neto para") se descarga en dos PDF: **en PVP** para el cliente final y **con precio neto** (PVP, su descuento por línea e importe neto). El enlace del cliente siempre va en PVP.
+
 ## Leads
 
 - Pestaña **Leads** (parte habilitable por usuario): la base de datos de contactos de todos los formularios y QR.

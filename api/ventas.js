@@ -9,7 +9,8 @@ const leads = require('./_leads');
 //
 // Redis:
 //   catalog            hash código → producto (JSON)   · catmeta: última importación
-//   clients            hash id → cliente (JSON)
+//   clients            hash id → cliente (JSON): tipo (mayorista, distribuidor, integrador, instalador, final) y descuentos
+//   vtcfg              descuentos por defecto de cada tipo y familias tercerizadas (JSON)
 //   quotes             hash id → presupuesto (JSON)    · quotetok: hash token → id · quoteseq:<año>: numeración
 //
 // GET    ?action=catalog | clients | quotes | quote&id=
@@ -20,8 +21,12 @@ const leads = require('./_leads');
 // POST   ?action=stock {items:[{code,stock}]}       (administración) existencias
 // POST   ?action=client {…}  · PATCH ?action=client {id,…}
 // POST   ?action=quote {…}   · PATCH ?action=quote {id,…}
+// POST   ?action=vtcfg {types, thirdFams}          (administración) descuentos por tipo de cliente y familias tercerizadas
 // DELETE ?action=product&code= · client&id= · quote&id=
 //
+// Distribuidores (cuenta con role 'distribuidor' enlazada a su ficha con `client`): ven el catálogo sin stock, solo sus
+// clientes finales (owner = su email) y solo sus presupuestos. Sus presupuestos llevan su descuento (tier) y los
+// precios del catálogo. Cada presupuesto con tier tiene también `net`: totales con el descuento del profesional.//
 // Leads (parte "leads" del panel, en api/_leads.js): POST ?action=lead (público, formularios y QR),
 // ?action=leads | leadcfg | leadtest (panel).
 const HOST_RE = /\.blob\.vercel-storage\.com$/;
@@ -32,6 +37,29 @@ const long = (v, max) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').repl
 const num = (v, min, max, dec) => { const n = Number(String(v == null ? '' : v).replace(',', '.')); if (!isFinite(n)) return min; const r = Math.min(max, Math.max(min, n)); return dec == null ? r : Math.round(r * 10 ** dec) / 10 ** dec; };
 const code = v => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9._\-/]/g, '').slice(0, 40);
 const round2 = n => Math.round(n * 100) / 100;
+
+// Tipos de cliente y descuentos por defecto (%, producto propio = fabricación y software; tercerizado = importado e integrado).
+const CTYPES = ['mayorista', 'distribuidor', 'integrador', 'instalador', 'final'];
+const DEF_TYPES = { mayorista: { own: 45, third: 45 }, distribuidor: { own: 40, third: 40 }, integrador: { own: 30, third: 30 }, instalador: { own: 20, third: 20 }, final: { own: 0, third: 0 } };
+// Sin lista guardada, son tercerizadas las familias de otras marcas.
+const THIRD_RE = /otras marcas|terceros|third[ -]party|other brands/i;
+const pct = v => (v === '' || v == null ? null : num(v, 0, 100, 2));
+
+async function getCfg() {
+  const [v] = await redis([['GET', 'vtcfg']]);
+  const c = v ? JSON.parse(v) : {};
+  const types = {};
+  CTYPES.forEach(k => { const d = (c.types || {})[k] || {}; types[k] = { own: d.own == null ? DEF_TYPES[k].own : d.own, third: d.third == null ? DEF_TYPES[k].third : d.third }; });
+  return { types, thirdFams: Array.isArray(c.thirdFams) ? c.thirdFams : null };
+}
+const isThird = (fam, cfg) => (cfg.thirdFams ? cfg.thirdFams.includes(fam || '') : THIRD_RE.test(fam || ''));
+// Descuento efectivo de una ficha: el suyo o, si está vacío, el de su tipo.
+function tierOf(c, cfg) {
+  if (!c) return null;
+  const type = CTYPES.includes(c.type) ? c.type : 'final';
+  const d = cfg.types[type];
+  return { id: c.id || null, name: c.name || '', type, own: c.discOwn == null ? d.own : c.discOwn, third: c.discThird == null ? d.third : c.discThird };
+}
 
 const hvals = async key => ((await redis([['HVALS', key]]))[0] || []).map(v => JSON.parse(v));
 
@@ -51,8 +79,17 @@ function cleanProduct(b, prev) {
   return p;
 }
 
-function cleanClient(b, prev) {
+// pro: quien guarda puede fijar tipo y descuentos (administración).
+function cleanClient(b, prev, pro) {
   const c = Object.assign({}, prev || {});
+  if (pro) {
+    if ('type' in b || !prev) c.type = CTYPES.includes(b.type) ? b.type : 'final';
+    if ('discOwn' in b) c.discOwn = pct(b.discOwn);
+    if ('discThird' in b) c.discThird = pct(b.discThird);
+  }
+  if (!c.type) c.type = 'final';
+  if (c.discOwn === undefined) c.discOwn = null;
+  if (c.discThird === undefined) c.discThird = null;
   ['name', 'contact', 'phone', 'nif', 'address', 'city', 'zip', 'country'].forEach(k => { if (k in b || !prev) c[k] = txt(b[k], k === 'address' ? 200 : 120); });
   if ('email' in b || !prev) c.email = normEmail(b.email).slice(0, 160);
   if ('notes' in b || !prev) c.notes = long(b.notes, 2000);
@@ -60,7 +97,9 @@ function cleanClient(b, prev) {
 }
 
 // Líneas y totales se recalculan siempre en el servidor.
-function cleanQuote(b, prev, catalog) {
+// ctx: { cfg, dist (lo guarda un distribuidor: precios de catálogo y solo productos del catálogo), tier (descuento profesional o null) }
+function cleanQuote(b, prev, catalog, ctx) {
+  ctx = ctx || { cfg: { types: DEF_TYPES, thirdFams: null } };
   const q = Object.assign({}, prev || {});
   if ('title' in b || !prev) q.title = txt(b.title, 160);
   if ('notes' in b || !prev) q.notes = long(b.notes, 3000);
@@ -75,14 +114,22 @@ function cleanQuote(b, prev, catalog) {
     const s = b.seller || {};
     q.seller = { name: txt(s.name, 120), email: normEmail(s.email).slice(0, 160), phone: txt(s.phone, 40) };
   }
-  if ('client' in b) q.client = cleanClient(b.client || {}, null);
+  if ('client' in b) {
+    const id = b.client && b.client.id ? txt(b.client.id, 40) : '';
+    q.client = cleanClient(b.client || {}, null, false);
+    ['type', 'discOwn', 'discThird'].forEach(k => delete q.client[k]);
+    if (id) q.client.id = id;
+  }
+  if (ctx.tier !== undefined) q.tier = ctx.tier;
   if ('lines' in b || !prev) {
-    const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 300).map(l => {
+    const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 300).filter(l => !ctx.dist || catalog.has(code(l.code))).map(l => {
       const p = catalog.get(code(l.code)) || {};
+      if (ctx.dist) l = Object.assign({}, l, { price: p.price });
       return {
         code: code(l.code), name: txt(l.name || p.name, 200), desc: long(l.desc == null ? p.desc : l.desc, 4000),
         unit: txt(l.unit || p.unit || 'ud', 12), qty: num(l.qty, 0, 1e6, 2), price: num(l.price == null ? p.price : l.price, 0, 1e7, 2),
-        disc: num(l.disc, 0, 100, 2), fam: txt(l.fam || p.fam, 120), sub: txt(l.sub || p.sub, 120), img: txt(l.img, 300)
+        disc: num(l.disc, 0, 100, 2), fam: txt(l.fam || p.fam, 120), sub: txt(l.sub || p.sub, 120), img: txt(l.img, 300),
+        third: isThird(p.fam || l.fam, ctx.cfg)
       };
     }).filter(l => l.code || l.name);
     q.lines = lines;
@@ -91,6 +138,12 @@ function cleanQuote(b, prev, catalog) {
   const net = q.lines.reduce((s, l) => s + l.qty * l.price * (1 - l.disc / 100), 0);
   const base = round2(net);
   q.totals = { gross: round2(gross), disc: round2(gross - net), base, vat: round2(base * q.vat / 100), total: round2(base + base * q.vat / 100) };
+  // Precio neto del profesional: PVP menos su descuento (propio o tercerizado), sin los descuentos de línea al cliente final.
+  if (q.tier) {
+    const t = q.tier;
+    const nb = round2(q.lines.reduce((s, l) => s + l.qty * l.price * (1 - (l.third ? t.third : t.own) / 100), 0));
+    q.net = { gross: round2(gross), disc: round2(gross - nb), base: nb, vat: round2(nb * q.vat / 100), total: round2(nb + nb * q.vat / 100) };
+  } else delete q.net;
   return q;
 }
 
@@ -120,24 +173,49 @@ module.exports = async (req, res) => {
     if (!who || who === 'cron') return json(res, 401, { error: 'No autorizado' });
     if (!hasModule(who, 'presupuestos')) return json(res, 403, { error: 'Tu cuenta no tiene habilitados los presupuestos.' });
     const isAdmin = who.role === 'admin';
+    const dist = who.role === 'distribuidor';
     const by = who.name || who.email || 'Administración';
+    // Ficha del distribuidor: sin ella no puede trabajar.
+    let mine = null;
+    if (dist) {
+      const [v] = who.client ? await redis([['HGET', 'clients', who.client]]) : [null];
+      mine = v ? JSON.parse(v) : null;
+      if (!mine) return json(res, 403, { error: 'Tu cuenta de distribuidor todavía no tiene ficha de cliente. Pide a Advantecnia que la enlace.' });
+    }
+    const ownQuote = x => x.owner === who.email;
+    const cfg = await getCfg();
     const adminOnly = () => json(res, 403, { error: 'Solo un administrador puede cambiar el catálogo.' });
 
     // ----- Lectura -----
     if (req.method === 'GET' && action === 'catalog') {
       const [vals, meta] = await redis([['HVALS', 'catalog'], ['GET', 'catmeta']]);
-      const products = (vals || []).map(v => JSON.parse(v)).sort((a, b) => a.code.localeCompare(b.code));
-      return json(res, 200, { products, meta: meta ? JSON.parse(meta) : null, canEdit: isAdmin });
+      const products = (vals || []).map(v => JSON.parse(v)).sort((a, b) => a.code.localeCompare(b.code))
+        .map(p => { p.third = isThird(p.fam, cfg); if (dist) delete p.stock; return p; });
+      const out = { products, meta: meta ? JSON.parse(meta) : null, canEdit: isAdmin };
+      if (dist) out.tier = tierOf(mine, cfg);
+      else out.cfg = Object.assign({}, cfg, { thirdAuto: !cfg.thirdFams });
+      return json(res, 200, out);
+    }
+    if (req.method === 'POST' && action === 'vtcfg') {
+      if (!isAdmin) return json(res, 403, { error: 'Solo un administrador puede cambiar los descuentos.' });
+      const b = parseBody(req);
+      const types = {};
+      CTYPES.forEach(k => { const d = (b.types || {})[k] || {}; types[k] = { own: num(d.own == null ? cfg.types[k].own : d.own, 0, 100, 2), third: num(d.third == null ? cfg.types[k].third : d.third, 0, 100, 2) }; });
+      const thirdFams = Array.isArray(b.thirdFams) ? b.thirdFams.map(f => txt(f, 120)).filter((f, i, a) => f && a.indexOf(f) === i).slice(0, 500) : cfg.thirdFams;
+      const next = { types, thirdFams, updated: new Date().toISOString(), by };
+      await redis([['SET', 'vtcfg', JSON.stringify(next)]]);
+      return json(res, 200, { cfg: Object.assign({}, next, { thirdAuto: !thirdFams }) });
     }
     if (req.method === 'GET' && action === 'clients') {
-      const items = (await hvals('clients')).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-      return json(res, 200, { items });
+      const items = (await hvals('clients')).filter(c => !dist || c.owner === who.email).sort((a, b) => a.name.localeCompare(b.name, 'es'))
+        .map(c => (dist ? c : Object.assign(c, { tier: tierOf(c, cfg) })));
+      return json(res, 200, dist ? { items, me: Object.assign({}, mine, { tier: tierOf(mine, cfg) }) } : { items });
     }
     if (req.method === 'GET' && action === 'quotes') {
       const [vals, views, last] = await redis([['HVALS', 'quotes'], ['HGETALL', 'quoteviews'], ['HGETALL', 'quotelast']]);
       const pairs = arr => { const m = {}; (arr || []).forEach((v, i, a) => { if (i % 2 === 0) m[v] = a[i + 1]; }); return m; };
       const V = pairs(views), Ls = pairs(last);
-      const items = (vals || []).map(v => JSON.parse(v)).sort((a, b) => (a.created < b.created ? 1 : -1))
+      const items = (vals || []).map(v => JSON.parse(v)).filter(x => !dist || ownQuote(x)).sort((a, b) => (a.created < b.created ? 1 : -1))
         .map(x => Object.assign(x, { canEdit: isAdmin || x.owner === who.email, views: parseInt(V[x.id] || '0', 10) || 0, lastView: Ls[x.id] || null }));
       return json(res, 200, { items });
     }
@@ -145,6 +223,7 @@ module.exports = async (req, res) => {
       const [v] = await redis([['HGET', 'quotes', String(q.id || '')]]);
       if (!v) return json(res, 404, { error: 'Presupuesto no encontrado.' });
       const x = JSON.parse(v);
+      if (dist && !ownQuote(x)) return json(res, 404, { error: 'Presupuesto no encontrado.' });
       return json(res, 200, { item: Object.assign(x, { canEdit: isAdmin || x.owner === who.email }) });
     }
 
@@ -240,21 +319,35 @@ module.exports = async (req, res) => {
         const [v] = await redis([['HGET', 'clients', String(b.id || '')]]);
         if (!v) return json(res, 404, { error: 'Cliente no encontrado.' });
         prev = JSON.parse(v);
+        if (dist && prev.owner !== who.email) return json(res, 404, { error: 'Cliente no encontrado.' });
       }
-      const c = cleanClient(b, prev);
+      // Tipo y descuentos los fija la administración; los clientes de un distribuidor son siempre clientes finales suyos.
+      const c = cleanClient(b, prev, isAdmin);
       if (!c.name) return json(res, 400, { error: 'Escribe el nombre del cliente o de la empresa.' });
       if (!prev) {
-        const dup = (await hvals('clients')).find(x => x.name.toLowerCase() === c.name.toLowerCase() || (c.email && x.email === c.email));
+        const dup = (await hvals('clients')).filter(x => (dist ? x.owner === who.email : !x.owner))
+          .find(x => x.name.toLowerCase() === c.name.toLowerCase() || (c.email && x.email === c.email));
         if (dup) return json(res, 409, { error: 'Ya existe un cliente con ese nombre o email: ' + dup.name + '.', item: dup });
         c.id = newId(); c.created = new Date().toISOString(); c.by = by;
+        if (dist) Object.assign(c, { owner: who.email, ownerName: mine.name, type: 'final', discOwn: null, discThird: null });
       }
       c.updated = new Date().toISOString();
       await redis([['HSET', 'clients', c.id, JSON.stringify(c)]]);
-      return json(res, prev ? 200 : 201, { item: c });
+      return json(res, prev ? 200 : 201, { item: dist ? c : Object.assign({}, c, { tier: tierOf(c, cfg) }) });
     }
     if (req.method === 'DELETE' && action === 'client') {
-      if (!isAdmin) return json(res, 403, { error: 'Solo un administrador puede borrar clientes.' });
-      await redis([['HDEL', 'clients', String(q.id || '')]]);
+      const id = String(q.id || '');
+      if (!isAdmin) {
+        const [v] = dist ? await redis([['HGET', 'clients', id]]) : [null];
+        if (!v || JSON.parse(v).owner !== who.email) return json(res, 403, { error: 'Solo un administrador puede borrar clientes.' });
+      }
+      if (isAdmin) {
+        const users = ((await redis([['SMEMBERS', 'users']]))[0] || []);
+        const raw = users.length ? await redis(users.map(e => ['GET', 'user:' + e])) : [];
+        const linked = raw.filter(Boolean).map(u => JSON.parse(u)).find(u => u.role === 'distribuidor' && u.client === id);
+        if (linked) return json(res, 409, { error: 'Es la ficha de la cuenta de distribuidor ' + linked.email + '. Cambia o borra antes esa cuenta en Usuarios.' });
+      }
+      await redis([['HDEL', 'clients', id]]);
       return json(res, 200, { ok: true });
     }
 
@@ -270,7 +363,15 @@ module.exports = async (req, res) => {
         prev = JSON.parse(v);
         if (!isAdmin && prev.owner !== who.email) return json(res, 403, { error: 'Solo quien lo creó o un administrador puede cambiarlo.' });
       }
-      const x = cleanQuote(b, prev, catalog);
+      // Descuento profesional: el del distribuidor que lo hace; en los del equipo, el de la ficha elegida (tierId) o ninguno.
+      let tier;
+      if (dist) tier = tierOf(mine, cfg);
+      else if (prev && prev.byDist) tier = prev.tier || null; // un presupuesto de distribuidor conserva su descuento
+      else if ('tierId' in b) {
+        const [tv] = b.tierId ? await redis([['HGET', 'clients', txt(b.tierId, 40)]]) : [null];
+        tier = tv ? tierOf(JSON.parse(tv), cfg) : null;
+      }
+      const x = cleanQuote(b, prev, catalog, { cfg, dist, tier });
       if (!x.client || !x.client.name) return json(res, 400, { error: 'Falta el cliente.' });
       if (!x.lines.length) return json(res, 400, { error: 'Añade al menos un producto.' });
       if (x.lines.some(l => !(l.qty > 0))) return json(res, 400, { error: 'Revisa las cantidades: todas tienen que ser mayores que cero.' });
@@ -280,6 +381,7 @@ module.exports = async (req, res) => {
         const year = now.slice(0, 4);
         const [seq] = await redis([['INCR', 'quoteseq:' + year]]);
         Object.assign(x, { id: newId(), token: crypto.randomBytes(18).toString('base64url'), number: 'P-' + year + '-' + String(seq).padStart(4, '0'), created: now, owner: who.email || null, ownerName: by, views: 0 });
+        if (dist) Object.assign(x, { byDist: true, distName: mine.name });
         cmds.push(['HSET', 'quotetok', x.token, x.id]);
       }
       x.updated = now; x.updatedBy = by;

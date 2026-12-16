@@ -18,12 +18,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 // Solo los links únicos caducan; las presentaciones de empresa y de proveedores no.
 const isExpired = p => (!p.kind || p.kind === 'link') && !!p.expires && dayOf(Date.now()) > p.expires;
 const fmtDay = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
-// Alguien del equipo con sesión en el panel (sus visitas no cuentan). Un proveedor con sesión cuenta como visitante.
+// Alguien del equipo con sesión en el panel (sus visitas no cuentan). Un proveedor o distribuidor con sesión cuenta como visitante.
 async function teamViewer(req) {
   let email = null;
   try { email = readSession(req); } catch (e) { return false; }
   if (!email) return false;
-  try { const u = await getUser(email); return !!u && roleOf(u) !== 'proveedor'; } catch (e) { return false; }
+  try { const u = await getUser(email); return !!u && ['admin', 'user'].includes(roleOf(u)); } catch (e) { return false; }
 }
 
 function page(res, code, title, body) {
@@ -130,7 +130,7 @@ async function getQuote(token) {
 
 // Solo lo que ve el cliente (sin datos internos).
 const publicQuote = x => ({
-  number: x.number, title: x.title, lang: x.lang, created: x.created, validity: x.validity, vat: x.vat, client: x.client, seller: x.seller,
+  number: x.number, title: x.title, lang: x.lang, created: x.created, validity: x.validity, vat: x.vat, client: Object.assign({}, x.client, { id: undefined }), seller: x.seller,
   payment: x.payment, delivery: x.delivery, notes: x.notes, totals: x.totals,
   lines: (x.lines || []).map(l => ({ code: l.code, name: l.name, desc: l.desc, unit: l.unit, qty: l.qty, price: l.price, disc: l.disc, fam: l.fam, sub: l.sub, img: l.img }))
 });
