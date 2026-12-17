@@ -22,6 +22,7 @@ Copy: tú en marketing, nosotros como empresa, sin guiones largos, sin exclamaci
 - Artículos nuevos: Markdown en `content/blog/`, publicados con `python3 _tools/blog_engine.py`. No editar a mano el HTML que genera ni el índice, las categorías, `sitemap.xml` o los `llms*.txt`: se regeneran.
 - Antes de escribir un artículo, leer `content/GUIA-BLOG.md` (reglas SEO/GEO y datos de producto comprobados) y tomar el tema de `content/calendario-editorial.md`.
 - Cluster principal: llamada paciente-enfermera; pilar `/blog/sistema-de-llamada-paciente-enfermera-guia`. Los 50 artículos antiguos son HTML estático; sus títulos y descripciones se mejoran en `content/legacy_seo.yaml`.
+- Publicación automática: una tarea programada publica un artículo cada 4 días (7:47, hora de Madrid) desde la sesión «Blog Advantecnia · publicación automática». Por decisión del usuario (17-12-2026), los artículos del blog se suben **directamente a main**, sin pull request; es la única excepción a la regla de rama + PR. Solo toca `content/` y lo que genera el motor.
 
 ## Contacto
 Teléfono web: +34 637 49 57 57. WhatsApp: +34 637 49 57 57 (el mismo que el teléfono). Formulario vía formsubmit.co a info@advantecnia.com.
