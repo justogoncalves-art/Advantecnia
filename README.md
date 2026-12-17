@@ -146,7 +146,7 @@ Desde la web (index.html, `this.trk(...)`):
 | form_submit / form_error | Envío del formulario «Hablar con un asesor experto» (éxito, validación o fallo) |
 | wa_open / wa_close | Burbuja de WhatsApp (auto al hacer scroll o manual) |
 | solution_view | Pestaña SmartRoom / SmartSense / SmartFlow / SmartCore |
-| eco_open | Ficha del ecosistema (Connect.IA + Servidor MQTT, NurIA, AdvantCare, AdvantSense) |
+| eco_open | Ficha del ecosistema (Connect.IA + Servidor MQTT, NurIA, AdvantCare, SmartSense) |
 | project_open / projects_tab | Ficha de proyecto y pestaña España / Internacional |
 | lang_change | Cambio ES / EN |
 
