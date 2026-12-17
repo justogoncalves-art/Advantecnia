@@ -83,6 +83,7 @@ Asistente de voz con IA que atiende las peticiones del paciente las 24 horas sin
 
 ## Artículos del blog (español)
 
+- [Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir](https://advantecnia.com/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera) (2026-12-17): Qué incluir en el pliego técnico de un sistema de llamada paciente-enfermera: alcance, normas, integración, mantenimiento y criterios para comparar ofertas.
 - [Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente](https://advantecnia.com/blog/sensor-de-cama-manta-inteligente-hospitales-residencias) (2026-12-16): Cómo funciona un sensor de cama o manta inteligente: señales vitales, alarma de salida de cama y prevención de caídas en hospitales y residencias.
 - [Sistema de llamada paciente-enfermera: guía completa para hospitales y residencias](https://advantecnia.com/blog/sistema-de-llamada-paciente-enfermera-guia) (2026-12-16): Qué es un sistema de llamada (o llamado) paciente-enfermera, cómo funciona, qué componentes tiene, qué normas aplican y cómo elegirlo en España y Latinoamérica.
 - [Sistema de llamado de enfermería en Latinoamérica: cómo elegirlo para tu hospital](https://advantecnia.com/blog/sistema-de-llamado-de-enfermeria-latinoamerica) (2026-12-16): Qué debe tener un sistema de llamado de enfermería y cómo elegirlo para hospitales y clínicas de México, Colombia, Chile, Perú y el resto de Latinoamérica.

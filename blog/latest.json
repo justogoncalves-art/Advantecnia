@@ -1,6 +1,15 @@
 {
  "es": [
   {
+   "t": "Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir",
+   "u": "/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera",
+   "img": "/blog/img/pliego-tecnico-sistema-de-llamada-paciente-enfermera/destacada-720.webp",
+   "alt": "Mano pulsando un pulsador rojo de SOS de Advantecnia montado en la pared blanca de una habitación",
+   "c": "Comunicación asistencial",
+   "d": "17 de diciembre de 2026",
+   "m": "7 min de lectura"
+  },
+  {
    "t": "Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente",
    "u": "/blog/sensor-de-cama-manta-inteligente-hospitales-residencias",
    "img": "/blog/img/sensor-de-cama-manta-inteligente-hospitales-residencias/destacada-720.webp",
@@ -17,18 +26,18 @@
    "c": "Comunicación asistencial",
    "d": "16 de diciembre de 2026",
    "m": "8 min de lectura"
-  },
-  {
-   "t": "Sistema de llamado de enfermería en Latinoamérica: cómo elegirlo para tu hospital",
-   "u": "/blog/sistema-de-llamado-de-enfermeria-latinoamerica",
-   "img": "/blog/img/sistema-de-llamado-de-enfermeria-latinoamerica/destacada-720.webp",
-   "alt": "Cabecero hospitalario con pulsadores de llamado de médico y presencia",
-   "c": "Comunicación asistencial",
-   "d": "16 de diciembre de 2026",
-   "m": "5 min de lectura"
   }
  ],
  "en": [
+  {
+   "t": "Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir",
+   "u": "/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera",
+   "img": "/blog/img/pliego-tecnico-sistema-de-llamada-paciente-enfermera/destacada-720.webp",
+   "alt": "Mano pulsando un pulsador rojo de SOS de Advantecnia montado en la pared blanca de una habitación",
+   "c": "Assistance communication",
+   "d": "December 17, 2026",
+   "m": "7 min read"
+  },
   {
    "t": "Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente",
    "u": "/blog/sensor-de-cama-manta-inteligente-hospitales-residencias",
@@ -46,15 +55,6 @@
    "c": "Assistance communication",
    "d": "December 16, 2026",
    "m": "8 min read"
-  },
-  {
-   "t": "Sistema de llamado de enfermería en Latinoamérica: cómo elegirlo para tu hospital",
-   "u": "/blog/sistema-de-llamado-de-enfermeria-latinoamerica",
-   "img": "/blog/img/sistema-de-llamado-de-enfermeria-latinoamerica/destacada-720.webp",
-   "alt": "Cabecero hospitalario con pulsadores de llamado de médico y presencia",
-   "c": "Assistance communication",
-   "d": "December 16, 2026",
-   "m": "5 min read"
   }
  ]
 }

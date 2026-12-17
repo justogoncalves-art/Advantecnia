@@ -3,6 +3,7 @@ titulo: "Sistema de llamado de enfermería en Latinoamérica: cómo elegirlo par
 titulo_seo: "Sistema de llamado de enfermería en Latinoamérica"
 descripcion: "Qué debe tener un sistema de llamado de enfermería y cómo elegirlo para hospitales y clínicas de México, Colombia, Chile, Perú y el resto de Latinoamérica."
 fecha: 2026-12-16
+actualizado: 2026-12-17
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "sistema de llamado de enfermería"
@@ -67,6 +68,7 @@ Cada país regula la infraestructura hospitalaria a su manera, así que lo prime
 
 - **México:** la NOM-016-SSA3-2012 fija las características mínimas de infraestructura y equipamiento de hospitales. Revisa sus apéndices de hospitalización.
 - **Resto de la región:** consulta la normativa de habilitación de establecimientos de salud del ministerio de cada país y las especificaciones de la institución.
+- **Al redactar las especificaciones técnicas:** te contamos qué debe incluir un buen documento en [pliego técnico del sistema de llamada paciente-enfermera](/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera).
 - **Referencia técnica internacional:** muchos proyectos toman como base la norma europea de referencia, la DIN VDE 0834; te la explicamos en [qué es la DIN VDE 0834](/blog/que-es-la-din-vde-0834).
 
 ## Cableado o inalámbrico
