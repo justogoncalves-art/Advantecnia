@@ -1,6 +1,7 @@
 // Genera el PDF de un presupuesto en el navegador con jsPDF (assets/vendor/jspdf-2.5.2.js).
 // Lo usan el panel (/dashboard) y el enlace público del presupuesto (/q/<código>).
-// buildQuotePdf(quote, { base }) → documento jsPDF · downloadQuotePdf(quote, opts) → lo descarga.
+// buildQuotePdf(quote, { base, net }) → documento jsPDF · downloadQuotePdf(quote, opts) → lo descarga.
+// net: true saca los precios netos del profesional (q.tier, q.net): PVP, su descuento por línea e importe neto.
 
 const COMPANY = ['ACE Business Group International', 'C/ Colada de Pozuelo, 20', '28925 Alcorcón, Madrid (España)', 'CIF: A83706721 · www.advantecnia.com'];
 const NAVY = [22, 55, 77], LIME = [167, 180, 44], TEAL = [10, 122, 134], INK = [22, 55, 77], MUTED = [79, 94, 105], LINE = [214, 223, 227], SOFT = [242, 245, 247];
@@ -10,14 +11,16 @@ const L = {
     seller: 'Comercial', items: 'Productos', total: 'Importe total', taxIncl: 'IVA incluido', code: 'CÓDIGO', desc: 'DESCRIPCIÓN', unit: 'UD', qty: 'CANT.',
     price: 'PRECIO', disc: 'DTO.', amount: 'IMPORTE', sum: 'Suma de productos', discounts: 'Descuentos', base: 'Base imponible', vat: 'IVA', grand: 'TOTAL',
     conditions: 'Condiciones', payment: 'Forma de pago', delivery: 'Plazo de entrega', validity: 'Validez de la oferta', days: 'días', notes: 'Observaciones',
-    page: 'Página', of: 'de', nif: 'NIF', contact: 'Contacto', other: 'Otros productos'
+    page: 'Página', of: 'de', nif: 'NIF', contact: 'Contacto', other: 'Otros productos',
+    net: 'Precios netos para', own: 'producto propio', third: 'tercerizado', netShort: 'neto'
   },
   en: {
     quote: 'Quotation', proposal: 'Technical and commercial proposal', client: 'Customer', data: 'Quotation details', date: 'Date', valid: 'Valid until',
     seller: 'Sales contact', items: 'Products', total: 'Total amount', taxIncl: 'VAT included', code: 'CODE', desc: 'DESCRIPTION', unit: 'UNIT', qty: 'QTY',
     price: 'PRICE', disc: 'DISC.', amount: 'AMOUNT', sum: 'Products subtotal', discounts: 'Discounts', base: 'Taxable base', vat: 'VAT', grand: 'TOTAL',
     conditions: 'Terms', payment: 'Payment terms', delivery: 'Delivery time', validity: 'Offer validity', days: 'days', notes: 'Notes',
-    page: 'Page', of: 'of', nif: 'Tax ID', contact: 'Contact', other: 'Other products'
+    page: 'Page', of: 'of', nif: 'Tax ID', contact: 'Contact', other: 'Other products',
+    net: 'Net prices for', own: 'own products', third: 'third-party', netShort: 'net'
   }
 };
 
@@ -50,6 +53,16 @@ async function loadImage(url, maxPx, asPng) {
   } catch (e) { return null; }
 }
 
+// Versión con precios netos: en cada línea, el descuento del profesional (propio o tercerizado) en lugar del de línea.
+export function netQuote(q) {
+  const t = q.tier;
+  if (!t || !q.net) return q;
+  return Object.assign({}, q, {
+    lines: (q.lines || []).map(l => Object.assign({}, l, { disc: l.third ? t.third : t.own })),
+    totals: q.net, isNet: true
+  });
+}
+
 // Imagen dentro de una caja, sin deformar.
 function fit(doc, img, x, y, w, h) {
   if (!img) return;
@@ -60,6 +73,7 @@ function fit(doc, img, x, y, w, h) {
 
 export async function buildQuotePdf(q, opts) {
   opts = opts || {};
+  if (opts.net) q = netQuote(q);
   const base = opts.base || location.origin;
   const { jsPDF } = await import(base + '/assets/vendor/jspdf-2.5.2.js');
   const t = L[q.lang === 'en' ? 'en' : 'es'], lang = q.lang === 'en' ? 'en' : 'es';
@@ -81,7 +95,12 @@ export async function buildQuotePdf(q, opts) {
   fit(doc, logo, M, 26, 82, 18);
   font('bold', 10, TEAL); doc.text(clean(t.proposal.toUpperCase()), M, 66, { charSpace: 0.6 });
   font('bold', 30, NAVY); doc.text(clean(t.quote + ' ' + (q.number || '')), M, 80);
-  if (q.title) { font('normal', 13, MUTED); doc.text(doc.splitTextToSize(clean(q.title), W - 2 * M).slice(0, 2), M, 90); }
+  if (q.title) { font('normal', 13, MUTED); doc.text(doc.splitTextToSize(clean(q.title), W - 2 * M).slice(0, q.isNet ? 1 : 2), M, 90); }
+  if (q.isNet) {
+    const p = v => qtyFmt(v, lang) + ' %';
+    font('bold', 9.5, TEAL);
+    doc.text(clean(t.net + ' ' + q.tier.name + ' · ' + p(q.tier.own) + ' ' + t.own + ' · ' + p(q.tier.third) + ' ' + t.third), M, 98, { maxWidth: W - 2 * M });
+  }
 
   const boxY = 106, boxW = (W - 2 * M - 8) / 2, boxH = 62;
   const card = (x, title, rows) => {
@@ -220,7 +239,7 @@ export async function buildQuotePdf(q, opts) {
 
 export async function downloadQuotePdf(q, opts) {
   const doc = await buildQuotePdf(q, opts);
-  const name = ('Presupuesto ' + (q.number || '') + (q.client && q.client.name ? ' ' + q.client.name : '')).replace(/[\\/:*?"<>|]+/g, '-').trim();
+  const name = ('Presupuesto ' + (q.number || '') + (q.client && q.client.name ? ' ' + q.client.name : '') + (opts && opts.net && q.tier ? ' (neto)' : '')).replace(/[\\/:*?"<>|]+/g, '-').trim();
   doc.save(name + '.pdf');
   return doc;
 }

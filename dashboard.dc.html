@@ -1154,6 +1154,7 @@ section.list{box-shadow:none}
       </div>
       <button type="button" onClick="{{ newQuote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:40px;padding:0 20px" style-hover="background:var(--accent-hover)">+ Crear presupuesto</button>
     </nav>
+    <sc-if value="{{ isDistV }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.5"><strong style="font-size:14px">{{ distName }}</strong><span>{{ distInfo }}</span></div></sc-if>
     <sc-if value="{{ hasVentMsg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:13px;line-height:1.5;color:{{ ventMsgColor }};overflow-wrap:anywhere">{{ ventMsg }}</p></sc-if>
     <sc-if value="{{ vCatalog }}" hint-placeholder-val="{{ true }}">
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
@@ -1185,6 +1186,34 @@ section.list{box-shadow:none}
               <button type="button" onClick="{{ newProduct }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Nuevo producto</button>
             </div>
             <sc-if value="{{ hasImportMsg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;font-weight:700;color:{{ importColor }}">{{ importMsg }}</p></sc-if>
+          </div>
+        </details>
+        <details style="border:1px dashed var(--border-strong);border-radius:12px;padding:12px 14px;background:var(--surface-2)">
+          <summary style="cursor:pointer;font-size:14px;font-weight:800">Descuentos por tipo de cliente y familias tercerizadas</summary>
+          <div style="display:grid;gap:14px;margin-top:12px">
+            <p style="margin:0;font-size:13px;line-height:1.55;color:var(--muted)">Descuento por defecto de cada tipo de cliente sobre el PVP. Producto propio: lo que fabricamos y el software. Tercerizado: lo que importamos e integramos. Cada ficha de cliente puede tener su propio descuento; si lo deja vacío, usa el de su tipo.</p>
+            <div style="display:grid;gap:8px">
+              <sc-for list="{{ cfgTypes }}" as="t" hint-placeholder-count="5">
+                <div style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)">
+                  <strong style="flex:1 1 140px;font-size:14px;align-self:center">{{ t.label }}</strong>
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:130px">Propio %<input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="{{ t.own }}" onInput="{{ t.setOwn }}" aria-label="{{ t.ownAria }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                  <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:130px">Tercerizado %<input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="{{ t.third }}" onInput="{{ t.setThird }}" aria-label="{{ t.thirdAria }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:grid;gap:8px">
+              <strong style="font-size:14px">Familias tercerizadas</strong>
+              <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">{{ cfgFamHelp }}</p>
+              <div role="group" aria-label="Familias tercerizadas" style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ cfgFams }}" as="f" hint-placeholder-count="4">
+                  <label style="display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border:1px solid {{ f.border }};border-radius:999px;background:{{ f.bg }};font-size:13px;font-weight:700;cursor:pointer"><input type="checkbox" checked="{{ f.checked }}" onChange="{{ f.toggle }}" style="width:16px;height:16px;margin:0;accent-color:var(--accent)">{{ f.label }}</label>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+              <button type="button" onClick="{{ saveCfg }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">{{ cfgSaveTxt }}</button>
+              <sc-if value="{{ hasCfgMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:13px;font-weight:700;color:{{ cfgMsgColor }}">{{ cfgMsg }}</span></sc-if>
+            </div>
           </div>
         </details>
       </sc-if>
@@ -1270,7 +1299,8 @@ section.list{box-shadow:none}
                 <span style="font-size:13px;color:var(--muted)">{{ q.meta }}</span>
                 <a href="{{ q.link }}" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">{{ q.link }}</a>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                  <button type="button" onClick="{{ q.pdf }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Descargar PDF</button>
+                  <button type="button" onClick="{{ q.pdf }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">{{ q.pdfTxt }}</button>
+                  <sc-if value="{{ q.hasNet }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ q.pdfNet }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ q.pdfNetTxt }}</button></sc-if>
                   <button type="button" onClick="{{ q.copy }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
                   <a href="{{ q.mailto }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por email</a>
                   <a href="{{ q.wa }}" target="_blank" rel="noopener" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por WhatsApp</a>
@@ -1301,6 +1331,14 @@ section.list{box-shadow:none}
       <sc-if value="{{ clientFormOpen }}" hint-placeholder-val="{{ false }}">
         <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
           <strong style="font-size:15px">{{ clientFormTitle }}</strong>
+          <sc-if value="{{ cfPro }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cliente<select ref="{{ cfType }}" onChange="{{ cfTypeChange }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"><sc-for list="{{ ctypeOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descuento producto propio %<input ref="{{ cfDiscOwn }}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="{{ cfOwnPh }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descuento tercerizado %<input ref="{{ cfDiscThird }}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="{{ cfThirdPh }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Vacío: usa el descuento de su tipo. Para darle acceso como distribuidor, crea su cuenta en Usuarios con el tipo Distribuidor y elige esta ficha.</p>
+          </sc-if>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Empresa o nombre<input ref="{{ cfName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Persona de contacto<input ref="{{ cfContact }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input ref="{{ cfEmail }}" type="email"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono<input ref="{{ cfPhone }}" type="tel"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">NIF / CIF<input ref="{{ cfNif }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Dirección<input ref="{{ cfAddress }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Código postal<input ref="{{ cfZip }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Ciudad<input ref="{{ cfCity }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">País<input ref="{{ cfCountry }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
           <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Notas<textarea ref="{{ cfNotes }}" rows="2" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;width:100%"></textarea></label>
@@ -1313,6 +1351,7 @@ section.list{box-shadow:none}
           <div class="item">
             <button class="item-head" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}">
               <span class="item-title"><strong>{{ c.name }}</strong><span>{{ c.sub }}</span></span>
+              <sc-if value="{{ c.isPro }}" hint-placeholder-val="{{ false }}"><span class="badge" style="background:var(--accent-soft);color:var(--accent-ink)">{{ c.typeTxt }}</span></sc-if>
               <span class="badge" style="background:var(--sunken);color:var(--muted)">{{ c.nQuotes }}</span>
               <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
             </button>
@@ -1322,7 +1361,7 @@ section.list{box-shadow:none}
                 <div style="display:flex;flex-wrap:wrap;gap:8px">
                   <button type="button" onClick="{{ c.quote }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Nuevo presupuesto</button>
                   <button type="button" onClick="{{ c.edit }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" style-hover="border-color:var(--accent);color:var(--accent-ink)">Editar</button>
-                  <sc-if value="{{ catAdmin }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.del }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
+                  <sc-if value="{{ c.canDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.del }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Borrar</button></sc-if>
                 </div>
               </div>
             </sc-if>
@@ -1384,7 +1423,7 @@ section.list{box-shadow:none}
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
                 <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:96px">Cantidad<input type="number" min="0" step="1" inputmode="decimal" value="{{ l.qty }}" onInput="{{ l.setQty }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
-                <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:130px">Precio (€)<input type="number" min="0" step="0.01" inputmode="decimal" value="{{ l.price }}" onInput="{{ l.setPrice }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+                <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:130px">Precio (€)<input type="number" min="0" step="0.01" inputmode="decimal" value="{{ l.price }}" onInput="{{ l.setPrice }}" disabled="{{ qbPriceLock }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
                 <label style="display:grid;gap:6px;font-size:13px;font-weight:700;width:96px">Dto. %<input type="number" min="0" max="100" step="1" inputmode="decimal" value="{{ l.disc }}" onInput="{{ l.setDisc }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
                 <button type="button" onClick="{{ l.remove }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer;height:38px">Quitar</button>
               </div>
@@ -1395,7 +1434,7 @@ section.list{box-shadow:none}
     </section>
 
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
-      <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">2. Cliente</h2><p style="margin:0;font-size:13px;color:var(--muted)">Búscalo entre los clientes o da de alta uno nuevo: quedará guardado en Clientes.</p></div>
+      <div style="display:grid;gap:4px"><h2 style="margin:0;font-size:17px;font-weight:800">2. Cliente</h2><p style="margin:0;font-size:13px;color:var(--muted)">{{ qbClientHelp }}</p></div>
       <sc-if value="{{ qbHasClient }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:12px;background:var(--accent-soft)">
           <span class="item-title"><strong>{{ qbClientName }}</strong><span>{{ qbClientSub }}</span></span>
@@ -1421,6 +1460,9 @@ section.list{box-shadow:none}
             <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ saveClient }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer" style-hover="background:var(--accent-hover)">Guardar y elegir</button><button type="button" onClick="{{ closeClient }}" style="height:36px;padding:0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button></div>
           </div>
         </sc-if>
+      </sc-if>
+      <sc-if value="{{ qbCanTier }}" hint-placeholder-val="{{ false }}">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:460px">Precio neto para<select value="{{ qbTierId }}" onChange="{{ qbTierChange }}" aria-label="Descuento profesional del presupuesto" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"><option value="">Nadie: solo PVP</option><sc-for list="{{ tierOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select><span style="font-size:12px;font-weight:400;color:var(--muted)">Con un mayorista, distribuidor, integrador o instalador, el presupuesto se puede descargar también con su precio neto.</span></label>
       </sc-if>
     </section>
 
@@ -1449,6 +1491,7 @@ section.list{box-shadow:none}
         <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)">
           <span>{{ qbCountTxt }}</span><span>Base {{ qbBaseTxt }}</span><span>IVA {{ qbVatTxt }}</span>
           <strong style="font-size:18px;color:var(--ink)">Total {{ qbTotalTxt }}</strong>
+          <sc-if value="{{ qbHasNet }}" hint-placeholder-val="{{ false }}"><strong style="font-size:14px;color:var(--accent-ink)">{{ qbNetTxt }}</strong></sc-if>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" onClick="{{ cancelQuote }}" style="height:40px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
@@ -1464,6 +1507,7 @@ section.list{box-shadow:none}
       <a href="{{ doneLink }}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">{{ doneLink }}</a>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <button type="button" onClick="{{ donePdf }}" style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;height:42px" style-hover="background:var(--accent-hover)">{{ donePdfTxt }}</button>
+        <sc-if value="{{ doneHasNet }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ donePdfNet }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">{{ donePdfNetTxt }}</button></sc-if>
         <a href="{{ doneMail }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por email</a>
         <a href="{{ doneWa }}" target="_blank" rel="noopener" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar por WhatsApp</a>
         <button type="button" onClick="{{ doneCopy }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;height:42px" style-hover="border-color:var(--accent);color:var(--accent-ink)">Copiar enlace</button>
@@ -1497,7 +1541,7 @@ section.list{box-shadow:none}
           <input ref="{{ nuPwRef }}" type="text" autocomplete="off" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cuenta
-          <select ref="{{ nuRoleRef }}" onChange="{{ nuRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
+          <select ref="{{ nuRoleRef }}" onChange="{{ nuRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option><option value="distribuidor">Distribuidor</option></select>
         </label>
       </div>
       <sc-if value="{{ nuNotProv }}" hint-placeholder-val="{{ true }}">
@@ -1509,6 +1553,12 @@ section.list{box-shadow:none}
           </sc-for>
         </div>
       </div>
+      </sc-if>
+      <sc-if value="{{ nuIsDist }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:var(--accent-soft)">
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ nuClient }}" onChange="{{ nuClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;background:var(--surface)"><option value="">Elige la ficha…</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <p style="margin:0;font-size:13px;line-height:1.5">Un distribuidor entra al panel con su email y contraseña y solo ve Presupuestos: el catálogo con su precio, sus clientes y sus propias ofertas, que descarga en PVP o con su descuento. El descuento sale de su ficha (Presupuestos → Clientes). {{ distNoClients }}</p>
+        </div>
       </sc-if>
       <sc-if value="{{ nuIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.5">Un proveedor entra al panel con su email y contraseña y solo ve las presentaciones que le asignéis en Presentaciones, bloque Proveedores. No tiene acceso a ninguna otra parte.</p></sc-if>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
@@ -1537,8 +1587,12 @@ section.list{box-shadow:none}
           <span style="font-size:13px;color:var(--muted);overflow-wrap:anywhere">{{ selEmail }} · {{ selRoleTxt }} · alta {{ selCreated }}</span>
         </div>
         <label style="display:grid;gap:6px;max-width:260px;font-size:13px;font-weight:700">Tipo de cuenta
-          <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option></select>
+          <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option><option value="distribuidor">Distribuidor</option></select>
         </label>
+        <sc-if value="{{ selIsDist }}" hint-placeholder-val="{{ false }}">
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ selClient }}" onChange="{{ selClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;background:var(--surface)"><option value="">Elige la ficha…</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Distribuidor: solo ve Presupuestos, con sus clientes, sus ofertas y el descuento de su ficha.</p>
+        </sc-if>
         <sc-if value="{{ selIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Proveedor: solo ve las presentaciones que tiene asignadas. No tiene partes del panel.</p></sc-if>
         <sc-if value="{{ selNotProv }}" hint-placeholder-val="{{ true }}">
         <div style="display:grid;gap:8px">
@@ -1615,6 +1669,9 @@ class Component extends DCLogic {
   rCfCity = React.createRef();
   rCfCountry = React.createRef();
   rCfNotes = React.createRef();
+  rCfType = React.createRef();
+  rCfDiscOwn = React.createRef();
+  rCfDiscThird = React.createRef();
   rQbSearch = React.createRef();
   lfName = React.createRef(); lfEmail = React.createRef(); lfPhone = React.createRef(); lfCompany = React.createRef(); lfRole = React.createRef(); lfSource = React.createRef(); lfNotes = React.createRef();
   rQfTitle = React.createRef();
@@ -1742,6 +1799,25 @@ class Component extends DCLogic {
 
   // ----- Presupuestos: catálogo, clientes y presupuestos -----
   static money(n) { const v = Number(n) || 0; const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d + ' €'; }
+  // Tipos de cliente (ficha) y descuento profesional.
+  static CTYPES = [['mayorista', 'Mayorista'], ['distribuidor', 'Distribuidor'], ['integrador', 'Integrador'], ['instalador', 'Instalador'], ['final', 'Cliente final']];
+  static ctypeLabel(k) { return (Component.CTYPES.find(t => t[0] === k) || [k, 'Cliente final'])[1]; }
+  static pctTxt(n) { return String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',') + ' %'; }
+  // Importe neto de una línea con el descuento profesional (propio o tercerizado).
+  lineNet(l, tier) {
+    const n = v => Number(String(v).replace(',', '.')) || 0;
+    const p = this.prodByCode(l.code);
+    const third = p ? !!p.third : !!l.third;
+    return n(l.qty) * n(l.price) * (1 - (tier ? (third ? tier.third : tier.own) : 0) / 100);
+  }
+  // Descuento profesional del presupuesto en edición: el del distribuidor, o el de la ficha elegida.
+  qdTier(qd) {
+    const me = this.state.me || {};
+    if (me.role === 'distribuidor') return (this.state.cat || {}).tier || null;
+    if (qd && qd.lockedTier) return qd.lockedTier;
+    const c = qd && qd.tierId ? (this.state.clients || []).find(x => x.id === qd.tierId) : null;
+    return c ? c.tier : null;
+  }
   static QSTATUS = [
     { k: 'borrador', label: 'Borrador', bg: 'var(--sunken)', fg: 'var(--muted)' },
     { k: 'enviado', label: 'Enviado', bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' },
@@ -1991,19 +2067,24 @@ class Component extends DCLogic {
     this.setState({ clientForm: id || 'new', clientCtx: ctx || 'list' }, () => {
       [['rCfName', 'name'], ['rCfContact', 'contact'], ['rCfEmail', 'email'], ['rCfPhone', 'phone'], ['rCfNif', 'nif'], ['rCfAddress', 'address'], ['rCfZip', 'zip'], ['rCfCity', 'city'], ['rCfCountry', 'country'], ['rCfNotes', 'notes']]
         .forEach(([r, k]) => { if (this[r].current) this[r].current.value = c ? (c[k] || '') : (k === 'country' ? 'España' : ''); });
+      if (this.rCfType.current) this.rCfType.current.value = (c && c.type) || 'final';
+      if (this.rCfDiscOwn.current) this.rCfDiscOwn.current.value = c && c.discOwn != null ? c.discOwn : '';
+      if (this.rCfDiscThird.current) this.rCfDiscThird.current.value = c && c.discThird != null ? c.discThird : '';
       if (this.rCfName.current) this.rCfName.current.focus();
     });
+    this.setState({ cfType: (c && c.type) || 'final' });
   }
   async saveClient() {
     const v = r => (r.current ? r.current.value : '');
     const body = { name: v(this.rCfName).trim(), contact: v(this.rCfContact).trim(), email: v(this.rCfEmail).trim(), phone: v(this.rCfPhone).trim(), nif: v(this.rCfNif).trim(), address: v(this.rCfAddress).trim(), zip: v(this.rCfZip).trim(), city: v(this.rCfCity).trim(), country: v(this.rCfCountry).trim(), notes: v(this.rCfNotes) };
     if (!body.name) return this.setVent('Escribe el nombre del cliente o de la empresa.', false);
+    if ((this.state.me || {}).role === 'admin' && this.rCfType.current) Object.assign(body, { type: v(this.rCfType), discOwn: v(this.rCfDiscOwn).trim(), discThird: v(this.rCfDiscThird).trim() });
     const editing = this.state.clientForm && this.state.clientForm !== 'new';
     try {
       const j = await this.api('/api/ventas?action=client', { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(editing ? Object.assign({ id: this.state.clientForm }, body) : body) });
       const clients = editing ? this.state.clients.map(c => c.id === j.item.id ? j.item : c) : this.state.clients.concat([j.item]).sort((a, b) => a.name.localeCompare(b.name, 'es'));
       const st = { clients, clientForm: null };
-      if (this.state.clientCtx === 'builder') st.qd = Object.assign({}, this.state.qd, { client: j.item });
+      if (this.state.clientCtx === 'builder') st.qd = this.pickClient(this.state.qd, j.item);
       this.setState(st);
       this.setVent(editing ? 'Cliente ' + j.item.name + ' guardado.' : 'Cliente ' + j.item.name + ' creado' + (this.state.clientCtx === 'builder' ? ' y elegido para este presupuesto.' : '.'));
     } catch (e) {
@@ -2031,7 +2112,9 @@ class Component extends DCLogic {
       lines: (d.lines || []).map(l => ({ code: l.code, qty: l.qty, price: l.price, disc: l.disc || 0, name: l.name, desc: l.desc, unit: l.unit, fam: l.fam, sub: l.sub, img: l.img })),
       client: d.client || null, vat: d.vat == null ? 21 : d.vat, lang: d.lang || 'es',
       title: copy && d.title ? d.title + ' (copia)' : (d.title || ''), validity: d.validity || 30, payment: d.payment || '', delivery: d.delivery || '', notes: d.notes || '',
-      seller: d.seller && !copy ? d.seller : { name: me.name || '', email: me.email || '', phone: (d.seller && d.seller.phone) || '' }
+      seller: d.seller && !copy ? d.seller : { name: me.name || '', email: me.email || '', phone: (d.seller && d.seller.phone) || '' },
+      tierId: d.tier && d.tier.id && !d.byDist ? d.tier.id : '',
+      lockedTier: d.byDist && !copy && me.role !== 'distribuidor' ? (d.tier || null) : null
     };
   }
   openBuilder(qd) {
@@ -2043,10 +2126,16 @@ class Component extends DCLogic {
     });
   }
   newQuote(extra) {
-    const qd = this.quoteDraft(null);
-    if (extra && extra.client) qd.client = extra.client;
+    let qd = this.quoteDraft(null);
+    if (extra && extra.client) qd = this.pickClient(qd, extra.client);
     this.openBuilder(qd);
     if (extra && extra.code) this.addLine(extra.code);
+  }
+  // Al elegir un cliente profesional de Advantecnia, su descuento pasa a ser el precio neto del presupuesto.
+  pickClient(qd, c) {
+    const next = Object.assign({}, qd, { client: c });
+    if (c && !c.owner && c.type && c.type !== 'final' && (this.state.me || {}).role !== 'distribuidor') next.tierId = c.id;
+    return next;
   }
   addLine(code) {
     const p = this.prodByCode(code);
@@ -2106,6 +2195,7 @@ class Component extends DCLogic {
     if (!qd.client) return this.setVent('Elige o da de alta el cliente.', false);
     const body = {
       id: qd.id || undefined, client: qd.client, lang: qd.lang, vat: qd.vat,
+      tierId: (this.state.me || {}).role === 'distribuidor' ? undefined : (qd.tierId || ''),
       title: v(this.rQfTitle).trim(), validity: v(this.rQfValidity) || 30, payment: v(this.rQfPayment).trim(), delivery: v(this.rQfDelivery).trim(), notes: v(this.rQfNotes),
       seller: { name: v(this.rQfSellerName).trim(), email: v(this.rQfSellerEmail).trim(), phone: v(this.rQfSellerPhone).trim() },
       lines: qd.lines.map(l => Object.assign({ code: l.code, qty: l.qty, price: l.price, disc: l.disc }, this.lineTexts(l, qd.lang)))
@@ -2132,10 +2222,10 @@ class Component extends DCLogic {
     const text = (en ? 'Hello, here is our quotation ' : 'Hola, te envío el presupuesto ') + x.number + (x.title ? ' (' + x.title + ')' : '') + ': ' + this.quoteLink(x);
     return 'https://wa.me/' + (ph.length >= 10 ? ph : '') + '?text=' + encodeURIComponent(text);
   }
-  async quotePdf(x) {
+  async quotePdf(x, net) {
     if (this.state.pdfBusy) return;
     this.setState({ pdfBusy: true });
-    try { const m = await new Function('u', 'return import(u)')('/assets/presupuesto-pdf.js'); await m.downloadQuotePdf(x, { base: location.origin }); }
+    try { const m = await new Function('u', 'return import(u)')('/assets/presupuesto-pdf.js'); await m.downloadQuotePdf(x, { base: location.origin, net: !!net }); }
     catch (e) { this.setVent('No se ha podido generar el PDF: ' + e.message, false); }
     this.setState({ pdfBusy: false });
   }
@@ -2160,10 +2250,30 @@ class Component extends DCLogic {
     } catch (e) { this.setVent('No se ha podido borrar: ' + e.message, false); }
   }
 
+  // Borrador de descuentos por tipo y familias tercerizadas (administración).
+  cfgDraft() {
+    if (this.state.cfgD) return this.state.cfgD;
+    const cfg = (this.state.cat || {}).cfg || { types: {}, thirdFams: null };
+    const fams = Array.from(new Set(((this.state.cat || {}).products || []).filter(p => p.third).map(p => p.fam).filter(Boolean)));
+    return { types: JSON.parse(JSON.stringify(cfg.types || {})), thirdFams: cfg.thirdFams ? cfg.thirdFams.slice() : fams };
+  }
+  setCfg(fn) { const d = this.cfgDraft(); fn(d); this.setState({ cfgD: Object.assign({}, d), cfgMsg: '' }); }
+  async saveCfg() {
+    const d = this.cfgDraft();
+    this.setState({ cfgBusy: true, cfgMsg: '' });
+    try {
+      await this.api('/api/ventas?action=vtcfg', { method: 'POST', body: JSON.stringify(d) });
+      this.setState({ cfgBusy: false, cfgD: null, cfgOk: true, cfgMsg: 'Descuentos guardados. Se aplican a los presupuestos que se guarden desde ahora.' });
+      this.loadCatalog(); this.loadClients();
+    } catch (e) { this.setState({ cfgBusy: false, cfgOk: false, cfgMsg: 'No se han podido guardar: ' + e.message }); }
+  }
+
   ventasVals(show, fmtDate) {
     const C = Component, M = C.money, me = this.state.me || {};
     const cat = this.state.cat || { products: [] }, all = cat.products || [];
     const admin = me.role === 'admin';
+    const isDist = me.role === 'distribuidor';
+    const myTier = isDist ? cat.tier || null : null;
     const vt = this.state.vt || 'catalog';
     const tabs = [['catalog', 'Catálogo'], ['quotes', 'Presupuestos'], ['clients', 'Clientes']];
     const vTabs = tabs.map(([k, label]) => { const on = vt === k; return { label, on: on ? 'true' : 'false', bg: on ? 'var(--solid)' : 'transparent', fg: on ? 'var(--on-solid)' : 'var(--ink)', go: () => this.setVt(k) }; });
@@ -2175,11 +2285,12 @@ class Component extends DCLogic {
     const shown = filtered.slice(0, this.state.catShow);
     const stockBadge = s => s == null ? { t: 'Sin stock fijado', bg: 'var(--sunken)', fg: 'var(--muted)' } : s <= 0 ? { t: 'Sin existencias', bg: 'var(--danger-soft)', fg: 'var(--danger)' } : s < 5 ? { t: s + ' en stock', bg: 'var(--warn-soft)', fg: 'var(--warn)' } : { t: s + ' en stock', bg: 'var(--ok-soft)', fg: 'var(--ok)' };
     const catRows = shown.map(p => {
-      const img = this.prodImg(p), st = stockBadge(p.stock);
+      const img = this.prodImg(p);
+      const st = myTier ? { t: 'Tu precio ' + M(p.price * (1 - (p.third ? myTier.third : myTier.own) / 100)), bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' } : stockBadge(p.stock);
       return Object.assign({
         code: p.code, name: p.name, unit: p.unit || 'ud', desc: p.desc || 'Sin descripción.', img, hasImg: !!img, noImg: !img,
-        sub: p.code + (p.sub ? ' · ' + p.sub : p.fam ? ' · ' + p.fam : ''), famTxt: [p.fam, p.sub].filter(Boolean).join(' › '),
-        priceTxt: M(p.price), stockTxt: st.t, stBg: st.bg, stFg: st.fg,
+        sub: p.code + (p.sub ? ' · ' + p.sub : p.fam ? ' · ' + p.fam : ''), famTxt: [p.fam, p.sub].filter(Boolean).join(' › ') + (p.third ? ' · Tercerizado' : ' · Producto propio'),
+        priceTxt: (myTier ? 'PVP ' : '') + M(p.price), stockTxt: st.t, stBg: st.bg, stFg: st.fg,
         updatedTxt: p.updated ? 'Actualizado el ' + fmtDate(p.updated) + (p.updatedBy ? ' por ' + p.updatedBy : '') : '',
         addToQuote: () => { if (this.state.qd) { this.addLine(p.code); this.setState({ vt: 'builder' }); } else this.newQuote({ code: p.code }); },
         edit: () => this.editProduct(p.code), del: () => this.delProduct(p.code), pickImg: e => this.pickProdImg(p.code, e),
@@ -2195,11 +2306,13 @@ class Component extends DCLogic {
       const st = C.QSTATUS.find(s => s.k === x.status) || C.QSTATUS[0];
       return Object.assign({
         head: x.number + ' · ' + ((x.client || {}).name || 'Sin cliente'),
-        sub: [x.title, fmtDate(x.created), (x.lines || []).length + ((x.lines || []).length === 1 ? ' producto' : ' productos')].filter(Boolean).join(' · '),
+        sub: [x.byDist && !isDist ? 'Distribuidor: ' + (x.distName || x.ownerName || '') : '', x.title, fmtDate(x.created), (x.lines || []).length + ((x.lines || []).length === 1 ? ' producto' : ' productos')].filter(Boolean).join(' · '),
         totalTxt: M((x.totals || {}).total), stTxt: st.label + (x.views ? ' · visto ' + x.views + (x.views === 1 ? ' vez' : ' veces') : ''), stBg: st.bg, stFg: st.fg, status: x.status || 'borrador',
-        meta: 'Creado por ' + (x.ownerName || '-') + ' el ' + fmtDate(x.created) + (x.updated && x.updated !== x.created ? ' · modificado el ' + fmtDate(x.updated) : '') + (x.lastView ? ' · última apertura del cliente el ' + fmtDate(x.lastView) : ' · el cliente aún no lo ha abierto'),
+        meta: (x.tier && x.net ? 'Precio neto ' + (isDist ? 'para ti' : 'de ' + x.tier.name) + ': ' + M(x.net.total) + ' (PVP ' + M((x.totals || {}).total) + ') · ' : '') + 'Creado por ' + (x.ownerName || '-') + ' el ' + fmtDate(x.created) + (x.updated && x.updated !== x.created ? ' · modificado el ' + fmtDate(x.updated) : '') + (x.lastView ? ' · última apertura del cliente el ' + fmtDate(x.lastView) : ' · el cliente aún no lo ha abierto'),
         link: this.quoteLink(x), mailto: this.quoteMail(x), wa: this.quoteWa(x), canEdit: !!x.canEdit,
-        pdf: () => this.quotePdf(x), copy: () => this.copyQuote(x), dup: () => this.openBuilder(this.quoteDraft(x, true)), edit: () => this.openBuilder(this.quoteDraft(x)),
+        pdf: () => this.quotePdf(x), pdfTxt: x.tier && x.net ? 'PDF en PVP' : 'Descargar PDF',
+        hasNet: !!(x.tier && x.net), pdfNet: () => this.quotePdf(x, true), pdfNetTxt: isDist ? 'PDF con tu precio neto' : 'PDF con precio neto',
+        copy: () => this.copyQuote(x), dup: () => this.openBuilder(this.quoteDraft(x, true)), edit: () => this.openBuilder(this.quoteDraft(x)),
         setStatus: e => this.quoteStatus(x, e.target.value), del: () => this.delQuote(x),
         stOpts: C.QSTATUS.map(s => ({ value: s.k, label: s.label }))
       }, this.expRow('q:' + x.id));
@@ -2208,10 +2321,13 @@ class Component extends DCLogic {
     // Clientes
     const nQ = id => (this.state.quotes || []).filter(x => x.client && x.client.id === id).length;
     const cl = String(this.state.clQ || '').trim();
-    const clientRows = (this.state.clients || []).filter(c => !cl || C.hit([c.name, c.contact, c.email, c.nif, c.city].join(' '), cl)).map(c => Object.assign({
-      name: c.name, sub: [c.contact, c.email, c.city].filter(Boolean).join(' · ') || 'Sin datos de contacto',
+    const tierTxt = t => t ? C.pctTxt(t.own) + ' propio · ' + C.pctTxt(t.third) + ' tercerizado' : '';
+    const clientRows = (this.state.clients || []).filter(c => !cl || C.hit([c.name, c.contact, c.email, c.nif, c.city, c.ownerName].join(' '), cl)).map(c => Object.assign({
+      name: c.name, sub: [c.owner && !isDist ? 'Cliente de ' + (c.ownerName || c.owner) : '', c.contact, c.email, c.city].filter(Boolean).join(' · ') || 'Sin datos de contacto',
+      isPro: !!c.type && c.type !== 'final' && !isDist, typeTxt: C.ctypeLabel(c.type) + (c.tier ? ' · ' + C.pctTxt(c.tier.own) + (c.tier.third !== c.tier.own ? ' / ' + C.pctTxt(c.tier.third) : '') : ''),
+      canDel: admin || (isDist && c.owner === me.email),
       nQuotes: nQ(c.id) + (nQ(c.id) === 1 ? ' presupuesto' : ' presupuestos'),
-      details: [c.contact && 'Contacto: ' + c.contact, c.email && 'Email: ' + c.email, c.phone && 'Teléfono: ' + c.phone, c.nif && 'NIF: ' + c.nif,
+      details: [!isDist && c.type ? 'Tipo: ' + C.ctypeLabel(c.type) + (c.tier && c.type !== 'final' ? ' · descuento ' + tierTxt(c.tier) + (c.discOwn == null && c.discThird == null ? ' (el de su tipo)' : '') : '') : '', c.contact && 'Contacto: ' + c.contact, c.email && 'Email: ' + c.email, c.phone && 'Teléfono: ' + c.phone, c.nif && 'NIF: ' + c.nif,
         [c.address, [c.zip, c.city].filter(Boolean).join(' '), c.country].filter(Boolean).join(', '), c.notes].filter(Boolean).join('\n'),
       quote: () => this.newQuote({ client: c }), edit: () => this.openClientForm(c.id, 'list'), del: () => this.delClient(c.id)
     }, this.expRow('k:' + c.id)));
@@ -2233,24 +2349,47 @@ class Component extends DCLogic {
     });
     const allShownSel = qbShown.length > 0 && qbShown.every(p => sel[p.code]);
     const n = v => Number(String(v).replace(',', '.')) || 0;
+    const tier = this.qdTier(qd);
     const qbLines = qd.lines.map(l => {
       const tx = this.lineTexts(l, qd.lang), p = this.prodByCode(l.code);
+      const netInfo = tier ? ' · neto ' + M(this.lineNet(l, tier)) + ' (' + C.pctTxt(p && p.third ? tier.third : tier.own) + ')' : '';
       return { code: l.code, name: tx.name, img: tx.img, hasImg: !!tx.img, qty: l.qty, price: l.price, disc: l.disc,
-        stockTxt: p && p.stock != null ? (p.stock <= 0 ? 'sin existencias' : p.stock + ' en stock') + (p.stock != null && n(l.qty) > p.stock ? ' (no llega)' : '') : 'precio de catálogo ' + M(p ? p.price : l.price),
+        stockTxt: (p && p.stock != null ? (p.stock <= 0 ? 'sin existencias' : p.stock + ' en stock') + (p.stock != null && n(l.qty) > p.stock ? ' (no llega)' : '') : 'PVP de catálogo ' + M(p ? p.price : l.price)) + netInfo,
         amountTxt: M(n(l.qty) * n(l.price) * (1 - Math.min(100, n(l.disc)) / 100)),
         setQty: e => this.setLine(l.code, 'qty', e.target.value), setPrice: e => this.setLine(l.code, 'price', e.target.value), setDisc: e => this.setLine(l.code, 'disc', e.target.value),
         remove: () => this.setState({ qd: Object.assign({}, qd, { lines: qd.lines.filter(x => x.code !== l.code) }) }) };
     });
     const tot = this.qdTotals(qd);
+    const netBase = tier ? qd.lines.reduce((s, l) => s + this.lineNet(l, tier), 0) : 0;
+    const proClients = (this.state.clients || []).filter(c => !c.owner && c.type && c.type !== 'final');
     const ccq = String(this.state.cq || '').trim();
-    const qbClientResults = (this.state.clients || []).filter(c => !ccq || C.hit([c.name, c.contact, c.email, c.nif].join(' '), ccq)).slice(0, ccq ? 8 : 5)
-      .map(c => ({ name: c.name, sub: [c.contact, c.email, c.nif].filter(Boolean).join(' · '), pick: () => this.setState({ qd: Object.assign({}, this.state.qd, { client: c }), cq: '', clientForm: null }) }));
+    const qbClientResults = (this.state.clients || []).filter(c => isDist || !c.owner).filter(c => !ccq || C.hit([c.name, c.contact, c.email, c.nif].join(' '), ccq)).slice(0, ccq ? 8 : 5)
+      .map(c => ({ name: c.name, sub: [c.contact, c.email, c.nif].filter(Boolean).join(' · '), pick: () => this.setState({ qd: this.pickClient(this.state.qd, c), cq: '', clientForm: null }) }));
     const qc = qd.client;
     const done = this.state.done;
     const nLines = qd.lines.length;
 
     return {
-      showVentas: show, vTabs, catQ: this.state.catQ, qQ: this.state.qQ, clQ: this.state.clQ, qbQ: this.state.qbQ, cq: this.state.cq, catFam: this.state.catFam, newQuote: () => this.newQuote(),
+      showVentas: show, vTabs,
+      isDistV: isDist && !!myTier, distName: myTier ? myTier.name : '',
+      distInfo: myTier ? C.ctypeLabel(myTier.type) + ' · tu descuento: ' + tierTxt(myTier) + '. Tus presupuestos se descargan en PVP para tu cliente o con tu precio neto.' : '',
+      cfgTypes: admin ? C.CTYPES.map(([k, label]) => { const t = (this.cfgDraft().types || {})[k] || { own: 0, third: 0 }; return { label, own: t.own, third: t.third, ownAria: label + ': descuento producto propio', thirdAria: label + ': descuento tercerizado',
+        setOwn: e => this.setCfg(d => { d.types[k] = Object.assign({}, d.types[k], { own: e.target.value }); }), setThird: e => this.setCfg(d => { d.types[k] = Object.assign({}, d.types[k], { third: e.target.value }); }) }; }) : [],
+      cfgFams: admin ? fams.map(f => { const on = this.cfgDraft().thirdFams.includes(f); return { label: f, checked: on, border: on ? 'var(--accent)' : 'var(--border-strong)', bg: on ? 'var(--accent-soft)' : 'var(--surface)',
+        toggle: () => this.setCfg(d => { d.thirdFams = on ? d.thirdFams.filter(x => x !== f) : d.thirdFams.concat([f]); }) }; }) : [],
+      cfgFamHelp: (cat.cfg && cat.cfg.thirdAuto ? 'Ahora mismo se marcan solas las familias de otras marcas. ' : '') + 'Marca las familias que importamos e integramos: llevan el descuento de tercerizado.',
+      saveCfg: () => this.saveCfg(), cfgSaveTxt: this.state.cfgBusy ? 'Guardando…' : 'Guardar descuentos',
+      hasCfgMsg: !!this.state.cfgMsg, cfgMsg: this.state.cfgMsg, cfgMsgColor: this.state.cfgOk ? 'var(--ok)' : 'var(--danger)',
+      cfPro: admin && this.state.clientCtx !== 'builder', cfType: this.rCfType, cfDiscOwn: this.rCfDiscOwn, cfDiscThird: this.rCfDiscThird,
+      cfTypeChange: e => this.setState({ cfType: e.target.value }),
+      ctypeOpts: C.CTYPES.map(([value, label]) => ({ value, label })),
+      cfOwnPh: 'Por tipo: ' + C.pctTxt((((cat.cfg || {}).types || {})[this.state.cfType || 'final'] || {}).own),
+      cfThirdPh: 'Por tipo: ' + C.pctTxt((((cat.cfg || {}).types || {})[this.state.cfType || 'final'] || {}).third),
+      qbPriceLock: isDist, qbCanTier: !isDist && !qd.lockedTier, qbTierId: qd.tierId || '',
+      qbTierChange: e => this.setState({ qd: Object.assign({}, this.state.qd, { tierId: e.target.value }) }),
+      tierOpts: proClients.map(c => ({ value: c.id, label: c.name + ' · ' + C.ctypeLabel(c.type) + ' (' + tierTxt(c.tier) + ')' })),
+      qbHasNet: !!tier && nLines > 0, qbNetTxt: tier ? (isDist ? 'Tu neto ' : 'Neto ' + tier.name + ' ') + M(netBase) + ' + IVA' : '',
+      qbClientHelp: isDist ? 'Tu cliente final: búscalo entre tus clientes o da de alta uno nuevo. Solo tú lo ves.' : 'Búscalo entre los clientes o da de alta uno nuevo: quedará guardado en Clientes.', catQ: this.state.catQ, qQ: this.state.qQ, clQ: this.state.clQ, qbQ: this.state.qbQ, cq: this.state.cq, catFam: this.state.catFam, newQuote: () => this.newQuote(),
       hasVentMsg: !!this.state.ventMsg, ventMsg: this.state.ventMsg, ventMsgColor: this.state.ventOk ? 'var(--ok)' : 'var(--danger)',
       vCatalog: vt === 'catalog', vQuotes: vt === 'quotes', vClients: vt === 'clients', vBuilder: vt === 'builder' && !!this.state.qd, vDone: vt === 'done' && !!done,
       catCountTxt: !this.state.cat ? 'Cargando el catálogo…' : all.length + ' productos' + (filtered.length !== all.length ? ' · ' + filtered.length + ' con el filtro' : '') + ' · ' + fams.length + ' familias',
@@ -2307,7 +2446,8 @@ class Component extends DCLogic {
       saveQuote: () => this.saveQuote(),
       qbSaveTxt: this.state.saving ? 'Guardando…' : qd.id ? 'Guardar cambios de ' + qd.number : 'Guardar y crear enlace',
       doneTitle: done ? done.number + ' · ' + ((done.client || {}).name || '') : '', doneSub: done ? 'Total ' + M((done.totals || {}).total) + ' · ' + (done.lines || []).length + ' productos. Descarga el PDF o envía el enlace: el cliente lo ve en el navegador y descarga el PDF desde ahí.' : '',
-      doneLink: done ? this.quoteLink(done) : '', donePdf: () => done && this.quotePdf(done), donePdfTxt: this.state.pdfBusy ? 'Generando el PDF…' : 'Descargar PDF',
+      doneLink: done ? this.quoteLink(done) : '', donePdf: () => done && this.quotePdf(done), donePdfTxt: this.state.pdfBusy ? 'Generando el PDF…' : done && done.tier && done.net ? 'PDF en PVP' : 'Descargar PDF',
+      doneHasNet: !!(done && done.tier && done.net), donePdfNet: () => done && this.quotePdf(done, true), donePdfNetTxt: isDist ? 'PDF con tu precio neto' : 'PDF con precio neto',
       doneMail: done ? this.quoteMail(done) : '#', doneWa: done ? this.quoteWa(done) : '#', doneCopy: () => done && this.copyQuote(done), goQuotes: () => this.setVt('quotes')
     };
   }
@@ -2676,7 +2816,7 @@ class Component extends DCLogic {
   setTab(t) {
     this.setState({ tab: t, devQ: '', presQ: '' }, () => {
       if (t === 'pres') this.loadPres();
-      if (t === 'users') this.loadUsers();
+      if (t === 'users') { this.loadUsers(); this.loadClients(); }
       if (t === 'mailings') this.loadMailings();
       if (t === 'devs') this.loadDevs();
       if (t === 'drive') this.loadDrive(this.state.driveFolder);
@@ -2881,13 +3021,14 @@ class Component extends DCLogic {
   // ----- Usuarios (solo administración) -----
   canUse(key) { const me = this.state.me || {}; return me.role === 'admin' || (me.role !== 'proveedor' && (me.modules || []).includes(key)); }
   // Con alguna parte habilitada se entra por Inicio; sin ninguna, se muestra el aviso.
-  tabFor(me) { return me.role === 'proveedor' ? 'prov' : me.role === 'admin' || (me.modules || []).length ? 'home' : 'none'; }
+  tabFor(me) { return me.role === 'proveedor' ? 'prov' : me.role === 'distribuidor' ? 'ventas' : me.role === 'admin' || (me.modules || []).length ? 'home' : 'none'; }
   afterLogin() {
     this.load();
     const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tab') : '';
     const mod = { leads: 'leads', ventas: 'presupuestos', drive: 'drive', devs: 'desarrollos', pres: 'presentaciones', mailings: 'mailings' }[want];
     if (mod && this.canUse(mod)) return this.setTab(want);
     if (this.state.tab === 'home') this.loadHome();
+    if (this.state.tab === 'ventas') this.loadVentas();
     if ((this.canUse('presentaciones') && this.state.tab === 'pres') || this.state.tab === 'prov') this.loadPres();
     if (this.canUse('mailings') && this.state.tab === 'mailings') this.loadMailings();
   }
@@ -2904,7 +3045,7 @@ class Component extends DCLogic {
   selectUser(email) {
     const u = this.state.users.find(x => x.email === email);
     if (!u) return;
-    this.setState({ selEmail: email, selMods: (u.modules || []).slice(), selRole: u.role || 'user', userMsg: '' }, () => {
+    this.setState({ selEmail: email, selMods: (u.modules || []).slice(), selRole: u.role || 'user', selClient: u.client || '', userMsg: '' }, () => {
       if (this.selRoleRef.current) this.selRoleRef.current.value = u.role || 'user';
     });
   }
@@ -2914,8 +3055,10 @@ class Component extends DCLogic {
   async saveMods() {
     const email = this.state.selEmail, mods = this.state.selMods.slice(), role = this.state.selRole;
     if (!email) return;
+    const body = { email, modules: mods, role };
+    if (role === 'distribuidor') body.client = this.state.selClient || '';
     try {
-      const j = await this.api('/api/users', { method: 'PATCH', body: JSON.stringify({ email, modules: mods, role }) });
+      const j = await this.api('/api/users', { method: 'PATCH', body: JSON.stringify(body) });
       this.setState({ users: this.state.users.map(u => u.email === email ? Object.assign({}, u, j.user) : u), selMods: (j.user.modules || []).slice(), userOk: true, userMsg: 'Cambios guardados para ' + email + '. Los verá al recargar el panel.' });
     } catch (e) {
       this.setState({ userOk: false, userMsg: 'No se han podido guardar los cambios: ' + e.message });
@@ -2929,10 +3072,11 @@ class Component extends DCLogic {
     if (!email || !password) return this.setState({ userMsg: 'Indica al menos el email y una contraseña.', userOk: false });
     this.setState({ usersBusy: true, userMsg: '' });
     try {
-      const j = await this.api('/api/users', { method: 'POST', body: JSON.stringify({ email, name, password, role, modules: this.state.newMods }) });
+      const client = role === 'distribuidor' ? (this.state.nuClient || '') : undefined;
+      const j = await this.api('/api/users', { method: 'POST', body: JSON.stringify({ email, name, password, role, client, modules: this.state.newMods }) });
       [this.nuEmailRef, this.nuNameRef, this.nuPwRef].forEach(r => { if (r.current) r.current.value = ''; });
       if (this.nuRoleRef.current) this.nuRoleRef.current.value = 'user';
-      this.setState({ nuRole: 'user', selRole: j.user.role, usersBusy: false, userOk: true, userMsg: 'Cuenta creada para ' + j.user.email + '. Compártele la contraseña por un canal seguro.', users: this.state.users.concat([j.user]), selEmail: j.user.email, selMods: (j.user.modules || []).slice() });
+      this.setState({ nuRole: 'user', nuClient: '', selClient: j.user.client || '', selRole: j.user.role, usersBusy: false, userOk: true, userMsg: 'Cuenta creada para ' + j.user.email + '. Compártele la contraseña por un canal seguro.', users: this.state.users.concat([j.user]), selEmail: j.user.email, selMods: (j.user.modules || []).slice() });
     } catch (e) {
       this.setState({ usersBusy: false, userOk: false, userMsg: 'No se ha podido crear la cuenta: ' + e.message });
     }
@@ -3231,7 +3375,7 @@ class Component extends DCLogic {
     const isProvTab = live && me.role === 'proveedor';
     if (canMail) tabs.push(T('mailings', 'Mailings'));
     if (isAdmin) tabs.push(T('users', 'Usuarios'));
-    if (live && tabs.length) tabs.unshift(T('home', 'Inicio'));
+    if (live && tabs.length && me.role !== 'distribuidor') tabs.unshift(T('home', 'Inicio'));
 
     const fmtDate = s => s ? new Date(s).toLocaleDateString('es-ES', { dateStyle: 'medium' }) : '—';
     const fmtExp = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
@@ -3301,12 +3445,13 @@ class Component extends DCLogic {
     const newModRows = cat.map(m => pill(this.state.newMods.includes(m.key), m.label, () => this.toggleNewMod(m.key)));
     const modRows = cat.map(m => pill(this.state.selMods.includes(m.key), m.label, () => this.toggleMod(m.key)));
 
-    const ROLE_TXT = { admin: 'Administrador', user: 'Equipo', proveedor: 'Proveedor' };
+    const ROLE_TXT = { admin: 'Administrador', user: 'Equipo', proveedor: 'Proveedor', distribuidor: 'Distribuidor' };
+    const clientName = id => ((this.state.clients || []).find(c => c.id === id) || { name: 'ficha no encontrada' }).name;
     const usersRows = this.state.users.map(u => {
       const on = this.state.selEmail === u.email;
       return {
         name: u.name, email: u.email, role: ROLE_TXT[u.role] || 'Equipo',
-        mods: u.role === 'proveedor' ? 'Solo presentaciones asignadas' : (u.modules || []).map(catLabel).join(' · ') || 'Sin partes',
+        mods: u.role === 'proveedor' ? 'Solo presentaciones asignadas' : u.role === 'distribuidor' ? 'Presupuestos · ' + (u.client ? clientName(u.client) : 'sin ficha') : (u.modules || []).map(catLabel).join(' · ') || 'Sin partes',
         sel: () => this.selectUser(u.email),
         bg: on ? 'var(--accent-soft)' : 'var(--surface)', border: on ? 'var(--accent)' : 'var(--border)'
       };
@@ -3399,8 +3544,8 @@ class Component extends DCLogic {
       themes: [['light', 'Claro', 'Modo claro'], ['dark', 'Oscuro', 'Modo oscuro'], ['auto', 'Auto', 'Igual que el sistema']].map(([k, label, title]) => ({ label, title, on: this.state.theme === k ? 'true' : 'false', go: () => this.setTheme(k) })),
       initials: String(me.name || me.email || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
       meName: me.name || me.email || '',
-      meRole: isAdmin ? 'Administrador' : me.role === 'proveedor' ? 'Proveedor' : 'Equipo',
-      headSub: live ? (tab === 'prov' ? 'Presentaciones compartidas contigo' : (SUBS[tab] || SUBS.home)) : 'advantecnia.com',
+      meRole: isAdmin ? 'Administrador' : me.role === 'proveedor' ? 'Proveedor' : me.role === 'distribuidor' ? 'Distribuidor' : 'Equipo',
+      headSub: live ? (tab === 'prov' ? 'Presentaciones compartidas contigo' : me.role === 'distribuidor' ? 'Catálogo con tu precio, tus clientes y tus presupuestos' : (SUBS[tab] || SUBS.home)) : 'advantecnia.com',
       showHome: live && tab === 'home' && tabs.length > 0,
       hello: me.email && first ? 'Hola, ' + first : 'Bienvenido a la central',
       hubCards,
@@ -3440,7 +3585,7 @@ class Component extends DCLogic {
       hasPwErr: !!this.state.pwErr, pwErr: this.state.pwErr,
       tabs,
       canLogout: live && !!this.state.me,
-      userLabel: (me.name || '') + (isAdmin ? ' · administrador' : me.role === 'proveedor' ? ' · proveedor' : ''),
+      userLabel: (me.name || '') + (isAdmin ? ' · administrador' : me.role === 'proveedor' ? ' · proveedor' : me.role === 'distribuidor' ? ' · distribuidor' : ''),
       logout: () => this.logout(),
       fileRef: this.fileRef, presTitleRef: this.presTitleRef,
       uploadFile: () => this.upload(), nKinds: nKinds,
@@ -3480,8 +3625,12 @@ class Component extends DCLogic {
       hasPresMsg: !!this.state.presMsg, presMsg: this.state.presMsg, presMsgColor: this.state.presOk ? 'var(--ok)' : 'var(--danger)',
       nuEmailRef: this.nuEmailRef, nuNameRef: this.nuNameRef, nuPwRef: this.nuPwRef, nuRoleRef: this.nuRoleRef, selRoleRef: this.selRoleRef,
       nuRoleChange: e => this.setState({ nuRole: e.target.value }), selRoleChange: e => this.setState({ selRole: e.target.value }),
-      nuIsProv: this.state.nuRole === 'proveedor', nuNotProv: this.state.nuRole !== 'proveedor',
-      selIsProv: this.state.selRole === 'proveedor', selNotProv: this.state.selRole !== 'proveedor',
+      nuIsProv: this.state.nuRole === 'proveedor', nuNotProv: !['proveedor', 'distribuidor'].includes(this.state.nuRole), nuIsDist: this.state.nuRole === 'distribuidor',
+      selIsProv: this.state.selRole === 'proveedor', selNotProv: !['proveedor', 'distribuidor'].includes(this.state.selRole), selIsDist: this.state.selRole === 'distribuidor',
+      nuClient: this.state.nuClient || '', selClient: this.state.selClient || '',
+      nuClientChange: e => this.setState({ nuClient: e.target.value }), selClientChange: e => this.setState({ selClient: e.target.value }),
+      distClientOpts: (this.state.clients || []).filter(c => !c.owner).map(c => ({ value: c.id, label: c.name + ' · ' + Component.ctypeLabel(c.type || 'final') })),
+      distNoClients: (this.state.clients || []).some(c => !c.owner && c.type && c.type !== 'final') ? '' : 'Antes, crea su ficha en Presupuestos → Clientes con el tipo Mayorista, Distribuidor, Integrador o Instalador.',
       createUser: () => this.createUser(),
       createLabel: this.state.usersBusy ? 'Creando…' : 'Crear cuenta',
       newModRows,

@@ -73,6 +73,15 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - PDF: `assets/presupuesto-pdf.js` (`buildQuotePdf`, `downloadQuotePdf`) con jsPDF (`assets/vendor/jspdf-2.5.2.js`, bundle ESM con esbuild). Se genera en el navegador, tanto en el panel como en el enlace público; no se guarda en Blob. Logos en `assets/presupuesto/`. Fuentes estándar (WinAnsi): `clean()` quita los caracteres que no caben.
 - Enlace público: `/q/<token>` → `api/view.js?quote=` (página con resumen, botón de PDF y contacto del comercial; cuenta aperturas como las presentaciones).
 
+## Distribuidores y descuentos (fase 1 del presupuestador para el canal)
+- Ficha de cliente con `type` (`mayorista`, `distribuidor`, `integrador`, `instalador`, `final`), `discOwn` y `discThird` (% sobre PVP; `null` = el de su tipo). Solo la administración fija tipo y descuentos.
+- `vtcfg` (Redis): descuento por defecto de cada tipo y `thirdFams` (familias tercerizadas). Sin lista guardada, son tercerizadas las familias que encajan con `THIRD_RE` ("otras marcas"). Se edita en Presupuestos → Catálogo → Descuentos (`POST ?action=vtcfg`). Por defecto: mayorista 45, distribuidor 40, integrador 30, instalador 20, final 0 (iguales en propio y tercerizado).
+- Producto propio = fabricación y software; tercerizado = importado e integrado. El catálogo marca cada producto con `third`.
+- Cuenta `role: 'distribuidor'` (Usuarios) enlazada a su ficha con `client`. Solo tiene el módulo `presupuestos` y entra directo a esa pestaña (sin Inicio). Ve el catálogo sin stock con "Tu precio", solo sus clientes (`owner` = su email, siempre tipo `final`) y solo sus presupuestos. Sus líneas van a precio de catálogo y solo con productos del catálogo. No se puede borrar una ficha enlazada a una cuenta.
+- Presupuesto: `tier` (descuento profesional: el del distribuidor que lo hace, o en los del equipo el de la ficha elegida en "Precio neto para", `tierId`) y `net` (totales con ese descuento, sin los descuentos de línea al cliente final). `byDist`/`distName` en los de distribuidor; la administración los ve todos y conservan su `tier`. Las líneas guardan `third` y el cliente guarda `id`.
+- PDF: `downloadQuotePdf(q, { net: true })` saca PVP, el descuento de cada línea (propio o tercerizado) e importe neto, con "Precios netos para …" en la portada (`netQuote`). El enlace público `/q/` y su PDF son siempre en PVP (`publicQuote` no incluye `tier` ni `net`).
+- Pendiente (fases 2 y 3): asistente de llamada de enfermera con el cuestionario básico, reglas respuesta → códigos editables, SaaS y mantenimiento, fichas técnicas enlazadas, esquema de principio y memoria técnica.
+
 ## Leads
 - Módulo `leads` (en `MODULES`). Base de datos de contactos de todos los formularios y QR. Lógica en `api/_leads.js`, servida por `api/ventas.js` (no hay hueco para otra función).
 - Entrada pública: `POST /api/lead` (reescritura a `/api/ventas?action=lead`) con `{source, name, email, phone, company, role, message, lang, page, ref, utm, consent: true, website}`. Exige nombre, email válido y `consent`; mismo origen (o `ALLOWED_ORIGINS`); descarta robots y el campo trampa `website`; 8 envíos por IP cada 10 min. Un lead por email: si vuelve a escribir, se suma a su historial (`entries`, últimas 50) y vuelve a estado `nuevo`.
@@ -92,6 +101,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 
 ## Pendientes conocidos
 - Leads sin probar en Vercel real: el primer envío del formulario de la web y que el aviso llegue a hsotos desde leads@advantecnia.com. Probado con la API real, Redis y Resend simulados, la home y el panel en Chromium.
+- Distribuidores sin probar en Vercel real: alta de la cuenta, entrada directa a Presupuestos y PDF neto. Probado con la API real, Redis simulado y el panel en Chromium.
 - Presupuestos sin probar en Vercel real (importación del Excel completo, guardado y enlace /q/). Probado con los Excel reales, Redis simulado y Chromium.
 - Drive sin probar en Vercel real (subida, descarga firmada y cálculo de espacio frente al de Vercel). Probado con Redis y Blob simulados y el panel en Chromium.
 - Presentaciones sin probar en Vercel real: subida privada a Blob, URL firmada (`issueSignedToken`/`presignUrl`) y que el visor de Office y el PDF en iframe sigan la redirección a esa URL. Probado con Redis y Blob simulados y el panel en Chromium.
