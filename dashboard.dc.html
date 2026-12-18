@@ -661,10 +661,28 @@ section.list{box-shadow:none}
       <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Asunto
         <input ref="{{ mailSubjRef }}" type="text" placeholder="Por ejemplo: Novedades de primavera" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
       </label>
-      <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Contenido en HTML
-        <textarea ref="{{ mailHtmlRef }}" rows="12" spellcheck="false" style="border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:var(--ink);resize:vertical"></textarea>
-      </label>
-      <p style="margin:-8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)">Variables disponibles: nombre, email y baja. Se escriben entre dobles llaves. El enlace de baja se añade al final de cada correo de forma automática.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:stretch">
+        <div style="display:grid;grid-template-rows:auto 1fr;gap:6px;min-width:0">
+          <span style="display:flex;align-items:center;min-height:30px;font-size:13px;font-weight:700">Contenido en HTML</span>
+          <textarea ref="{{ mailHtmlRef }}" onInput="{{ mailLive }}" aria-label="Contenido en HTML" spellcheck="false" placeholder="Pega aquí el HTML del mailing" style="min-height:560px;height:100%;width:100%;box-sizing:border-box;border:1px solid var(--field);border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:var(--ink);background:var(--surface);resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2"></textarea>
+        </div>
+        <div style="display:grid;grid-template-rows:auto 1fr;gap:6px;min-width:0">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-height:30px">
+            <span style="font-size:13px;font-weight:700">Vista previa</span>
+            <div role="group" aria-label="Ancho de la vista previa" style="display:inline-flex;border:1px solid var(--border-strong);border-radius:999px;overflow:hidden">
+              <button onClick="{{ prevDesk }}" aria-pressed="{{ prevDeskOn }}" style="height:28px;padding:0 12px;border:0;background:{{ prevDeskBg }};color:{{ prevDeskInk }};font:inherit;font-size:12px;font-weight:700;cursor:pointer">Escritorio</button>
+              <button onClick="{{ prevMob }}" aria-pressed="{{ prevMobOn }}" style="height:28px;padding:0 12px;border:0;border-left:1px solid var(--border-strong);background:{{ prevMobBg }};color:{{ prevMobInk }};font:inherit;font-size:12px;font-weight:700;cursor:pointer">Móvil</button>
+            </div>
+          </div>
+          <div style="position:relative;min-height:560px;border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:auto;display:flex;justify-content:center">
+            <iframe ref="{{ previewRef }}" sandbox="" title="Vista previa del mailing" style="display:block;width:{{ prevWidth }};max-width:100%;height:100%;min-height:558px;border:0;background:white"></iframe>
+            <sc-if value="{{ prevEmpty }}" hint-placeholder-val="{{ true }}">
+              <p style="position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted);background:var(--surface)">Escribe o pega el HTML a la izquierda y aquí verás cómo queda.</p>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+      <p style="margin:-8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)">Variables disponibles: nombre, email y baja. Se escriben entre dobles llaves; en la vista previa salen con datos de ejemplo. El enlace de baja se añade al final de cada correo de forma automática al enviar.</p>
 
       <div style="display:grid;gap:8px;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px">
         <span style="font-size:13px;font-weight:700">Destinatarios desde Excel</span>
@@ -684,17 +702,10 @@ section.list{box-shadow:none}
           <input ref="{{ mailTestRef }}" type="email" placeholder="tu@correo.com" style="height:40px;width:240px;max-width:100%;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink)">
         </label>
         <button onClick="{{ testMail }}" style="height:40px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Enviar prueba</button>
-        <button onClick="{{ previewMail }}" style="height:40px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Vista previa</button>
         <button onClick="{{ sendMail }}" style="height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:var(--accent-hover)">{{ sendLabel }}</button>
       </div>
       <sc-if value="{{ hasMailMsg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:{{ mailMsgColor }};overflow-wrap:anywhere">{{ mailMsg }}</p></sc-if>
       <sc-if value="{{ hasMailProg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:var(--ink)">{{ mailProg }}</p></sc-if>
-      <sc-if value="{{ hasPreview }}" hint-placeholder-val="{{ false }}">
-        <div style="display:grid;gap:6px">
-          <span style="font-size:13px;font-weight:700">Vista previa</span>
-          <iframe ref="{{ previewRef }}" sandbox="" title="Vista previa del mailing" style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"></iframe>
-        </div>
-      </sc-if>
     </section>
 
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:14px">
@@ -1636,7 +1647,7 @@ class Component extends DCLogic {
     users: [], userMsg: '', userOk: true, usersBusy: false,
     modCatalog: [], selEmail: null, selMods: [], newMods: ['analitica', 'desarrollos', 'drive'],
     devs: [], devsLoaded: false, devEdit: null, devFilter: 'all', devQ: '', devMsg: '', devOk: true, devFormMsg: '', devBusy: false, mailLoaded: false, presLoaded: false, usersLoaded: false,
-    mailCamps: [], mailMsg: '', mailOk: true, mailProg: '', mailRcpt: null, mailInvalid: 0, mailBusy: false, previewUrl: '', mailErr: ''
+    mailCamps: [], mailMsg: '', mailOk: true, mailProg: '', mailRcpt: null, mailInvalid: 0, mailBusy: false, mailHasHtml: false, mailPrevW: 'desk', mailErr: ''
   };
   pwRef = React.createRef();
   emailRef = React.createRef();
@@ -3241,21 +3252,25 @@ class Component extends DCLogic {
     }
   }
 
+  // Vista previa en vivo: se actualiza mientras se escribe (con una pausa corta para no repintar en cada tecla).
+  // El iframe va con sandbox vacío, así que el HTML no ejecuta scripts ni sale del panel.
+  mailLive() {
+    clearTimeout(this._mailLiveT);
+    this._mailLiveT = setTimeout(() => this.previewMail(), 250);
+  }
+
   previewMail() {
     const html = this.mailFields().html;
-    if (!html.trim()) return this.setMailMsg('Escribe el contenido HTML para ver la vista previa.', false);
     // Ejemplo de variables; el pie con el enlace de baja se añade solo al enviar.
     const doc = html
       .replace(/\{\s*\{\s*nombre\s*\}\s*\}/g, 'Nombre de ejemplo')
       .replace(/\{\s*\{\s*email\s*\}\s*\}/g, 'ejemplo@correo.com')
       .replace(/\{\s*\{\s*baja\s*\}\s*\}/g, '#');
-    if (this.state.previewUrl) { try { URL.revokeObjectURL(this.state.previewUrl); } catch (e) {} }
-    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' }));
-    this.setState({ previewUrl: url }, () => {
-      if (this.previewRef.current) this.previewRef.current.src = url;
-    });
-    this.setMailMsg('Vista previa actualizada. El pie con el enlace de baja se añade solo al enviar.', true);
+    if (this.previewRef.current) this.previewRef.current.srcdoc = doc;
+    const has = !!html.trim();
+    if (has !== !!this.state.mailHasHtml) this.setState({ mailHasHtml: has });
   }
+
 
   async testMail() {
     const f = this.mailFields();
@@ -3648,11 +3663,16 @@ class Component extends DCLogic {
       mailSubjRef: this.mailSubjRef, mailHtmlRef: this.mailHtmlRef, mailXlsRef: this.mailXlsRef, mailTestRef: this.mailTestRef, mailHerRef: this.mailHerRef,
       importExcel: () => this.importExcel(),
       hasRcpt: nRc > 0, rcptTxt,
-      testMail: () => this.testMail(), previewMail: () => this.previewMail(), sendMail: () => this.sendMail(),
+      testMail: () => this.testMail(), mailLive: () => this.mailLive(), sendMail: () => this.sendMail(),
       sendLabel: this.state.mailBusy ? 'Trabajando…' : (nRc ? 'Enviar a ' + nRc + (nRc === 1 ? ' persona' : ' personas') : 'Enviar mailing'),
       hasMailMsg: !!this.state.mailMsg, mailMsg: this.state.mailMsg, mailMsgColor: this.state.mailOk ? 'var(--ok)' : 'var(--danger)',
       hasMailProg: !!this.state.mailProg, mailProg: this.state.mailProg,
-      hasPreview: !!this.state.previewUrl, previewRef: this.previewRef,
+      previewRef: this.previewRef, prevEmpty: !this.state.mailHasHtml,
+      prevWidth: this.state.mailPrevW === 'mob' ? '390px' : '100%',
+      prevDesk: () => this.setState({ mailPrevW: 'desk' }), prevMob: () => this.setState({ mailPrevW: 'mob' }),
+      prevDeskOn: this.state.mailPrevW !== 'mob' ? 'true' : 'false', prevMobOn: this.state.mailPrevW === 'mob' ? 'true' : 'false',
+      prevDeskBg: this.state.mailPrevW !== 'mob' ? 'var(--solid)' : 'var(--surface)', prevDeskInk: this.state.mailPrevW !== 'mob' ? 'var(--on-solid)' : 'var(--ink)',
+      prevMobBg: this.state.mailPrevW === 'mob' ? 'var(--solid)' : 'var(--surface)', prevMobInk: this.state.mailPrevW === 'mob' ? 'var(--on-solid)' : 'var(--ink)',
       mailEmpty: this.state.mailCamps.length === 0, mailRows,
       hasMailErr: !!this.state.mailErr, mailErr: this.state.mailErr
     };
