@@ -98,6 +98,7 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Envío con la API por lotes de Resend (`sendBatch` en `_lib.js`, requiere `RESEND_API_KEY`). `buildMail` personaliza `{{nombre}}`, `{{email}}`, `{{baja}}` y añade el pie y las cabeceras `List-Unsubscribe`.
 - Redis: `camps` (set de ids), `camp:<id>` (datos), `camp:<id>:q` (cola de destinatarios), `camp:<id>:fail` (errores), `suppressed` (bajas, set de emails).
 - Token de baja: HMAC del email con `SESSION_SECRET` (`unsubUrl`, `unsubOk`).
+- Editor a dos columnas: HTML a la izquierda y vista previa en vivo a la derecha (iframe con `sandbox=""` y `srcdoc`, variables con datos de ejemplo, ancho Escritorio/Móvil de 390 px). En pantallas estrechas se apilan.
 - Excel/CSV: se lee en el navegador con SheetJS (`assets/vendor/xlsx-0.18.5.js`, bundle de `xlsx` 0.18.5 generado con esbuild, como el de Blob). Parser `Component.parseRows` en `dashboard.dc.html`.
 
 ## Pendientes conocidos
