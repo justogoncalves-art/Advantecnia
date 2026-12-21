@@ -18,7 +18,7 @@ const { redis, authed, json, parseBody, hasModule, normEmail, sha, BOT, EMAIL_OK
 
 const STATUS = ['nuevo', 'contactado', 'cualificado', 'cliente', 'descartado'];
 const DEFAULT_NOTIFY = ['hsotos@advantecnia.com'];
-const SOURCES = { 'web-asesor': 'Web · Hablar con un asesor', manual: 'Alta manual' };
+const SOURCES = { 'web-asesor': 'Web · Hablar con un asesor', manual: 'Alta manual', feria: 'Feria o evento', mailing: 'Lista de mailing' };
 const LEAD_FROM = process.env.LEAD_FROM || 'Leads Advantecnia <leads@advantecnia.com>';
 const SITE = (process.env.PUBLIC_URL || 'https://advantecnia.com').replace(/\/$/, '');
 
@@ -71,6 +71,60 @@ async function upsertLead(f, source, extra) {
   if (lead.email) cmds.push(['HSET', 'leadmail', lead.email, lead.id]);
   await redis(cmds);
   return { lead, isNew, entry };
+}
+
+// Alta en bloque desde un mailing (Excel de contactos). Pocas llamadas a Redis aunque sean miles:
+// un HMGET de emails, un HMGET de los leads que ya existían y las escrituras en lotes de 100.
+// A los que ya estaban no se les cambia el estado ni los datos que tengan: solo se completan los vacíos
+// y se anota la entrada en su historial. Los nuevos entran como "nuevo".
+async function bulkUpsert(list, source, extra) {
+  const now = new Date().toISOString();
+  const seen = new Set(), rows = [];
+  for (const r of list || []) {
+    const f = cleanFields(r || {});
+    if (!EMAIL_OK(f.email) || seen.has(f.email)) continue;
+    seen.add(f.email);
+    rows.push(f);
+  }
+  if (!rows.length) return { created: 0, updated: 0 };
+  const ids = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    const [r] = await redis([['HMGET', 'leadmail'].concat(rows.slice(i, i + 500).map(f => f.email))]);
+    ids.push(...(r || []));
+  }
+  const known = ids.filter(Boolean), prev = {};
+  for (let i = 0; i < known.length; i += 500) {
+    const part = known.slice(i, i + 500);
+    const [r] = await redis([['HMGET', 'leads'].concat(part)]);
+    (r || []).forEach((v, k) => { if (v) prev[part[k]] = JSON.parse(v); });
+  }
+  const out = [];
+  let created = 0, updated = 0;
+  rows.forEach((f, i) => {
+    const entry = Object.assign({ at: now, source, company: f.company, role: f.role }, extra || {});
+    Object.keys(entry).forEach(k => { if (entry[k] === '' || entry[k] == null) delete entry[k]; });
+    let lead = ids[i] && prev[ids[i]];
+    if (lead) updated++;
+    else {
+      created++;
+      lead = { id: newId(), created: now, status: 'nuevo', source, sources: [], owner: '', notes: '', entries: [], lastAt: now };
+    }
+    ['name', 'phone', 'company', 'role'].forEach(k => { if (!lead[k]) lead[k] = f[k] || ''; });
+    lead.email = f.email;
+    lead.sources = lead.sources || [];
+    if (!lead.sources.includes(source)) lead.sources.push(source);
+    lead.entries = [entry].concat(lead.entries || []).slice(0, 50);
+    lead.updated = now;
+    out.push(lead);
+  });
+  for (let i = 0; i < out.length; i += 100) {
+    const part = out.slice(i, i + 100);
+    await redis([
+      ['HSET', 'leads'].concat(...part.map(l => [l.id, JSON.stringify(l)])),
+      ['HSET', 'leadmail'].concat(...part.map(l => [l.email, l.id]))
+    ]);
+  }
+  return { created, updated };
 }
 
 // Aviso por correo (Resend) a los destinatarios configurados. Responder al correo escribe al lead.
@@ -235,4 +289,4 @@ async function panel(req, res, action) {
   return json(res, 404, { error: 'Acción desconocida' });
 }
 
-module.exports = { intake, panel, LEAD_ACTIONS: ['leads', 'leadcfg', 'leadtest'] };
+module.exports = { intake, panel, bulkUpsert, slug, LEAD_ACTIONS: ['leads', 'leadcfg', 'leadtest'] };

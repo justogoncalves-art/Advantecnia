@@ -684,14 +684,68 @@ section.list{box-shadow:none}
       </div>
       <p style="margin:-8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)">Variables disponibles: nombre, email y baja. Se escriben entre dobles llaves; en la vista previa salen con datos de ejemplo. El enlace de baja se añade al final de cada correo de forma automática al enviar.</p>
 
-      <div style="display:grid;gap:8px;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px">
+      <div style="display:grid;gap:10px;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px">
         <span style="font-size:13px;font-weight:700">Destinatarios desde Excel</span>
-        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Excel o CSV con una columna de email y otra de nombre. La primera fila puede ser de encabezados (Nombre, Email). Los duplicados y las direcciones dadas de baja se quitan al enviar.</p>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Excel o CSV con los contactos. Se lee en cuanto eliges el archivo: busca solo las columnas de email, nombre y apellidos, empresa, cargo y teléfono, aunque los encabezados no estén en la primera fila. Revisa la lista antes de enviar.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-          <input ref="{{ mailXlsRef }}" type="file" accept=".xlsx,.xls,.csv" style="font:inherit;font-size:14px">
-          <button onClick="{{ importExcel }}" style="height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Subir destinatarios</button>
+          <input ref="{{ mailXlsRef }}" onChange="{{ importExcel }}" type="file" accept=".xlsx,.xls,.csv" aria-label="Archivo de destinatarios" style="font:inherit;font-size:14px;max-width:100%">
+          <sc-if value="{{ hasRcpt }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ clearRcpt }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--danger);color:var(--danger)">Quitar la lista</button>
+          </sc-if>
         </div>
-        <sc-if value="{{ hasRcpt }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:700;color:var(--ink)">{{ rcptTxt }}</p></sc-if>
+        <sc-if value="{{ hasRcpt }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;gap:10px">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+              <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink)">{{ rcptTxt }}</p>
+              <input type="search" value="{{ rcptQ }}" onInput="{{ setRcptQ }}" placeholder="Buscar en la lista" aria-label="Buscar en la lista de destinatarios" style="height:34px;width:220px;max-width:100%;border:1px solid var(--field);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface)">
+            </div>
+            <sc-if value="{{ hasRcptCols }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:12px;color:var(--muted)">{{ rcptCols }}</p></sc-if>
+            <div style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:10px">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead><tr style="position:sticky;top:0;background:var(--surface-2)">
+                  <th style="text-align:left;padding:8px 10px;font-weight:700;color:var(--muted);white-space:nowrap">#</th>
+                  <th style="text-align:left;padding:8px 10px;font-weight:700;color:var(--muted)">Nombre</th>
+                  <th style="text-align:left;padding:8px 10px;font-weight:700;color:var(--muted)">Email</th>
+                  <th style="text-align:left;padding:8px 10px;font-weight:700;color:var(--muted)">Empresa</th>
+                  <th style="text-align:left;padding:8px 10px;font-weight:700;color:var(--muted)">Cargo</th>
+                  <th style="padding:8px 10px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Quitar</span></th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ rcptRows }}" as="r" hint-placeholder-count="3">
+                    <tr style="border-top:1px solid var(--border)">
+                      <td style="padding:7px 10px;color:var(--muted)">{{ r.n }}</td>
+                      <td style="padding:7px 10px;color:var(--ink);overflow-wrap:anywhere">{{ r.name }}</td>
+                      <td style="padding:7px 10px;color:var(--ink);overflow-wrap:anywhere">{{ r.email }}</td>
+                      <td style="padding:7px 10px;color:var(--ink);overflow-wrap:anywhere">{{ r.company }}</td>
+                      <td style="padding:7px 10px;color:var(--ink);overflow-wrap:anywhere">{{ r.role }}</td>
+                      <td style="padding:4px 10px;text-align:right"><button onClick="{{ r.del }}" aria-label="{{ r.delLabel }}" title="Quitar de la lista" style="width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:16px;cursor:pointer" style-hover="background:var(--danger-soft);color:var(--danger)">×</button></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <sc-if value="{{ hasRcptMore }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:var(--muted)">{{ rcptMore }}</p></sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:grid;gap:10px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--ink)">
+          <input type="checkbox" checked="{{ mailToLeads }}" onChange="{{ toggleToLeads }}" style="width:16px;height:16px"> Guardar los contactos en Leads (CRM)
+        </label>
+        <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Al enviar, cada destinatario queda en Leads con su nombre, empresa, cargo y teléfono, y en su historial se anota este mailing. Si ya estaba, no se cambian su estado ni los datos que tenga: solo se completan los vacíos.</p>
+        <sc-if value="{{ mailToLeads }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Origen
+              <select value="{{ mailLeadSrc }}" onChange="{{ setLeadSrc }}" style="height:38px;border:1px solid var(--field);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
+                <sc-for list="{{ mailLeadSrcOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+              </select>
+            </label>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:700;flex:1 1 260px">Evento o lista (opcional)
+              <input type="text" value="{{ mailLeadEvt }}" onInput="{{ setLeadEvt }}" placeholder="Por ejemplo: Congreso de Ingeniería Hospitalaria, Bilbao 2026" style="height:38px;border:1px solid var(--field);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)">
+            </label>
+          </div>
+        </sc-if>
       </div>
 
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--ink)">
@@ -1647,7 +1701,7 @@ class Component extends DCLogic {
     users: [], userMsg: '', userOk: true, usersBusy: false,
     modCatalog: [], selEmail: null, selMods: [], newMods: ['analitica', 'desarrollos', 'drive'],
     devs: [], devsLoaded: false, devEdit: null, devFilter: 'all', devQ: '', devMsg: '', devOk: true, devFormMsg: '', devBusy: false, mailLoaded: false, presLoaded: false, usersLoaded: false,
-    mailCamps: [], mailMsg: '', mailOk: true, mailProg: '', mailRcpt: null, mailInvalid: 0, mailBusy: false, mailHasHtml: false, mailPrevW: 'desk', mailErr: ''
+    mailCamps: [], mailMsg: '', mailOk: true, mailProg: '', mailRcpt: null, mailInvalid: 0, mailBusy: false, mailHasHtml: false, mailPrevW: 'desk', mailErr: '', mailDups: 0, mailCols: [], mailFile: '', rcptQ: '', mailToLeads: true, mailLeadSrc: 'feria', mailLeadEvt: '', mailLeadsTxt: ''
   };
   pwRef = React.createRef();
   emailRef = React.createRef();
@@ -2472,7 +2526,7 @@ class Component extends DCLogic {
     { k: 'cliente', label: 'Cliente', bg: 'var(--solid)', fg: 'var(--on-solid)' },
     { k: 'descartado', label: 'Descartado', bg: 'var(--sunken)', fg: 'var(--muted)' }
   ];
-  static LEAD_SOURCES = { 'web-asesor': 'Web · Hablar con un asesor', manual: 'Alta manual', feria: 'Feria o evento', llamada: 'Llamada', visita: 'Visita', referido: 'Recomendación' };
+  static LEAD_SOURCES = { 'web-asesor': 'Web · Hablar con un asesor', manual: 'Alta manual', feria: 'Feria o evento', mailing: 'Lista de mailing', llamada: 'Llamada', visita: 'Visita', referido: 'Recomendación' };
   static leadSt(k) { return Component.LEAD_STATUS.find(s => s.k === k) || Component.LEAD_STATUS[0]; }
   static leadSrcLabel(k) { return Component.LEAD_SOURCES[k] || (String(k).startsWith('qr-') ? 'QR · ' + k.slice(3) : k); }
   setLeadMsg(msg, ok) { this.setState({ leadMsg: msg, leadOk: ok !== false }); }
@@ -2602,7 +2656,7 @@ class Component extends DCLogic {
         const waNum = phone.replace(/^\+/, '').replace(/^00/, '');
         const entries = (l.entries || []).map(e => ({
           head: fmt(e.at) + ' · ' + C.leadSrcLabel(e.source) + (e.by ? ' · ' + e.by : ''),
-          body: [e.message, e.company && 'Organización: ' + e.company, e.role && 'Rol: ' + e.role, e.page && 'Página: ' + e.page, e.ref && 'Llega desde: ' + e.ref,
+          body: [e.message, e.event && 'Evento o lista: ' + e.event, e.company && 'Organización: ' + e.company, e.role && 'Rol: ' + e.role, e.page && 'Página: ' + e.page, e.ref && 'Llega desde: ' + e.ref,
             e.utm && Object.keys(e.utm).length && 'Campaña: ' + Object.entries(e.utm).map(([k, v]) => k + ' ' + v).join(' · ')].filter(Boolean).join('\n'),
           note: e.notified ? 'Aviso enviado por correo' : e.notifyErr ? 'No se pudo enviar el aviso: ' + e.notifyErr : '',
           noteColor: e.notifyErr ? 'var(--danger)' : 'var(--muted)'
@@ -3211,7 +3265,7 @@ class Component extends DCLogic {
   // Destinatarios del Excel y, si la casilla está marcada, Heriberto. El servidor quita los duplicados.
   mailRecipients() {
     const list = (this.state.mailRcpt || []).slice();
-    if (this.mailHerRef.current && this.mailHerRef.current.checked) list.push({ email: 'hsotos@advantecnia.com', name: 'Heriberto' });
+    if (this.mailHerRef.current && this.mailHerRef.current.checked) list.push({ email: 'hsotos@advantecnia.com', name: 'Heriberto', internal: true });
     return list;
   }
 
@@ -3239,12 +3293,18 @@ class Component extends DCLogic {
     try {
       const mod = await new Function('u', 'return import(u)')('/assets/vendor/xlsx-0.18.5.js');
       const wb = mod.read(await f.arrayBuffer(), { type: 'array' });
-      const rows = mod.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
-      const p = Component.parseRows(rows);
+      // Si el libro tiene varias hojas, se queda con la que más emails tiene.
+      let p = null;
+      for (const sn of wb.SheetNames) {
+        const rows = mod.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false });
+        const r = Component.parseRows(rows);
+        if (!p || r.list.length > p.list.length) p = Object.assign(r, { sheet: sn });
+      }
+      p = p || { list: [], invalid: 0, dups: 0, cols: [] };
       if (this.mailXlsRef.current) this.mailXlsRef.current.value = '';
       this.setState({
-        mailBusy: false, mailRcpt: p.list, mailInvalid: p.invalid,
-        mailMsg: p.list.length ? '' : 'No he encontrado direcciones de email en ' + f.name + '. Revisa la columna de email.',
+        mailBusy: false, mailRcpt: p.list, mailInvalid: p.invalid, mailDups: p.dups, mailCols: p.cols, mailFile: f.name, rcptQ: '',
+        mailMsg: p.list.length ? '' : 'No he encontrado direcciones de email en ' + f.name + '. Revisa que tenga una columna con los emails.',
         mailOk: p.list.length > 0
       });
     } catch (e) {
@@ -3290,18 +3350,25 @@ class Component extends DCLogic {
     const list = this.mailRecipients();
     if (!f.subject) return this.setMailMsg('Escribe el asunto.', false);
     if (!f.html.trim()) return this.setMailMsg('Escribe el contenido HTML.', false);
+    const pending = this.mailXlsRef.current && this.mailXlsRef.current.files && this.mailXlsRef.current.files.length;
+    if (pending && !(this.state.mailRcpt || []).length) return this.setMailMsg('El archivo elegido todavía no se ha leído. Vuelve a elegirlo y revisa la lista antes de enviar.', false);
     if (!list.length) return this.setMailMsg('Sube primero el Excel con los destinatarios o marca a Heriberto.', false);
-    if (!window.confirm('¿Enviar "' + f.subject + '" a ' + list.length + ' destinatarios desde news@advantecnia.com? Los que ya se han dado de baja se excluyen solos.')) return;
+    const nX = (this.state.mailRcpt || []).length;
+    const toLeads = this.state.mailToLeads !== false && nX > 0;
+    const who = nX ? nX + (nX === 1 ? ' contacto del Excel' : ' contactos del Excel') + (list.length > nX ? ' y Heriberto' : '') : 'Heriberto (no hay ningún contacto del Excel)';
+    if (!window.confirm('¿Enviar "' + f.subject + '" a ' + who + ' desde news@advantecnia.com?' + (toLeads ? ' Los contactos se guardan también en Leads.' : '') + ' Los que ya se han dado de baja se excluyen solos.')) return;
     this.setState({ mailBusy: true, mailMsg: 'Creando el envío…', mailOk: true });
-    let c;
+    let c, lr = null;
     try {
-      const j = await this.api('/api/mailings', { method: 'POST', body: JSON.stringify({ subject: f.subject, html: f.html, recipients: list }) });
-      c = j.camp;
+      const j = await this.api('/api/mailings', { method: 'POST', body: JSON.stringify({ subject: f.subject, html: f.html, recipients: list, leads: toLeads ? { source: this.state.mailLeadSrc || 'feria', event: this.state.mailLeadEvt || '' } : null }) });
+      c = j.camp; lr = j.leads || null;
     } catch (e) {
       return this.setState({ mailBusy: false, mailMsg: 'No se ha podido crear el envío: ' + e.message, mailOk: false });
     }
     const skip = c.stats && c.stats.unsubscribed ? ' (' + c.stats.unsubscribed + ' dados de baja excluidos)' : '';
-    this.setState({ mailRcpt: null, mailInvalid: 0, mailMsg: 'Envío creado para ' + c.total + ' destinatarios' + skip + '. Enviando…' });
+    const lt = !lr ? '' : lr.error ? ' No se han podido guardar en Leads: ' + lr.error + '.'
+      : ' ' + (lr.created + lr.updated) + ' contactos guardados en Leads (' + lr.created + (lr.created === 1 ? ' nuevo' : ' nuevos') + ').';
+    this.setState({ mailRcpt: null, mailInvalid: 0, mailDups: 0, mailCols: [], mailFile: '', mailLeadsTxt: lt, mailMsg: 'Envío creado para ' + c.total + ' destinatarios' + skip + '.' + lt + ' Enviando…' });
     await this.runSend(c.id);
   }
 
@@ -3321,7 +3388,7 @@ class Component extends DCLogic {
       const text = !c ? '' : done
         ? 'Envío terminado: ' + c.sent + ' correos enviados' + (c.failed ? ', ' + c.failed + ' con error (ver errores en el historial)' : '') + '.'
         : 'El envío sigue sin terminar. Puedes reanudarlo desde el historial.';
-      this.setState({ mailBusy: false, mailProg: '', mailOk: !!c && !c.failed, mailMsg: text });
+      this.setState({ mailBusy: false, mailProg: '', mailOk: !!c && !c.failed, mailMsg: text + (this.state.mailLeadsTxt || ''), mailLeadsTxt: '' });
     } catch (e) {
       this.setState({ mailBusy: false, mailProg: '', mailOk: false, mailMsg: 'El envío se ha detenido: ' + e.message + '. Puedes reanudarlo desde el historial.' });
     }
@@ -3339,29 +3406,63 @@ class Component extends DCLogic {
   }
 
   // Lee un Excel o CSV: detecta columnas de email y de nombre (por encabezado o por contenido).
+  // Lee las filas de un Excel/CSV de contactos. Busca la fila de encabezados entre las 15 primeras
+  // (las exportaciones de eventos suelen traer títulos encima) y reconoce email, nombre, apellidos,
+  // nombre completo, empresa, cargo y teléfono en español e inglés. Sin encabezados, toma como email
+  // la columna con más direcciones válidas. Quita duplicados.
   static parseRows(rows) {
     const EM = /^[^\s@<>,;:"'()\[\]\\]+@[^\s@<>,;:"'()\[\]\\]+\.[^\s@<>,;:"'()\[\]\\]{2,}$/;
-    const clean = v => String(v == null ? '' : v).trim();
-    const head = ((rows && rows[0]) || []).map(h => clean(h).toLowerCase());
-    const ci = head.findIndex(h => /mail|correo/.test(h));
-    const ni = head.findIndex(h => /nombre|name/.test(h));
-    const list = [];
-    let invalid = 0;
-    for (let i = (ci >= 0 || ni >= 0) ? 1 : 0; i < (rows || []).length; i++) {
-      const r = rows[i] || [];
-      const ei = ci >= 0 ? ci : r.findIndex(v => EM.test(clean(v)));
-      const email = ei >= 0 ? clean(r[ei]) : '';
-      let name = ni >= 0 ? clean(r[ni]) : '';
-      if (ni < 0) {
+    const clean = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    const low = v => clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    rows = (rows || []).filter(r => Array.isArray(r));
+    const T = {
+      email: /^(e-?mail|correo|mail)\b|e-?mail|correo electronico/,
+      full: /nombre completo|full ?name|^nombre y apellidos?$|^contacto$|^contact$|^asistente$|^attendee$/,
+      first: /^(nombre|first ?name|given ?name|name|nom)$|^nombre\b|first ?name/,
+      last: /apellido|last ?name|surname|family ?name/,
+      company: /empresa|compan|organi|entidad|instituci|hospital|centro|company|employer|razon social/,
+      role: /cargo|puesto|job|title|titulo|role|rol\b|posicion|position|departamento|department/,
+      phone: /telefono|movil|celular|phone|mobile|tel\b|tlf/
+    };
+    let hi = -1, map = {};
+    for (let i = 0; i < Math.min(rows.length, 15) && hi < 0; i++) {
+      const h = rows[i].map(low), m = {};
+      for (const k of Object.keys(T)) {
+        // El email no puede ser una columna de "permiso/opt-in" o de estado.
+        const j = h.findIndex((x, c) => x && T[k].test(x) && !Object.values(m).includes(c) && !(k === 'email' && /opt|permis|consent|estado|status|valid/.test(x)));
+        if (j >= 0) m[k] = j;
+      }
+      if (m.email != null || ((m.first != null || m.full != null) && Object.keys(m).length >= 2)) { hi = i; map = m; }
+    }
+    const body = rows.slice(hi + 1);
+    // Columna de email: la del encabezado si de verdad trae emails; si no, la que más tenga.
+    const width = body.reduce((w, r) => Math.max(w, r.length), 0);
+    const hits = Array.from({ length: width }, (_, c) => body.reduce((n, r) => n + (EM.test(clean(r[c])) ? 1 : 0), 0));
+    const best = hits.indexOf(Math.max(0, ...hits));
+    let ei = map.email != null && hits[map.email] > 0 ? map.email : (hits[best] > 0 ? best : -1);
+    const list = [], seen = new Set();
+    let invalid = 0, dups = 0;
+    for (const r of body) {
+      const cell = k => (map[k] != null ? clean(r[map[k]]) : '');
+      let email = ei >= 0 ? clean(r[ei]).replace(/^mailto:/i, '') : '';
+      if (!EM.test(email)) { const f = r.map(clean).find(v => EM.test(v)); if (f) email = f; }
+      let name = cell('full') || [cell('first'), cell('last')].filter(Boolean).join(' ');
+      if (!name && hi < 0) {
         const j = r.findIndex((v, k) => k !== ei && clean(v) !== '' && !EM.test(clean(v)));
         name = j >= 0 ? clean(r[j]) : '';
       }
-      if (!email && !name) continue;
-      if (!EM.test(email)) { invalid++; continue; }
-      list.push({ email, name });
+      if (!email && !name && !r.some(v => clean(v))) continue;
+      if (!EM.test(email)) { if (r.some(v => clean(v))) invalid++; continue; }
+      const key = email.toLowerCase();
+      if (seen.has(key)) { dups++; continue; }
+      seen.add(key);
+      list.push({ email, name: name.slice(0, 120), company: cell('company').slice(0, 160), role: cell('role').slice(0, 80), phone: cell('phone').slice(0, 40) });
     }
-    return { list, invalid };
+    const LBL = { email: 'email', full: 'nombre', first: 'nombre', last: 'apellidos', company: 'empresa', role: 'cargo', phone: 'teléfono' };
+    const cols = hi >= 0 ? Object.keys(map).map(k => LBL[k] + ' («' + clean(rows[hi][map[k]]) + '»)') : [];
+    return { list, invalid, dups, cols };
   }
+
 
   static fmtSize(b) {
     if (!b) return '';
@@ -3489,9 +3590,20 @@ class Component extends DCLogic {
       };
     });
     const nRc = (this.state.mailRcpt || []).length;
-    const rcptTxt = nRc + (nRc === 1 ? ' destinatario listo' : ' destinatarios listos') +
-      (this.state.mailInvalid ? ' · ' + this.state.mailInvalid + ' filas sin email válido (se ignoran)' : '') +
-      '. Los duplicados y las bajas se quitan al enviar.';
+    const rcptTxt = nRc + (nRc === 1 ? ' contacto listo' : ' contactos listos') + (this.state.mailFile ? ' de ' + this.state.mailFile : '') +
+      (this.state.mailInvalid ? ' · ' + this.state.mailInvalid + (this.state.mailInvalid === 1 ? ' fila sin email válido' : ' filas sin email válido') + ' (se ignoran)' : '') +
+      (this.state.mailDups ? ' · ' + this.state.mailDups + (this.state.mailDups === 1 ? ' repetido quitado' : ' repetidos quitados') : '');
+    const rq = String(this.state.rcptQ || '').toLowerCase().trim();
+    const allR = (this.state.mailRcpt || []).map((r, i) => ({ r, i }));
+    const fR = rq ? allR.filter(x => [x.r.name, x.r.email, x.r.company, x.r.role].join(' ').toLowerCase().includes(rq)) : allR;
+    const RMAX = 300;
+    const rcptRows = fR.slice(0, RMAX).map(x => ({
+      n: x.i + 1, name: x.r.name || '', email: x.r.email, company: x.r.company || '', role: x.r.role || '',
+      delLabel: 'Quitar ' + x.r.email + ' de la lista',
+      del: () => this.setState(st => ({ mailRcpt: (st.mailRcpt || []).filter(y => y !== x.r) }))
+    }));
+    const rcptMore = fR.length > RMAX ? 'Se muestran ' + RMAX + ' de ' + fR.length + '. Busca para ver el resto.' : rq ? fR.length + (fR.length === 1 ? ' coincidencia' : ' coincidencias') : '';
+    const mCols = this.state.mailCols || [];
 
     const presCount = this.state.pres.length;
 
@@ -3662,7 +3774,16 @@ class Component extends DCLogic {
       selDel: () => this.delUser(this.state.selEmail),
       mailSubjRef: this.mailSubjRef, mailHtmlRef: this.mailHtmlRef, mailXlsRef: this.mailXlsRef, mailTestRef: this.mailTestRef, mailHerRef: this.mailHerRef,
       importExcel: () => this.importExcel(),
-      hasRcpt: nRc > 0, rcptTxt,
+      hasRcpt: nRc > 0, rcptTxt, rcptRows, rcptQ: this.state.rcptQ || '',
+      setRcptQ: e => this.setState({ rcptQ: e.target.value }),
+      hasRcptMore: !!rcptMore, rcptMore,
+      hasRcptCols: mCols.length > 0, rcptCols: 'Columnas detectadas: ' + mCols.join(', ') + '.',
+      clearRcpt: () => this.setState({ mailRcpt: null, mailInvalid: 0, mailDups: 0, mailCols: [], mailFile: '', rcptQ: '' }),
+      mailToLeads: this.state.mailToLeads !== false,
+      toggleToLeads: e => this.setState({ mailToLeads: !!e.target.checked }),
+      mailLeadSrc: this.state.mailLeadSrc || 'feria', setLeadSrc: e => this.setState({ mailLeadSrc: e.target.value }),
+      mailLeadSrcOpts: ['feria', 'mailing', 'visita', 'llamada', 'referido', 'manual'].map(k => ({ value: k, label: Component.LEAD_SOURCES[k] })),
+      mailLeadEvt: this.state.mailLeadEvt || '', setLeadEvt: e => this.setState({ mailLeadEvt: e.target.value }),
       testMail: () => this.testMail(), mailLive: () => this.mailLive(), sendMail: () => this.sendMail(),
       sendLabel: this.state.mailBusy ? 'Trabajando…' : (nRc ? 'Enviar a ' + nRc + (nRc === 1 ? ' persona' : ' personas') : 'Enviar mailing'),
       hasMailMsg: !!this.state.mailMsg, mailMsg: this.state.mailMsg, mailMsgColor: this.state.mailOk ? 'var(--ok)' : 'var(--danger)',
