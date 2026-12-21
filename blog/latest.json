@@ -1,6 +1,15 @@
 {
  "es": [
   {
+   "t": "Alarma de salida de cama: tipos y cómo elegir la adecuada",
+   "u": "/blog/alarma-de-salida-de-cama",
+   "img": "/blog/img/alarma-de-salida-de-cama/destacada-720.webp",
+   "alt": "Paciente leyendo una tableta en una cama de hospital que lleva bajo el colchón el sensor SmartBlanket de salida de cama",
+   "c": "Comunicación asistencial",
+   "d": "21 de diciembre de 2026",
+   "m": "7 min de lectura"
+  },
+  {
    "t": "Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir",
    "u": "/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera",
    "img": "/blog/img/pliego-tecnico-sistema-de-llamada-paciente-enfermera/destacada-720.webp",
@@ -17,18 +26,18 @@
    "c": "Comunicación asistencial",
    "d": "16 de diciembre de 2026",
    "m": "4 min de lectura"
-  },
-  {
-   "t": "Sistema de llamada paciente-enfermera: guía completa para hospitales y residencias",
-   "u": "/blog/sistema-de-llamada-paciente-enfermera-guia",
-   "img": "/blog/img/sistema-de-llamada-paciente-enfermera-guia/destacada-720.webp",
-   "alt": "Pulsadores de llamada y presencia de un sistema de llamada paciente-enfermera en la pared de una habitación de hospital",
-   "c": "Comunicación asistencial",
-   "d": "16 de diciembre de 2026",
-   "m": "8 min de lectura"
   }
  ],
  "en": [
+  {
+   "t": "Alarma de salida de cama: tipos y cómo elegir la adecuada",
+   "u": "/blog/alarma-de-salida-de-cama",
+   "img": "/blog/img/alarma-de-salida-de-cama/destacada-720.webp",
+   "alt": "Paciente leyendo una tableta en una cama de hospital que lleva bajo el colchón el sensor SmartBlanket de salida de cama",
+   "c": "Assistance communication",
+   "d": "December 21, 2026",
+   "m": "7 min read"
+  },
   {
    "t": "Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir",
    "u": "/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera",
@@ -46,15 +55,6 @@
    "c": "Assistance communication",
    "d": "December 16, 2026",
    "m": "4 min read"
-  },
-  {
-   "t": "Sistema de llamada paciente-enfermera: guía completa para hospitales y residencias",
-   "u": "/blog/sistema-de-llamada-paciente-enfermera-guia",
-   "img": "/blog/img/sistema-de-llamada-paciente-enfermera-guia/destacada-720.webp",
-   "alt": "Pulsadores de llamada y presencia de un sistema de llamada paciente-enfermera en la pared de una habitación de hospital",
-   "c": "Assistance communication",
-   "d": "December 16, 2026",
-   "m": "8 min read"
   }
  ]
 }

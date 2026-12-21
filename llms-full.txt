@@ -83,6 +83,7 @@ Asistente de voz con IA que atiende las peticiones del paciente las 24 horas sin
 
 ## Artículos del blog (español)
 
+- [Alarma de salida de cama: tipos y cómo elegir la adecuada](https://advantecnia.com/blog/alarma-de-salida-de-cama) (2026-12-21): Qué es una alarma de salida de cama, qué tipos existen (alfombra, almohadilla, sensor bajo colchón, sensor óptico) y cómo elegirla para hospital o residencia.
 - [Pliego técnico del sistema de llamada paciente-enfermera: qué debe incluir](https://advantecnia.com/blog/pliego-tecnico-sistema-de-llamada-paciente-enfermera) (2026-12-17): Qué incluir en el pliego técnico de un sistema de llamada paciente-enfermera: alcance, normas, integración, mantenimiento y criterios para comparar ofertas.
 - [Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente](https://advantecnia.com/blog/sensor-de-cama-manta-inteligente-hospitales-residencias) (2026-12-16): Cómo funciona un sensor de cama o manta inteligente: señales vitales, alarma de salida de cama y prevención de caídas en hospitales y residencias.
 - [Sistema de llamada paciente-enfermera: guía completa para hospitales y residencias](https://advantecnia.com/blog/sistema-de-llamada-paciente-enfermera-guia) (2026-12-16): Qué es un sistema de llamada (o llamado) paciente-enfermera, cómo funciona, qué componentes tiene, qué normas aplican y cómo elegirlo en España y Latinoamérica.

@@ -3,6 +3,7 @@ titulo: "Sensor de cama para hospitales y residencias: cómo funciona una manta 
 titulo_seo: "Sensor de cama y manta inteligente para residencias"
 descripcion: "Cómo funciona un sensor de cama o manta inteligente: señales vitales, alarma de salida de cama y prevención de caídas en hospitales y residencias."
 fecha: 2026-12-16
+actualizado: 2026-12-21
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "sensor de cama para residencias"
@@ -48,7 +49,7 @@ Se conecta por WiFi o 4G y responde en 1 a 3 segundos, de modo que el aviso lleg
 
 ## Por qué ayuda a prevenir caídas
 
-Levantarse de la cama, sobre todo de noche, es uno de los momentos de **más riesgo de caída** en hospitales y residencias. Las soluciones clásicas, como la alfombra de presión, avisan cuando el paciente ya está de pie. El sensor de cama avisa **antes**, cuando se incorpora o se sienta en el borde, y da margen para llegar a tiempo.
+Levantarse de la cama, sobre todo de noche, es uno de los momentos de **más riesgo de caída** en hospitales y residencias. Las soluciones clásicas, como la alfombra de presión, avisan cuando el paciente ya está de pie. El sensor de cama avisa **antes**, cuando se incorpora o se sienta en el borde, y da margen para llegar a tiempo. Comparamos todas las opciones en [tipos de alarma de salida de cama y cómo elegirla](/blog/alarma-de-salida-de-cama).
 
 | | Alfombra de presión | Sensor de cama |
 |---|---|---|
