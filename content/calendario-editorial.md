@@ -15,12 +15,12 @@ Cuando se acaben los temas, añade 15 nuevos siguiendo los mismos criterios: pre
 | 2026-12-16 | sistema-de-llamado-de-enfermeria-latinoamerica | sistema de llamado de enfermería | publicado (2026-12-16) |
 | 2026-12-17 | pliego-tecnico-sistema-de-llamada-paciente-enfermera | pliego técnico sistema de llamada paciente enfermera | publicado (2026-12-17) |
 | 2026-12-21 | alarma-de-salida-de-cama | alarma de salida de cama | publicado (2026-12-21) |
+| 2026-12-25 | tiempo-de-respuesta-llamada-paciente | tiempo de respuesta llamada paciente | publicado (2026-12-25) |
 
 ## Próximos temas
 
 | # | Fecha prevista | Slug propuesto | Título de trabajo | Keyword principal | Variantes (España / Latinoamérica) | Categoría | Solución | Enlazar a | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| 3 | 2026-12-28 | tiempo-de-respuesta-llamada-paciente | Tiempo de respuesta a la llamada del paciente: cómo medirlo y reducirlo | tiempo de respuesta llamada paciente | tiempo de respuesta al timbre, tiempo de respuesta de enfermería | asistencial | smartroom | pilar, tipos-de-comunicacion-en-enfermeria, como-funciona-un-sistema-de-llamada-paciente-enfermera | pendiente |
 | 4 | 2027-01-01 | sistema-de-llamada-ip-vs-analogico | Sistema de llamada IP o analógico: diferencias y cuál elegir | sistema de llamada enfermera IP | sistema de llamado IP, nurse call IP, llamada enfermera analógica | asistencial | smartcore | pilar, llamador-de-enfermeria-inalambrico, como-funciona-poe | pendiente |
 | 5 | 2027-01-05 | prevencion-de-caidas-en-residencias | Prevención de caídas en residencias y hospitales: la tecnología que funciona | prevención de caídas en residencias | prevención de caídas en hospitales, caídas en adultos mayores | asistencial | smartsense | pilar, alarma-de-salida-de-cama, llamador-de-enfermeria-en-residencias | pendiente |
 | 6 | 2027-01-09 | detector-de-caidas-residencias | Detector de caídas para residencias: sensor óptico, cama o pulsera | detector de caídas para residencias | detector de caídas para ancianos, sensor de caídas hospital | asistencial | smartsense | pilar, prevencion-de-caidas-en-residencias, sensor-de-cama-manta-inteligente-hospitales-residencias | pendiente |

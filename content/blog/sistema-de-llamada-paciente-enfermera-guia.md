@@ -3,6 +3,7 @@ titulo: "Sistema de llamada paciente-enfermera: guía completa para hospitales y
 titulo_seo: "Sistema de llamada paciente-enfermera: guía completa 2026"
 descripcion: "Qué es un sistema de llamada (o llamado) paciente-enfermera, cómo funciona, qué componentes tiene, qué normas aplican y cómo elegirlo en España y Latinoamérica."
 fecha: 2026-12-16
+actualizado: 2026-12-25
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "sistema de llamada paciente-enfermera"
@@ -65,7 +66,7 @@ Hoy ya no es solo un timbre. Un sistema moderno:
 3. **Se enciende la señalización.** La luz de pasillo sobre la puerta y el panel de la planta muestran el aviso.
 4. **El aviso llega al personal.** Aparece en la consola de enfermería y en los móviles del equipo asignado, ordenado por prioridad.
 5. **Enfermería acude y marca presencia.** Al entrar en la habitación se pulsa el botón de presencia, que anula la llamada y deja constancia de la atención.
-6. **Todo queda registrado.** El sistema guarda el historial para analizar tiempos de respuesta y carga de trabajo.
+6. **Todo queda registrado.** El sistema guarda el historial para analizar tiempos de respuesta y carga de trabajo; te contamos cómo hacerlo en [tiempo de respuesta a la llamada del paciente: cómo medirlo y reducirlo](/blog/tiempo-de-respuesta-llamada-paciente).
 
 En Advantecnia este flujo lo gestiona la familia **AdvantCare**, con avisos priorizados y trazables, y **Connect.IA**, nuestra inteligencia artificial, que clasifica cada llamada por urgencia y la dirige a la persona adecuada del equipo.
 

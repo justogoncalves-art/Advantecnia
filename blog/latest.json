@@ -1,6 +1,15 @@
 {
  "es": [
   {
+   "t": "Tiempo de respuesta a la llamada del paciente: cómo medirlo y reducirlo",
+   "u": "/blog/tiempo-de-respuesta-llamada-paciente",
+   "img": "/blog/img/tiempo-de-respuesta-llamada-paciente/destacada-720.webp",
+   "alt": "Control de enfermería de una planta de hospital con un enfermero caminando por el pasillo hacia las habitaciones",
+   "c": "Comunicación asistencial",
+   "d": "25 de diciembre de 2026",
+   "m": "7 min de lectura"
+  },
+  {
    "t": "Alarma de salida de cama: tipos y cómo elegir la adecuada",
    "u": "/blog/alarma-de-salida-de-cama",
    "img": "/blog/img/alarma-de-salida-de-cama/destacada-720.webp",
@@ -17,18 +26,18 @@
    "c": "Comunicación asistencial",
    "d": "17 de diciembre de 2026",
    "m": "7 min de lectura"
-  },
-  {
-   "t": "Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente",
-   "u": "/blog/sensor-de-cama-manta-inteligente-hospitales-residencias",
-   "img": "/blog/img/sensor-de-cama-manta-inteligente-hospitales-residencias/destacada-720.webp",
-   "alt": "Enfermera ayudando a una residente en silla de ruedas en la sala común de una residencia de mayores",
-   "c": "Comunicación asistencial",
-   "d": "16 de diciembre de 2026",
-   "m": "4 min de lectura"
   }
  ],
  "en": [
+  {
+   "t": "Tiempo de respuesta a la llamada del paciente: cómo medirlo y reducirlo",
+   "u": "/blog/tiempo-de-respuesta-llamada-paciente",
+   "img": "/blog/img/tiempo-de-respuesta-llamada-paciente/destacada-720.webp",
+   "alt": "Control de enfermería de una planta de hospital con un enfermero caminando por el pasillo hacia las habitaciones",
+   "c": "Assistance communication",
+   "d": "December 25, 2026",
+   "m": "7 min read"
+  },
   {
    "t": "Alarma de salida de cama: tipos y cómo elegir la adecuada",
    "u": "/blog/alarma-de-salida-de-cama",
@@ -46,15 +55,6 @@
    "c": "Assistance communication",
    "d": "December 17, 2026",
    "m": "7 min read"
-  },
-  {
-   "t": "Sensor de cama para hospitales y residencias: cómo funciona una manta inteligente",
-   "u": "/blog/sensor-de-cama-manta-inteligente-hospitales-residencias",
-   "img": "/blog/img/sensor-de-cama-manta-inteligente-hospitales-residencias/destacada-720.webp",
-   "alt": "Enfermera ayudando a una residente en silla de ruedas en la sala común de una residencia de mayores",
-   "c": "Assistance communication",
-   "d": "December 16, 2026",
-   "m": "4 min read"
   }
  ]
 }
