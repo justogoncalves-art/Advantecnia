@@ -99,6 +99,8 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Redis: `camps` (set de ids), `camp:<id>` (datos), `camp:<id>:q` (cola de destinatarios), `camp:<id>:fail` (errores), `suppressed` (bajas, set de emails).
 - Token de baja: HMAC del email con `SESSION_SECRET` (`unsubUrl`, `unsubOk`).
 - Editor a dos columnas: HTML a la izquierda y vista previa en vivo a la derecha (iframe con `sandbox=""` y `srcdoc`, variables con datos de ejemplo, ancho Escritorio/Móvil de 390 px). En pantallas estrechas se apilan.
+- Destinatarios: el Excel se lee al elegirlo (sin botón aparte) y se muestra en una tabla con buscador y botón para quitar cada contacto. `Component.parseRows` busca la fila de encabezados entre las 15 primeras, reconoce email, nombre/apellidos o nombre completo, empresa, cargo y teléfono (ES/EN), descarta columnas de opt-in, toma la hoja con más emails y quita repetidos. Si hay un archivo elegido sin leer, no deja enviar.
+- Contactos a Leads: con la casilla «Guardar los contactos en Leads» (marcada por defecto), `POST /api/mailings` recibe `leads: {source, event}` y llama a `bulkUpsert` de `_leads.js` (pocas llamadas a Redis aunque sean miles). Nuevos → estado `nuevo`; existentes → no cambia estado ni datos, solo completa vacíos. Entrada en el historial: «Mailing enviado: <asunto>», `event`, `camp`. Heriberto va marcado `internal` y no se guarda.
 - Excel/CSV: se lee en el navegador con SheetJS (`assets/vendor/xlsx-0.18.5.js`, bundle de `xlsx` 0.18.5 generado con esbuild, como el de Blob). Parser `Component.parseRows` en `dashboard.dc.html`.
 
 ## Pendientes conocidos

@@ -14,7 +14,8 @@ const summary = c => ({
 // Mailings: solo con la parte "Mailings" habilitada.
 //   GET    /api/mailings                    → historial
 //   GET    /api/mailings?id=...             → un envío con sus errores
-//   POST   /api/mailings                    → crear {subject, html, recipients:[{email,name}]}
+//   POST   /api/mailings                    → crear {subject, html, recipients:[{email,name,company,role,phone,internal}], leads:{source,event}|null}
+//                                              (con leads, los destinatarios se guardan también en Leads; los internal no)
 //   POST   /api/mailings?action=send&id=... → envía el siguiente lote de 100
 //   POST   /api/mailings?action=test        → prueba {subject, html, to}
 module.exports = async (req, res) => {
@@ -83,7 +84,24 @@ async function create(who, req, res) {
     cmds.push(['RPUSH', 'camp:' + id + ':q'].concat(rcpt.slice(i, i + 500).map(x => JSON.stringify(x))));
   }
   await redis(cmds);
-  return json(res, 201, { camp: summary(camp) });
+
+  // Contactos a Leads (CRM). Si falla, el envío sigue adelante y el panel muestra el motivo.
+  let leads = null;
+  if (b.leads && typeof b.leads === 'object') {
+    try {
+      const { bulkUpsert, slug } = require('./_leads');
+      const ok = new Set(rcpt.map(x => x.e));
+      const people = list.filter(r => r && !r.internal && ok.has(normEmail(r.email || r.mail)))
+        .map(r => ({ email: r.email || r.mail, name: r.name, company: r.company, role: r.role, phone: r.phone }));
+      const event = String(b.leads.event || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      leads = await bulkUpsert(people, slug(b.leads.source) || 'mailing', {
+        message: 'Mailing enviado: ' + subject, event, camp: id, by: who.name || who.email || ''
+      });
+    } catch (e) {
+      leads = { error: String(e.message || e).slice(0, 200) };
+    }
+  }
+  return json(res, 201, { camp: summary(camp), leads });
 }
 
 async function sendNext(rawId, res) {
