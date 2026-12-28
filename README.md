@@ -49,13 +49,13 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
 - Entrar: `/dashboard` pide email y contraseña. La sesión dura 7 días.
 - Crear cuentas: un administrador entra, abre la pestaña **Usuarios** y crea la cuenta con una contraseña inicial de al menos 10 caracteres. Compártela por un canal seguro.
 - Cambiar una contraseña o eliminar una cuenta: también desde **Usuarios**. Cambiar la contraseña desbloquea la cuenta si se bloqueó por intentos fallidos (10 errores en 15 minutos).
-- Presentaciones: en la pestaña **Presentaciones** se elige el archivo (PowerPoint `.pptx`, `.ppt`, `.pptm`, `.ppsx`, `.pps`, `.ppsm`, `.potx`, `.pot`, Keynote `.key`, OpenDocument `.odp` o PDF, hasta 100 MB), se marca para qué es y se completan título y descripción una sola vez:
+- Presentaciones: en la pestaña **Presentaciones** se elige el archivo (PowerPoint `.pptx`, `.ppt`, `.pptm`, `.ppsx`, `.pps`, `.ppsm`, `.potx`, `.pot`, Keynote `.key`, OpenDocument `.odp`, PDF o vídeo `.mp4`, `.mov`, `.m4v`, `.webm`, hasta 100 MB), se marca para qué es y se completan título y descripción una sola vez:
   - **Advantecnia**: va al bloque *Presentaciones de Advantecnia*. La ve todo el equipo con Presentaciones habilitada. Solo título y enlace; no caduca.
   - **Proveedores**: se eligen uno o varios proveedores y va al bloque *Proveedores*. Cada proveedor la ve al entrar al panel con su cuenta.
   - **Link único**: va al bloque *Links únicos*, con fecha de caducidad (por defecto a 30 días) y seguimiento de aperturas.
   - Se pueden marcar varias opciones: el archivo se sube una vez y aparece en cada bloque, cada uno con su propio enlace.
 - **Crear link único** (en Presentaciones de Advantecnia) y **Otro enlace** (en Links únicos) reutilizan el archivo sin volver a subirlo.
-- Cada enlace es `https://advantecnia.com/p/<código>`. Los PowerPoint y ODP se ven con el visor de Microsoft Office, los PDF en el navegador y los Keynote se descargan. El código es aleatorio y no se puede adivinar.
+- Cada enlace es `https://advantecnia.com/p/<código>`. Los PowerPoint y ODP se ven con el visor de Microsoft Office, los PDF en el navegador, los vídeos con el reproductor del navegador y los Keynote se descargan. El código es aleatorio y no se puede adivinar.
 - **Enviar por email** (Links únicos) abre tu programa de correo con el enlace; el correo lo envías tú.
 - Proveedores: un administrador los da de alta en **Usuarios** con el tipo de cuenta **Proveedor** (nombre de la empresa, email y contraseña). Un proveedor solo ve las presentaciones que tiene asignadas; no ve ninguna otra parte del panel.
 - Seguimiento: cada enlace cuenta las veces que se abre y guarda las últimas 100 aperturas (fecha, ciudad, país, dispositivo y navegador). No cuentan los robots, los escáneres de correo (Outlook, Proofpoint, Mimecast…), las recargas de la misma persona en 30 minutos ni las visitas del equipo con sesión iniciada en el panel.

@@ -176,7 +176,7 @@ module.exports = async (req, res) => {
         }
         const ext = presExt(pathname);
         if (!pathname.startsWith('presentations/' + who.folder + '/') || !ext) {
-          return json(res, 400, { error: 'Formato no admitido. Sube una presentación (PowerPoint, Keynote, OpenDocument o PDF).' });
+          return json(res, 400, { error: 'Formato no admitido. Sube una presentación (PowerPoint, Keynote, OpenDocument o PDF) o un vídeo (MP4, MOV, M4V o WebM).' });
         }
         const name = String(b.name || pathname.split('/').pop()).slice(0, 200);
         file = { name, ext, size: Math.max(0, parseInt(b.size, 10) || 0), url: url.toString(), pathname, title: name.replace(/\.[a-z0-9]+$/i, '').slice(0, TITLE_MAX) };

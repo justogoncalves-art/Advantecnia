@@ -48,6 +48,8 @@ function page(res, code, title, body) {
     '.btn:hover{background:#0B6F79}' +
     '.team{padding:8px clamp(16px,3vw,32px);background:#FFF6E5;border-bottom:1px solid #F1D9A6;font-size:13px;color:#6B4A0E}' +
     '.frame{flex:1;width:100%;border:0;min-height:0;background:#FFFFFF}' +
+    '.vid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0B1319;padding:16px}' +
+    '.vid video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000;border-radius:8px}' +
     '.card{max-width:520px;margin:16vh auto;padding:28px;background:#FFFFFF;border:1px solid #E3E9EA;border-radius:16px;display:grid;gap:14px}' +
     '.card img{width:150px;height:auto}.card h1{font-size:20px}.card p{margin:0;font-size:15px;line-height:1.6;color:#55636E}' +
     '@media (max-width:560px){.sep{display:none}.who{flex-wrap:wrap}}' +
@@ -249,6 +251,10 @@ module.exports = async (req, res) => {
     if (f.view === 'office') {
       const viewer = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(fileUrl);
       main = '<iframe class="frame" src="' + esc(viewer) + '" title="' + esc(p.title) + '" allowfullscreen></iframe>';
+    } else if (f.view === 'video') {
+      // El reproductor sigue la redirección a la URL firmada de Blob, que admite peticiones por rangos (avanzar y retroceder).
+      main = '<div class="vid"><video controls playsinline preload="metadata" src="/p/' + token + '/archivo" title="' + esc(p.title) + '">' +
+        'Tu navegador no puede reproducir este vídeo. <a href="/p/' + token + '/archivo">Descárgalo</a>.</video></div>';
     } else if (f.view === 'pdf') {
       main = '<iframe class="frame" src="/p/' + token + '/archivo" title="' + esc(p.title) + '"></iframe>';
     } else {
