@@ -48,23 +48,25 @@ const MAX_MSGS = 300;
 const NOTIFY_FROM = process.env.NOTIFY_FROM || 'Panel Advantecnia <avisos@advantecnia.com>';
 const SITE = (process.env.PUBLIC_URL || 'https://advantecnia.com').replace(/\/$/, '');
 
-async function notifyAuthor(dev, m, entry) {
+// kind 'msg': un mensaje del desarrollo; kind 'dev': el propio desarrollo (solicitud) para quien lo creó.
+async function notifyAuthor(dev, m, entry, kind) {
+  const W = kind === 'dev' ? { sub: 'Tu solicitud', obj: 'tu solicitud', label: 'Tu solicitud' } : { sub: 'Tu mensaje', obj: 'tu mensaje', label: 'Tu mensaje' };
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error('Falta la variable RESEND_API_KEY (clave de Resend).');
   if (!m.email || !EMAIL_OK(m.email)) throw new Error('Quien dejó el mensaje no tiene email.');
   const st = MSG_STATUS[m.status];
   const link = SITE + '/dashboard?tab=devs&dev=' + encodeURIComponent(dev.id);
-  const subject = (dev.name + ' · Tu mensaje: ' + st).replace(/[\r\n]+/g, ' ').slice(0, 200);
-  const head = entry.status ? entry.by + ' ha marcado tu mensaje como «' + st + '»' : entry.by + ' ha comentado tu mensaje';
+  const subject = (dev.name + ' · ' + W.sub + ': ' + st).replace(/[\r\n]+/g, ' ').slice(0, 200);
+  const head = entry.status ? entry.by + ' ha marcado ' + W.obj + ' como «' + st + '»' : entry.by + ' ha comentado ' + W.obj;
   const html = '<div style="font-family:Arial,sans-serif;color:#16374D;max-width:600px">' +
     '<p style="margin:0 0 4px;font-size:13px;color:#55636E">Desarrollo: ' + escHtml(dev.name) + '</p>' +
     '<h1 style="margin:0 0 16px;font-size:19px">' + escHtml(head) + '</h1>' +
-    '<p style="margin:0 0 6px;font-size:13px;color:#55636E">Tu mensaje</p>' +
+    '<p style="margin:0 0 6px;font-size:13px;color:#55636E">' + W.label + '</p>' +
     '<p style="margin:0 0 16px;padding:12px 14px;background:#F2F5F7;border-radius:8px;font-size:14px;line-height:1.5;white-space:pre-line">' + escHtml(m.text) + '</p>' +
     '<p style="margin:0 0 6px;font-size:14px"><strong>Estado:</strong> ' + escHtml(st) + '</p>' +
     (entry.text ? '<p style="margin:12px 0 6px;font-size:13px;color:#55636E">Comentario de ' + escHtml(entry.by) + '</p><p style="margin:0 0 16px;padding:12px 14px;border-left:3px solid #0E8C99;font-size:14px;line-height:1.5;white-space:pre-line">' + escHtml(entry.text) + '</p>' : '') +
     '<p style="margin:20px 0 0"><a href="' + escHtml(link) + '" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#0E8C99;color:#fff;text-decoration:none;font-weight:bold">Ver en el panel</a></p></div>';
-  const text = head + '\n\nDesarrollo: ' + dev.name + '\nTu mensaje: ' + m.text + '\nEstado: ' + st + (entry.text ? '\nComentario: ' + entry.text : '') + '\n\nVer en el panel: ' + link;
+  const text = head + '\n\nDesarrollo: ' + dev.name + '\n' + W.label + ': ' + m.text + '\nEstado: ' + st + (entry.text ? '\nComentario: ' + entry.text : '') + '\n\nVer en el panel: ' + link;
   const body = { from: NOTIFY_FROM, to: [m.email], subject, html, text };
   if (entry.email && EMAIL_OK(entry.email)) body.reply_to = entry.email;
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -102,7 +104,33 @@ async function messages(req, res, who, by) {
     const [vals] = await redis([['HVALS', key]]);
     const mine = (vals || []).map(v => JSON.parse(v)).filter(m => m.unseen && m.email && m.email === me);
     if (mine.length) await redis([['HSET', key].concat(...mine.map(m => { m.unseen = false; return [m.id, JSON.stringify(m)]; }))]);
+    if (dev.unseen && me && String(dev.creator || '').toLowerCase() === me) { dev.unseen = false; await redis([['SET', 'dev:' + devId, JSON.stringify(dev)]]); }
     return json(res, 200, { ok: true, seen: mine.length });
+  }
+
+  // Estado del propio desarrollo (No iniciado, En proceso, Finalizado) con comentario; avisa a quien lo creó.
+  if (req.method === 'PATCH' && q.action === 'progress') {
+    const status = MSG_STATUS[b.status] ? b.status : null;
+    const comment = longTxt(b.comment, 2000);
+    const cur = dev.progress || 'pendiente';
+    const changed = status && status !== cur;
+    if (!changed && !comment) return json(res, 400, { error: 'Cambia el estado o escribe un comentario.' });
+    const now = new Date().toISOString();
+    const entry = { at: now, by, email: me };
+    if (changed) { entry.status = status; dev.progress = status; }
+    if (comment) entry.text = comment;
+    dev.plog = (dev.plog || []).concat(entry).slice(-100);
+    dev.updated = now; dev.updatedBy = by;
+    const author = String(dev.creator || '').toLowerCase();
+    let notified = null;
+    if (author && author !== me) {
+      dev.unseen = true;
+      const m = { text: dev.summary || dev.name, email: author, status: dev.progress || 'pendiente' };
+      try { await notifyAuthor(dev, m, entry, 'dev'); entry.notified = true; notified = true; }
+      catch (e) { entry.notifyErr = String(e.message || e).slice(0, 200); notified = false; }
+    } else if (!author) entry.notifyErr = 'Este desarrollo no tiene un email de quien lo creó.';
+    await redis([['SET', 'dev:' + devId, JSON.stringify(dev)]]);
+    return json(res, 200, { item: dev, notified, notifyErr: entry.notifyErr || '' });
   }
 
   const mid = safeId(b.id || q.id);
@@ -125,7 +153,7 @@ async function messages(req, res, who, by) {
     let notified = null;
     if (m.email && m.email !== me) {
       m.unseen = true;
-      try { await notifyAuthor(dev, m, entry); entry.notified = true; notified = true; }
+      try { await notifyAuthor(dev, m, entry, 'msg'); entry.notified = true; notified = true; }
       catch (e) { entry.notifyErr = String(e.message || e).slice(0, 200); notified = false; }
     }
     await redis([['HSET', key, m.id, JSON.stringify(m)]]);
@@ -144,6 +172,7 @@ async function messages(req, res, who, by) {
 // GET    /api/desarrollos           → todos los desarrollos con sus mensajes (los ve cualquiera con la parte habilitada)
 // POST   /api/desarrollos?action=msg {dev, text}                    → nuevo mensaje
 // PATCH  /api/desarrollos?action=msg {dev, id, status?, comment?}   → estado (pendiente|proceso|hecho) y/o comentario; avisa a quien lo dejó
+// PATCH  /api/desarrollos?action=progress {dev, status?, comment?} → estado del propio desarrollo; avisa a quien lo creó
 // POST   /api/desarrollos?action=seen {dev}                         → quien dejó los mensajes los marca como vistos
 // DELETE /api/desarrollos?action=msg&dev=…&id=…                     → borrar mensaje (quien lo dejó o un administrador)
 // POST   /api/desarrollos {…}       → crear
@@ -157,7 +186,7 @@ module.exports = async (req, res) => {
 
   try {
     const action = req.query && req.query.action;
-    if (action === 'msg' || action === 'seen') return await messages(req, res, who, by);
+    if (action === 'msg' || action === 'seen' || action === 'progress') return await messages(req, res, who, by);
 
     if (req.method === 'GET') {
       const [ids] = await redis([['SMEMBERS', 'devs']]);
