@@ -1632,12 +1632,30 @@ section.list{box-shadow:none}
         <div style="display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface-2)">
           <strong style="font-size:15px">{{ clientFormTitle }}</strong>
           <sc-if value="{{ cfPro }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cliente<select ref="{{ cfType }}" onChange="{{ cfTypeChange }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"><sc-for list="{{ ctypeOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descuento producto propio %<input ref="{{ cfDiscOwn }}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="{{ cfOwnPh }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
-              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Descuento tercerizado %<input ref="{{ cfDiscThird }}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="{{ cfThirdPh }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label>
+          <div style="display:grid;gap:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+            <sc-if value="{{ pcF.showData }}" hint-placeholder-val="{{ false }}">
+              <strong style="font-size:14px;font-weight:800">Datos de la empresa</strong>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end"><sc-for list="{{ pcF.data }}" as="f" hint-placeholder-count="8"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for></div>
+            </sc-if>
+            <strong style="font-size:14px;font-weight:800">Condiciones económicas</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end">
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cliente<select value="{{ pcF.type }}" onChange="{{ pcF.setType }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"><sc-for list="{{ pcF.types }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+              <sc-for list="{{ pcF.econ }}" as="f" hint-placeholder-count="7"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" inputmode="{{ f.im }}" min="0" step="{{ f.step }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for>
             </div>
-            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Vacío: usa el descuento de su tipo. Para darle acceso como distribuidor, crea su cuenta en Usuarios con el tipo Distribuidor y elige esta ficha.</p>
+            <div style="display:grid;gap:8px">
+              <span style="font-size:13px;font-weight:700">Descuento por familia</span>
+              <span style="font-size:12px;line-height:1.5;color:var(--muted)">Sustituye al descuento de producto propio o tercerizado en esa familia del catálogo.</span>
+              <sc-for list="{{ pcF.fams }}" as="r" hint-placeholder-count="1">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <select value="{{ r.fam }}" onChange="{{ r.setFam }}" aria-label="Familia" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;flex:1 1 240px;width:auto"><option value="">Elige una familia</option><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                  <input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="{{ r.pct }}" onInput="{{ r.setPct }}" placeholder="%" aria-label="Descuento de la familia (%)" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;width:100px">
+                  <button type="button" onClick="{{ r.del }}" style="height:36px;padding:0 10px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Quitar</button>
+                </div>
+              </sc-for>
+              <div><button type="button" onClick="{{ pcF.addFam }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Añadir descuento por familia</button></div>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Descuentos vacíos: los de su tipo. La forma de pago, los portes y la validez salen en su PDF con precios netos. El límite de crédito solo lo ve la administración.</p>
+          </div>
           </sc-if>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Empresa o nombre<input ref="{{ cfName }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Persona de contacto<input ref="{{ cfContact }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input ref="{{ cfEmail }}" type="email"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Teléfono<input ref="{{ cfPhone }}" type="tel"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">NIF / CIF<input ref="{{ cfNif }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Dirección<input ref="{{ cfAddress }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Código postal<input ref="{{ cfZip }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">Ciudad<input ref="{{ cfCity }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:700">País<input ref="{{ cfCountry }}" type="text"  style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%"></label></div>
@@ -1855,9 +1873,35 @@ section.list{box-shadow:none}
       </div>
       </sc-if>
       <sc-if value="{{ nuIsDist }}" hint-placeholder-val="{{ false }}">
-        <div style="display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:var(--accent-soft)">
-          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ nuClient }}" onChange="{{ nuClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;background:var(--surface)"><option value="">Elige la ficha…</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
-          <p style="margin:0;font-size:13px;line-height:1.5">Un distribuidor entra al panel con su email y contraseña y solo ve Presupuestos: el catálogo con su precio, sus clientes y sus propias ofertas, que descarga en PVP o con su descuento. El descuento sale de su ficha (Presupuestos → Clientes). {{ distNoClients }}</p>
+        <div style="display:grid;gap:12px">
+          <p style="margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.5">Un distribuidor o cliente profesional entra al panel con su email y contraseña y solo ve Presupuestos: el catálogo con su precio, sus clientes y sus propias ofertas, que descarga en PVP o con su precio neto.</p>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ nuClient }}" onChange="{{ nuClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"><option value="">Nueva ficha con los datos de abajo</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <sc-if value="{{ nuNewFicha }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;gap:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+            <sc-if value="{{ nuF.showData }}" hint-placeholder-val="{{ false }}">
+              <strong style="font-size:14px;font-weight:800">Datos de la empresa</strong>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end"><sc-for list="{{ nuF.data }}" as="f" hint-placeholder-count="8"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for></div>
+            </sc-if>
+            <strong style="font-size:14px;font-weight:800">Condiciones económicas</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end">
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cliente<select value="{{ nuF.type }}" onChange="{{ nuF.setType }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"><sc-for list="{{ nuF.types }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+              <sc-for list="{{ nuF.econ }}" as="f" hint-placeholder-count="7"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" inputmode="{{ f.im }}" min="0" step="{{ f.step }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for>
+            </div>
+            <div style="display:grid;gap:8px">
+              <span style="font-size:13px;font-weight:700">Descuento por familia</span>
+              <span style="font-size:12px;line-height:1.5;color:var(--muted)">Sustituye al descuento de producto propio o tercerizado en esa familia del catálogo.</span>
+              <sc-for list="{{ nuF.fams }}" as="r" hint-placeholder-count="1">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <select value="{{ r.fam }}" onChange="{{ r.setFam }}" aria-label="Familia" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;flex:1 1 240px;width:auto"><option value="">Elige una familia</option><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                  <input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="{{ r.pct }}" onInput="{{ r.setPct }}" placeholder="%" aria-label="Descuento de la familia (%)" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;width:100px">
+                  <button type="button" onClick="{{ r.del }}" style="height:36px;padding:0 10px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Quitar</button>
+                </div>
+              </sc-for>
+              <div><button type="button" onClick="{{ nuF.addFam }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Añadir descuento por familia</button></div>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Descuentos vacíos: los de su tipo. La forma de pago, los portes y la validez salen en su PDF con precios netos. El límite de crédito solo lo ve la administración.</p>
+          </div>
+          </sc-if>
         </div>
       </sc-if>
       <sc-if value="{{ nuIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.5">Un proveedor entra al panel con su email y contraseña y solo ve las presentaciones que le asignéis en Presentaciones, bloque Proveedores. No tiene acceso a ninguna otra parte.</p></sc-if>
@@ -1890,8 +1934,35 @@ section.list{box-shadow:none}
           <select ref="{{ selRoleRef }}" onChange="{{ selRoleChange }}" style="height:40px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface)"><option value="user">Equipo</option><option value="admin">Administrador</option><option value="proveedor">Proveedor</option><option value="distribuidor">Distribuidor</option></select>
         </label>
         <sc-if value="{{ selIsDist }}" hint-placeholder-val="{{ false }}">
-          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ selClient }}" onChange="{{ selClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);width:100%;background:var(--surface)"><option value="">Elige la ficha…</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
-          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Distribuidor: solo ve Presupuestos, con sus clientes, sus ofertas y el descuento de su ficha.</p>
+          <label style="display:grid;gap:6px;font-size:13px;font-weight:700;max-width:420px">Ficha de cliente<select value="{{ selClient }}" onChange="{{ selClientChange }}" aria-label="Ficha de cliente del distribuidor" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"><option value="">Elige su ficha</option><sc-for list="{{ distClientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Distribuidor o cliente profesional: solo ve Presupuestos, con sus clientes, sus ofertas y las condiciones de su ficha.</p>
+          <sc-if value="{{ selHasFicha }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;gap:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+            <sc-if value="{{ selF.showData }}" hint-placeholder-val="{{ false }}">
+              <strong style="font-size:14px;font-weight:800">Datos de la empresa</strong>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end"><sc-for list="{{ selF.data }}" as="f" hint-placeholder-count="8"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for></div>
+            </sc-if>
+            <strong style="font-size:14px;font-weight:800">Condiciones económicas</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end">
+              <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Tipo de cliente<select value="{{ selF.type }}" onChange="{{ selF.setType }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"><sc-for list="{{ selF.types }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+              <sc-for list="{{ selF.econ }}" as="f" hint-placeholder-count="7"><label style="display:grid;gap:6px;font-size:13px;font-weight:700">{{ f.label }}<input type="{{ f.type }}" value="{{ f.value }}" onInput="{{ f.set }}" placeholder="{{ f.ph }}" inputmode="{{ f.im }}" min="0" step="{{ f.step }}" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%"></label></sc-for>
+            </div>
+            <div style="display:grid;gap:8px">
+              <span style="font-size:13px;font-weight:700">Descuento por familia</span>
+              <span style="font-size:12px;line-height:1.5;color:var(--muted)">Sustituye al descuento de producto propio o tercerizado en esa familia del catálogo.</span>
+              <sc-for list="{{ selF.fams }}" as="r" hint-placeholder-count="1">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <select value="{{ r.fam }}" onChange="{{ r.setFam }}" aria-label="Familia" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;flex:1 1 240px;width:auto"><option value="">Elige una familia</option><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                  <input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="{{ r.pct }}" onInput="{{ r.setPct }}" placeholder="%" aria-label="Descuento de la familia (%)" style="height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);width:100%;width:100px">
+                  <button type="button" onClick="{{ r.del }}" style="height:36px;padding:0 10px;border:0;background:none;color:var(--danger);font:inherit;font-size:13px;font-weight:700;cursor:pointer">Quitar</button>
+                </div>
+              </sc-for>
+              <div><button type="button" onClick="{{ selF.addFam }}" style="height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Añadir descuento por familia</button></div>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">Descuentos vacíos: los de su tipo. La forma de pago, los portes y la validez salen en su PDF con precios netos. El límite de crédito solo lo ve la administración.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button type="button" onClick="{{ saveSelFicha }}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer" style-hover="background:var(--accent-hover)">{{ selFichaBtn }}</button><span style="font-size:13px;color:var(--muted)">Guarda los datos y las condiciones de la ficha. El tipo de cuenta se guarda con «Guardar cambios».</span></div>
+          </sc-if>
         </sc-if>
         <sc-if value="{{ selIsProv }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Proveedor: solo ve las presentaciones que tiene asignadas. No tiene partes del panel.</p></sc-if>
         <sc-if value="{{ selNotProv }}" hint-placeholder-val="{{ true }}">
@@ -1926,6 +1997,7 @@ class Component extends DCLogic {
     exp: {},
     vt: 'catalog', cat: null, imgSet: null, catQ: '', catFam: '', catShow: 60, clients: [], clientsLoaded: false, quotes: [], quotesLoaded: false,
     ventMsg: '', ventOk: true, prodEdit: null, newProdOpen: false, importMsg: '', importOk: true, qd: null, qbQ: '', qbFam: '', qbSel: {}, qbPick: false, cq: '', qQ: '', clQ: '',
+    fx: {}, fichaBusy: false,
     clientForm: null, clientCtx: 'list', saving: false, done: null, pdfBusy: false,
     drive: null, driveFolder: '', driveQ: '', driveMsg: '', driveOk: true, driveBusy: false, driveUsage: null, upQueue: [], compress: true, newFolderOpen: false, dragging: false,
     theme: (() => { try { return localStorage.getItem('advdash-theme') || 'auto'; } catch (e) { return 'auto'; } })(),
@@ -2105,12 +2177,88 @@ class Component extends DCLogic {
   static CTYPES = [['mayorista', 'Mayorista'], ['distribuidor', 'Distribuidor'], ['integrador', 'Integrador'], ['instalador', 'Instalador'], ['final', 'Cliente final']];
   static ctypeLabel(k) { return (Component.CTYPES.find(t => t[0] === k) || [k, 'Cliente final'])[1]; }
   static pctTxt(n) { return String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',') + ' %'; }
-  // Importe neto de una línea con el descuento profesional (propio o tercerizado).
+  // Descuento profesional: el de la familia si la ficha lo tiene; si no, propio o tercerizado.
+  static discOf(fam, third, t) { return !t ? 0 : t.fam && t.fam[fam || ''] != null ? t.fam[fam || ''] : third ? t.third : t.own; }
+  // Importe neto de una línea con el descuento profesional.
   lineNet(l, tier) {
     const n = v => Number(String(v).replace(',', '.')) || 0;
     const p = this.prodByCode(l.code);
-    const third = p ? !!p.third : !!l.third;
-    return n(l.qty) * n(l.price) * (1 - (tier ? (third ? tier.third : tier.own) : 0) / 100);
+    return n(l.qty) * n(l.price) * (1 - Component.discOf(p ? p.fam : l.fam, p ? !!p.third : !!l.third, tier) / 100);
+  }
+  // Condiciones de una ficha en texto (crédito solo si se pide: administración).
+  static condTxt(c, withCredit) {
+    if (!c) return '';
+    const M = n => { const [i, d] = String(Math.round((Number(n) || 0) * 100) / 100).split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '') + ' €'; };
+    const pay = [c.payment, c.payDays ? 'a ' + c.payDays + ' días' : ''].filter(Boolean).join(' ');
+    const fam = c.fam || c.famDisc;
+    return [pay && 'Pago: ' + pay, c.freeShip ? 'Portes pagados desde ' + M(c.freeShip) : '', c.validity ? 'Validez de oferta: ' + c.validity + ' días' : '',
+      withCredit && c.credit ? 'Límite de crédito: ' + M(c.credit) : '',
+      fam && Object.keys(fam).length ? 'Por familia: ' + Object.entries(fam).map(([k, v]) => k + ' ' + Component.pctTxt(v)).join(', ') : ''].filter(Boolean).join(' · ');
+  }
+
+  // ---- Ficha de cliente: datos y condiciones económicas (Usuarios y Presupuestos) ----
+  static FX_DATA = [['name', 'Empresa o nombre', 'text'], ['contact', 'Persona de contacto', 'text'], ['phone', 'Teléfono', 'tel'], ['nif', 'NIF / CIF', 'text'], ['address', 'Dirección', 'text'], ['zip', 'Código postal', 'text'], ['city', 'Ciudad', 'text'], ['country', 'País', 'text']];
+  static FX_ECON = [['discOwn', 'Descuento producto propio %', 100, '0.5'], ['discThird', 'Descuento tercerizado %', 100, '0.5'], ['payment', 'Forma de pago', 0, ''], ['payDays', 'Plazo de pago (días)', 365, '1'], ['credit', 'Límite de crédito (€)', 1e8, '100'], ['freeShip', 'Portes pagados desde (€)', 1e8, '50'], ['validity', 'Validez de la oferta (días)', 365, '1']];
+  static fxFrom(c, defType) {
+    c = c || {};
+    const v = x => (x == null ? '' : String(x));
+    const f = { id: c.id || '', type: c.type || defType || 'final', famRows: Object.entries(c.famDisc || {}).map(([fam, pct]) => ({ fam, pct: String(pct) })) };
+    Component.FX_DATA.forEach(([k]) => { f[k] = v(c[k]); });
+    Component.FX_ECON.forEach(([k]) => { f[k] = v(c[k]); });
+    if (!c.id && !f.country) f.country = 'España';
+    return f;
+  }
+  static fxBody(f, withData) {
+    const b = { type: f.type, famDisc: {} };
+    Component.FX_ECON.forEach(([k]) => { b[k] = String(f[k] == null ? '' : f[k]).trim(); });
+    (f.famRows || []).forEach(r => { if (r.fam && String(r.pct).trim() !== '') b.famDisc[r.fam] = String(r.pct).trim(); });
+    if (withData) Component.FX_DATA.forEach(([k]) => { b[k] = String(f[k] == null ? '' : f[k]).trim(); });
+    return b;
+  }
+  // La ficha de la cuenta elegida se lee de su cliente hasta que se toca.
+  fxCur(key) {
+    const st = (this.state.fx || {})[key];
+    if (key === 'sel') {
+      const id = this.state.selClient || '';
+      return st && st.id === id ? st : Component.fxFrom((this.state.clients || []).find(c => c.id === id), 'distribuidor');
+    }
+    return st || Component.fxFrom(null, key === 'nu' ? 'distribuidor' : 'final');
+  }
+  setFx(key, patch) { this.setState({ fx: Object.assign({}, this.state.fx, { [key]: Object.assign({}, this.fxCur(key), patch) }) }); }
+  fxVals(key, showData) {
+    const C = Component, f = this.fxCur(key), cat = this.state.cat || {};
+    const cfgT = ((cat.cfg || {}).types || {})[f.type] || null;
+    const fams = Array.from(new Set((cat.products || []).map(p => p.fam).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+    const set = k => e => this.setFx(key, { [k]: e.target.value });
+    const rows = f.famRows || [];
+    const setRow = (i, patch) => this.setFx(key, { famRows: rows.map((r, j) => (j === i ? Object.assign({}, r, patch) : r)) });
+    const ph = { discOwn: cfgT ? 'Por tipo: ' + C.pctTxt(cfgT.own) : '', discThird: cfgT ? 'Por tipo: ' + C.pctTxt(cfgT.third) : '', payment: 'Transferencia, confirming…', payDays: '30', credit: 'Sin límite', freeShip: 'Siempre a cargo del cliente', validity: '30' };
+    return {
+      showData: !!showData, type: f.type, setType: set('type'),
+      types: C.CTYPES.map(([value, label]) => ({ value, label })),
+      data: C.FX_DATA.map(([k, label, type]) => ({ label, type, value: f[k], set: set(k), ph: k === 'name' && key === 'nu' ? 'Vacío: el nombre de la cuenta' : '' })),
+      econ: C.FX_ECON.map(([k, label, max, step]) => ({ label, type: max ? 'number' : 'text', im: max ? 'decimal' : 'text', step, value: f[k], set: set(k), ph: ph[k] || '' })),
+      fams: rows.map((r, i) => ({
+        fam: r.fam, pct: r.pct,
+        opts: (r.fam && !fams.includes(r.fam) ? [r.fam] : []).concat(fams.filter(x => x === r.fam || !rows.some(o => o.fam === x))).map(x => ({ value: x, label: x })),
+        setFam: e => setRow(i, { fam: e.target.value }), setPct: e => setRow(i, { pct: e.target.value }),
+        del: () => this.setFx(key, { famRows: rows.filter((_, j) => j !== i) })
+      })),
+      addFam: () => this.setFx(key, { famRows: rows.concat([{ fam: '', pct: '' }]) })
+    };
+  }
+  async saveSelFicha() {
+    const f = this.fxCur('sel');
+    if (!f.id) return;
+    const body = Object.assign({ id: f.id }, Component.fxBody(f, true));
+    if (!body.name) return this.setState({ userOk: false, userMsg: 'Escribe el nombre de la empresa.' });
+    this.setState({ fichaBusy: true });
+    try {
+      const j = await this.api('/api/ventas?action=client', { method: 'PATCH', body: JSON.stringify(body) });
+      this.setState({ fichaBusy: false, clients: (this.state.clients || []).map(c => (c.id === j.item.id ? j.item : c)), fx: Object.assign({}, this.state.fx, { sel: Component.fxFrom(j.item, 'distribuidor') }), userOk: true, userMsg: 'Ficha de ' + j.item.name + ' guardada.' });
+    } catch (e) {
+      this.setState({ fichaBusy: false, userOk: false, userMsg: 'No se ha podido guardar la ficha: ' + e.message });
+    }
   }
   // Descuento profesional del presupuesto en edición: el del distribuidor, o el de la ficha elegida.
   qdTier(qd) {
@@ -2374,13 +2522,13 @@ class Component extends DCLogic {
       if (this.rCfDiscThird.current) this.rCfDiscThird.current.value = c && c.discThird != null ? c.discThird : '';
       if (this.rCfName.current) this.rCfName.current.focus();
     });
-    this.setState({ cfType: (c && c.type) || 'final' });
+    this.setState({ cfType: (c && c.type) || 'final', fx: Object.assign({}, this.state.fx, { pc: Component.fxFrom(c, 'final') }) });
   }
   async saveClient() {
     const v = r => (r.current ? r.current.value : '');
     const body = { name: v(this.rCfName).trim(), contact: v(this.rCfContact).trim(), email: v(this.rCfEmail).trim(), phone: v(this.rCfPhone).trim(), nif: v(this.rCfNif).trim(), address: v(this.rCfAddress).trim(), zip: v(this.rCfZip).trim(), city: v(this.rCfCity).trim(), country: v(this.rCfCountry).trim(), notes: v(this.rCfNotes) };
     if (!body.name) return this.setVent('Escribe el nombre del cliente o de la empresa.', false);
-    if ((this.state.me || {}).role === 'admin' && this.rCfType.current) Object.assign(body, { type: v(this.rCfType), discOwn: v(this.rCfDiscOwn).trim(), discThird: v(this.rCfDiscThird).trim() });
+    if ((this.state.me || {}).role === 'admin' && this.state.clientCtx !== 'builder') Object.assign(body, Component.fxBody(this.fxCur('pc'), false));
     const editing = this.state.clientForm && this.state.clientForm !== 'new';
     try {
       const j = await this.api('/api/ventas?action=client', { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(editing ? Object.assign({ id: this.state.clientForm }, body) : body) });
@@ -2436,8 +2584,16 @@ class Component extends DCLogic {
   // Al elegir un cliente profesional de Advantecnia, su descuento pasa a ser el precio neto del presupuesto.
   pickClient(qd, c) {
     const next = Object.assign({}, qd, { client: c });
-    if (c && !c.owner && c.type && c.type !== 'final' && (this.state.me || {}).role !== 'distribuidor') next.tierId = c.id;
+    if (c && !c.owner && c.type && c.type !== 'final' && (this.state.me || {}).role !== 'distribuidor') { next.tierId = c.id; this.tierCond(next, c); }
     return next;
+  }
+  // Forma de pago y validez de la ficha profesional al presupuesto (en el borrador y en el formulario abierto).
+  tierCond(qd, c) {
+    if (!c) return qd;
+    const pay = [c.payment, c.payDays ? 'a ' + c.payDays + ' días' : ''].filter(Boolean).join(' ');
+    if (pay) { qd.payment = pay; if (this.rQfPayment && this.rQfPayment.current) this.rQfPayment.current.value = pay; }
+    if (c.validity) { qd.validity = c.validity; if (this.rQfValidity && this.rQfValidity.current) this.rQfValidity.current.value = c.validity; }
+    return qd;
   }
   addLine(code) {
     const p = this.prodByCode(code);
@@ -2588,7 +2744,7 @@ class Component extends DCLogic {
     const stockBadge = s => s == null ? { t: 'Sin stock fijado', bg: 'var(--sunken)', fg: 'var(--muted)' } : s <= 0 ? { t: 'Sin existencias', bg: 'var(--danger-soft)', fg: 'var(--danger)' } : s < 5 ? { t: s + ' en stock', bg: 'var(--warn-soft)', fg: 'var(--warn)' } : { t: s + ' en stock', bg: 'var(--ok-soft)', fg: 'var(--ok)' };
     const catRows = shown.map(p => {
       const img = this.prodImg(p);
-      const st = myTier ? { t: 'Tu precio ' + M(p.price * (1 - (p.third ? myTier.third : myTier.own) / 100)), bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' } : stockBadge(p.stock);
+      const st = myTier ? { t: 'Tu precio ' + M(p.price * (1 - C.discOf(p.fam, p.third, myTier) / 100)), bg: 'var(--accent-soft)', fg: 'var(--accent-ink)' } : stockBadge(p.stock);
       return Object.assign({
         code: p.code, name: p.name, unit: p.unit || 'ud', desc: p.desc || 'Sin descripción.', img, hasImg: !!img, noImg: !img,
         sub: p.code + (p.sub ? ' · ' + p.sub : p.fam ? ' · ' + p.fam : ''), famTxt: [p.fam, p.sub].filter(Boolean).join(' › ') + (p.third ? ' · Tercerizado' : ' · Producto propio'),
@@ -2629,7 +2785,7 @@ class Component extends DCLogic {
       isPro: !!c.type && c.type !== 'final' && !isDist, typeTxt: C.ctypeLabel(c.type) + (c.tier ? ' · ' + C.pctTxt(c.tier.own) + (c.tier.third !== c.tier.own ? ' / ' + C.pctTxt(c.tier.third) : '') : ''),
       canDel: admin || (isDist && c.owner === me.email),
       nQuotes: nQ(c.id) + (nQ(c.id) === 1 ? ' presupuesto' : ' presupuestos'),
-      details: [!isDist && c.type ? 'Tipo: ' + C.ctypeLabel(c.type) + (c.tier && c.type !== 'final' ? ' · descuento ' + tierTxt(c.tier) + (c.discOwn == null && c.discThird == null ? ' (el de su tipo)' : '') : '') : '', c.contact && 'Contacto: ' + c.contact, c.email && 'Email: ' + c.email, c.phone && 'Teléfono: ' + c.phone, c.nif && 'NIF: ' + c.nif,
+      details: [!isDist && c.type ? 'Tipo: ' + C.ctypeLabel(c.type) + (c.tier && c.type !== 'final' ? ' · descuento ' + tierTxt(c.tier) + (c.discOwn == null && c.discThird == null ? ' (el de su tipo)' : '') : '') : '', !isDist && C.condTxt(c, admin) ? 'Condiciones: ' + C.condTxt(c, admin) : '', c.contact && 'Contacto: ' + c.contact, c.email && 'Email: ' + c.email, c.phone && 'Teléfono: ' + c.phone, c.nif && 'NIF: ' + c.nif,
         [c.address, [c.zip, c.city].filter(Boolean).join(' '), c.country].filter(Boolean).join(', '), c.notes].filter(Boolean).join('\n'),
       quote: () => this.newQuote({ client: c }), edit: () => this.openClientForm(c.id, 'list'), del: () => this.delClient(c.id)
     }, this.expRow('k:' + c.id)));
@@ -2654,7 +2810,7 @@ class Component extends DCLogic {
     const tier = this.qdTier(qd);
     const qbLines = qd.lines.map(l => {
       const tx = this.lineTexts(l, qd.lang), p = this.prodByCode(l.code);
-      const netInfo = tier ? ' · neto ' + M(this.lineNet(l, tier)) + ' (' + C.pctTxt(p && p.third ? tier.third : tier.own) + ')' : '';
+      const netInfo = tier ? ' · neto ' + M(this.lineNet(l, tier)) + ' (' + C.pctTxt(C.discOf(p ? p.fam : l.fam, p ? p.third : l.third, tier)) + ')' : '';
       return { code: l.code, name: tx.name, img: tx.img, hasImg: !!tx.img, qty: l.qty, price: l.price, disc: l.disc,
         stockTxt: (p && p.stock != null ? (p.stock <= 0 ? 'sin existencias' : p.stock + ' en stock') + (p.stock != null && n(l.qty) > p.stock ? ' (no llega)' : '') : 'PVP de catálogo ' + M(p ? p.price : l.price)) + netInfo,
         amountTxt: M(n(l.qty) * n(l.price) * (1 - Math.min(100, n(l.disc)) / 100)),
@@ -2674,7 +2830,7 @@ class Component extends DCLogic {
     return {
       showVentas: show, vTabs,
       isDistV: isDist && !!myTier, distName: myTier ? myTier.name : '',
-      distInfo: myTier ? C.ctypeLabel(myTier.type) + ' · tu descuento: ' + tierTxt(myTier) + '. Tus presupuestos se descargan en PVP para tu cliente o con tu precio neto.' : '',
+      distInfo: myTier ? C.ctypeLabel(myTier.type) + ' · tu descuento: ' + tierTxt(myTier) + (C.condTxt(myTier) ? ' · ' + C.condTxt(myTier) : '') + '. Tus presupuestos se descargan en PVP para tu cliente o con tu precio neto.' : '',
       cfgTypes: admin ? C.CTYPES.map(([k, label]) => { const t = (this.cfgDraft().types || {})[k] || { own: 0, third: 0 }; return { label, own: t.own, third: t.third, ownAria: label + ': descuento producto propio', thirdAria: label + ': descuento tercerizado',
         setOwn: e => this.setCfg(d => { d.types[k] = Object.assign({}, d.types[k], { own: e.target.value }); }), setThird: e => this.setCfg(d => { d.types[k] = Object.assign({}, d.types[k], { third: e.target.value }); }) }; }) : [],
       cfgFams: admin ? fams.map(f => { const on = this.cfgDraft().thirdFams.includes(f); return { label: f, checked: on, border: on ? 'var(--accent)' : 'var(--border-strong)', bg: on ? 'var(--accent-soft)' : 'var(--surface)',
@@ -2682,13 +2838,13 @@ class Component extends DCLogic {
       cfgFamHelp: (cat.cfg && cat.cfg.thirdAuto ? 'Ahora mismo se marcan solas las familias de otras marcas. ' : '') + 'Marca las familias que importamos e integramos: llevan el descuento de tercerizado.',
       saveCfg: () => this.saveCfg(), cfgSaveTxt: this.state.cfgBusy ? 'Guardando…' : 'Guardar descuentos',
       hasCfgMsg: !!this.state.cfgMsg, cfgMsg: this.state.cfgMsg, cfgMsgColor: this.state.cfgOk ? 'var(--ok)' : 'var(--danger)',
-      cfPro: admin && this.state.clientCtx !== 'builder', cfType: this.rCfType, cfDiscOwn: this.rCfDiscOwn, cfDiscThird: this.rCfDiscThird,
+      cfPro: admin && this.state.clientCtx !== 'builder', pcF: this.fxVals('pc', false), cfType: this.rCfType, cfDiscOwn: this.rCfDiscOwn, cfDiscThird: this.rCfDiscThird,
       cfTypeChange: e => this.setState({ cfType: e.target.value }),
       ctypeOpts: C.CTYPES.map(([value, label]) => ({ value, label })),
       cfOwnPh: 'Por tipo: ' + C.pctTxt((((cat.cfg || {}).types || {})[this.state.cfType || 'final'] || {}).own),
       cfThirdPh: 'Por tipo: ' + C.pctTxt((((cat.cfg || {}).types || {})[this.state.cfType || 'final'] || {}).third),
       qbPriceLock: isDist, qbCanTier: !isDist && !qd.lockedTier, qbTierId: qd.tierId || '',
-      qbTierChange: e => this.setState({ qd: Object.assign({}, this.state.qd, { tierId: e.target.value }) }),
+      qbTierChange: e => { const id = e.target.value; this.setState({ qd: this.tierCond(Object.assign({}, this.state.qd, { tierId: id }), (this.state.clients || []).find(x => x.id === id)) }); },
       tierOpts: proClients.map(c => ({ value: c.id, label: c.name + ' · ' + C.ctypeLabel(c.type) + ' (' + tierTxt(c.tier) + ')' })),
       qbHasNet: !!tier && nLines > 0, qbNetTxt: tier ? (isDist ? 'Tu neto ' : 'Neto ' + tier.name + ' ') + M(netBase) + ' + IVA' : '',
       qbClientHelp: isDist ? 'Tu cliente final: búscalo entre tus clientes o da de alta uno nuevo. Solo tú lo ves.' : 'Búscalo entre los clientes o da de alta uno nuevo: quedará guardado en Clientes.', catQ: this.state.catQ, qQ: this.state.qQ, clQ: this.state.clQ, qbQ: this.state.qbQ, cq: this.state.cq, catFam: this.state.catFam, newQuote: () => this.newQuote(),
@@ -3118,7 +3274,7 @@ class Component extends DCLogic {
   setTab(t) {
     this.setState({ tab: t, devQ: '', presQ: '' }, () => {
       if (t === 'pres') this.loadPres();
-      if (t === 'users') { this.loadUsers(); this.loadClients(); }
+      if (t === 'users') { this.loadUsers(); this.loadClients(); if (!this.state.cat) this.loadCatalog(); }
       if (t === 'mailings') this.loadMailings();
       if (t === 'devs') this.loadDevs();
       if (t === 'drive') this.loadDrive(this.state.driveFolder);
@@ -3375,9 +3531,20 @@ class Component extends DCLogic {
     const role = (this.nuRoleRef.current && this.nuRoleRef.current.value) || 'user';
     if (!email || !password) return this.setState({ userMsg: 'Indica al menos el email y una contraseña.', userOk: false });
     this.setState({ usersBusy: true, userMsg: '' });
+    let made = null;
     try {
-      const client = role === 'distribuidor' ? (this.state.nuClient || '') : undefined;
-      const j = await this.api('/api/users', { method: 'POST', body: JSON.stringify({ email, name, password, role, client, modules: this.state.newMods }) });
+      let client = role === 'distribuidor' ? (this.state.nuClient || '') : undefined;
+      // Distribuidor sin ficha elegida: se crea su ficha con los datos y condiciones del formulario.
+      if (role === 'distribuidor' && !client) {
+        const fb = Object.assign(Component.fxBody(this.fxCur('nu'), true), { email });
+        if (!fb.name) fb.name = name || email;
+        made = (await this.api('/api/ventas?action=client', { method: 'POST', body: JSON.stringify(fb) })).item;
+        client = made.id;
+      }
+      let j;
+      try { j = await this.api('/api/users', { method: 'POST', body: JSON.stringify({ email, name: name || (made && made.name) || '', password, role, client, modules: this.state.newMods }) }); }
+      catch (err) { if (made) { try { await this.api('/api/ventas?action=client&id=' + encodeURIComponent(made.id), { method: 'DELETE' }); } catch (e2) {} } throw err; }
+      if (made) this.setState({ clients: (this.state.clients || []).concat([made]).sort((a, b) => a.name.localeCompare(b.name, 'es')), fx: Object.assign({}, this.state.fx, { nu: null }) });
       [this.nuEmailRef, this.nuNameRef, this.nuPwRef].forEach(r => { if (r.current) r.current.value = ''; });
       if (this.nuRoleRef.current) this.nuRoleRef.current.value = 'user';
       this.setState({ nuRole: 'user', nuClient: '', selClient: j.user.client || '', selRole: j.user.role, usersBusy: false, userOk: true, userMsg: 'Cuenta creada para ' + j.user.email + '. Compártele la contraseña por un canal seguro.', users: this.state.users.concat([j.user]), selEmail: j.user.email, selMods: (j.user.modules || []).slice() });
@@ -4635,6 +4802,9 @@ class Component extends DCLogic {
       nuClient: this.state.nuClient || '', selClient: this.state.selClient || '',
       nuClientChange: e => this.setState({ nuClient: e.target.value }), selClientChange: e => this.setState({ selClient: e.target.value }),
       distClientOpts: (this.state.clients || []).filter(c => !c.owner).map(c => ({ value: c.id, label: c.name + ' · ' + Component.ctypeLabel(c.type || 'final') })),
+      nuNewFicha: !this.state.nuClient, nuF: this.fxVals('nu', true), selF: this.fxVals('sel', true),
+      selHasFicha: !!this.state.selClient && (this.state.clients || []).some(c => c.id === this.state.selClient),
+      saveSelFicha: () => this.saveSelFicha(), selFichaBtn: this.state.fichaBusy ? 'Guardando…' : 'Guardar ficha',
       distNoClients: (this.state.clients || []).some(c => !c.owner && c.type && c.type !== 'final') ? '' : 'Antes, crea su ficha en Presupuestos → Clientes con el tipo Mayorista, Distribuidor, Integrador o Instalador.',
       createUser: () => this.createUser(),
       createLabel: this.state.usersBusy ? 'Creando…' : 'Crear cuenta',
