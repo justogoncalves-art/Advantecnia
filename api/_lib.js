@@ -297,10 +297,11 @@ function aggregate(day, evs) {
       case 'js_error': inc(A.err, p.m); break;
       case 'rage_click': inc(A.rage, p.label); break;
       case 'vitals':
-        if (p.lcp > 0) { A.vit.lcpS += +p.lcp; A.vit.lcpN++; }
-        if (p.cls >= 0) { A.vit.clsS += +p.cls; A.vit.clsN++; }
-        if (p.inp > 0) { A.vit.inpS += +p.inp; A.vit.inpN++; }
-        if (p.ttfb > 0) { A.vit.ttfbS += +p.ttfb; A.vit.ttfbN++; }
+        // Se descartan medidas imposibles (pestañas abiertas en segundo plano, equipos suspendidos).
+        if (p.lcp > 0 && p.lcp < 60000) { A.vit.lcpS += +p.lcp; A.vit.lcpN++; }
+        if (p.cls >= 0 && p.cls < 10) { A.vit.clsS += +p.cls; A.vit.clsN++; }
+        if (p.inp > 0 && p.inp < 20000) { A.vit.inpS += +p.inp; A.vit.inpN++; }
+        if (p.ttfb > 0 && p.ttfb < 30000) { A.vit.ttfbS += +p.ttfb; A.vit.ttfbN++; }
         break;
     }
   }
