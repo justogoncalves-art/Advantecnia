@@ -38,6 +38,8 @@ robots.txt            Excluye /dashboard, /p y /api de buscadores
    - `ALLOWED_ORIGINS` (opcional): `https://advantecnia.com,https://www.advantecnia.com` si la web y la API están en dominios distintos.
    - `RESEND_API_KEY` (para los mailings): clave de [Resend](https://resend.com). Antes verifica el dominio `advantecnia.com` en Resend (registros SPF y DKIM en el DNS) para poder enviar desde `news@advantecnia.com`.
    - `NOTIFY_FROM` (opcional): remitente de los avisos de mensajes de Desarrollos. Por defecto `Panel Advantecnia <avisos@advantecnia.com>`.
+   - `GSC_CREDENTIALS` (opcional): JSON de la clave de una cuenta de servicio de Google con acceso de lectura a la propiedad de Search Console. Activa posiciones y keywords en el apartado SEO.
+   - `GSC_SITE` (opcional): propiedad de Search Console, por ejemplo `sc-domain:advantecnia.com`.
    - `MAIL_FROM` (opcional): remitente. Por defecto `Advantecnia <news@advantecnia.com>`.
    - `MAIL_REPLY_TO` (opcional): respuesta. Por defecto `info@advantecnia.com`.
    - `PUBLIC_URL` (opcional): dominio público para los enlaces de baja. Por defecto `https://advantecnia.com`.

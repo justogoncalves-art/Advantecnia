@@ -1,4 +1,30 @@
-const { redis, daysBack, dayOf, authed, merge, json, hasModule, aggregate, readDay, DAY_TTL } = require('./_lib');
+const { redis, daysBack, dayOf, authed, merge, json, hasModule, aggregate, readDay, DAY_TTL, parseBody } = require('./_lib');
+const seo = require('./_seo');
+
+// Apartado SEO: GET ?action=seo&days=28[&fresh=1] → Search Console + búsqueda orgánica de la analítica propia + última auditoría.
+// POST ?action=seoaudit → guarda la auditoría técnica que hace el panel en el navegador.
+async function seoRoute(req, res, who) {
+  try {
+    if (req.method === 'POST') {
+      const a = seo.cleanAudit(parseBody(req), who.name || who.email || 'Administración');
+      if (!a) return json(res, 400, { error: 'Auditoría vacía.' });
+      await redis([['SET', 'seo:audit', JSON.stringify(a)]]);
+      return json(res, 200, { ok: true, at: a.at });
+    }
+    const days = parseInt((req.query && req.query.days) || '28', 10) || 28;
+    const fresh = req.query && req.query.fresh === '1';
+    const out = await seo.seoData(days, fresh);
+    // Visitas desde buscadores y asistentes de IA según nuestra analítica (mismo número de días, hasta hoy).
+    const cur = daysBack(Math.min(days, 365));
+    const [raw] = await redis([['MGET', ...cur.map(d => 'agg:' + d)]]);
+    const M = merge((raw || []).map(x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } }));
+    out.web = { from: cur[0], to: cur[cur.length - 1], s: M.s, org: M.org, ai: M.ai, vit: M.vit,
+      oeng: M.oeng, occ: M.occ, oci: M.oci, oland: M.oland, odev: M.odev, ailand: M.ailand, aieng: M.aieng, src: M.src };
+    json(res, 200, out);
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+}
 
 // Recalcula los totales por día (antes api/refresh.js; se unió aquí para no pasar de 12 funciones en Vercel Hobby).
 // Cron diario: /api/stats?action=refresh&days=3. /api/refresh sigue funcionando por la reescritura de vercel.json.
@@ -25,6 +51,10 @@ module.exports = async (req, res) => {
   if (req.query && req.query.action === 'refresh') {
     if (who !== 'cron' && !hasModule(who, 'analitica')) return json(res, 403, { error: 'Tu cuenta no tiene habilitada la analítica.' });
     return refresh(req, res, who);
+  }
+  if (req.query && (req.query.action === 'seo' || req.query.action === 'seoaudit')) {
+    if (who === 'cron' || !hasModule(who, 'seo')) return json(res, 403, { error: 'Tu cuenta no tiene habilitado el apartado SEO.' });
+    return seoRoute(req, res, who);
   }
   if (who === 'cron' || !hasModule(who, 'analitica')) return json(res, 403, { error: 'Tu cuenta no tiene habilitada la analítica.' });
   const n = Math.max(1, Math.min(365, parseInt((req.query && req.query.days) || '30', 10) || 30));

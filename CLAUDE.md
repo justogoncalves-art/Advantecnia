@@ -93,7 +93,15 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Aviso por correo con Resend (`RESEND_API_KEY`) desde `LEAD_FROM` (por defecto `leads@advantecnia.com`), con `reply_to` al lead y enlace a `/dashboard?tab=leads`. Destinatarios en `leadcfg` (por defecto hsotos@advantecnia.com); los cambia un administrador en Leads → Avisos por correo, con botón de prueba. Si el aviso falla, el lead se guarda igual y la entrada guarda `notifyErr`.
 - Panel: GET/POST/PATCH `?action=leads`, DELETE `?action=leads&id=` (administración), `?action=leadcfg`, `?action=leadtest`. Estados: `nuevo`, `contactado`, `cualificado`, `cliente`, `descartado`. Exportar CSV (punto y coma, para Excel) en el navegador.
 - Redis: `leads` (hash id → lead), `leadmail` (email → id), `leadcfg`, `leadrl:<hash ip>`.
-- El panel abre una pestaña con `?tab=` (`leads`, `ventas`, `drive`, `devs`, `pres`, `mailings`) si la cuenta la tiene.
+- El panel abre una pestaña con `?tab=` (`seo`, `leads`, `ventas`, `drive`, `devs`, `pres`, `mailings`) si la cuenta la tiene.
+
+## SEO
+- Módulo `seo` (en `MODULES`). Pestaña SEO del panel (`?tab=seo`) con seis vistas: Resumen, Keywords, Regiones, Páginas, Calidad técnica y Contenido y mejoras; periodo de 7 días a 16 meses y CSV de las tablas de la vista.
+- Servidor dentro de `api/stats.js` (no hay hueco para otra función): `GET ?action=seo&days=N[&fresh=1]` y `POST ?action=seoaudit`. Lógica en `api/_seo.js`.
+- Google Search Console con cuenta de servicio de solo lectura: `GSC_CREDENTIALS` (JSON de la clave, tal cual o en base64) y `GSC_SITE` opcional (sin ella, la primera propiedad con «advantecnia»). La cuenta de servicio tiene que estar añadida como usuario en la propiedad. Firma el JWT con `crypto` (sin dependencias). Pide fecha, totales y periodo anterior, query, page, country, device, query×country, query×page, searchAppearance y sitemaps; caché de 6 h en `seo:gsc:<días>`. Sin credenciales, el panel muestra los pasos para conectarlo y el resto de datos.
+- Analítica propia: `aggregate()` separa las sesiones de buscadores (`org`, `oeng`, `occ`, `oci`, `oland`, `odev`) y de asistentes de IA (`ai`, `aieng`, `ailand`). Los días anteriores al cambio no las tienen hasta recalcularlos (`/api/stats?action=refresh&days=N`).
+- Auditoría técnica en el navegador: lee `sitemap.xml` y cada página (título, descripción, H1, canonical, hreflang, schema, alt, palabras, enlaces, peso, tiempo, duplicados), robots.txt y llms.txt; nota de 0 a 100 por página. Se guarda en `seo:audit` para todo el equipo.
+- El Excel `SEO_keywords_advantecnia.xlsx` (keywords objetivo, canibalización y acciones) y `content/calendario-editorial.md` no se publican (`.vercelignore`): el panel los lee de raw.githubusercontent.com (repositorio público), igual que los últimos commits de la API de GitHub. Si cambia el nombre del repositorio, actualiza `Component.SEO_RAW` y `SEO_REPO_API`.
 
 ## Mailings
 - Módulo `mailings` (en `MODULES` de `_lib.js`). Endpoints: `api/mailings.js` (crear, enviar por lotes de 100 con `?action=send&id=`, prueba con `?action=test`, historial) y `api/unsubscribe.js` (ruta `/baja`).
@@ -115,3 +123,4 @@ Ver README.md (tabla de eventos, variables de entorno, cron). Para añadir un ev
 - Vídeo de la home 10,6 MB, comprimir a 3–4 MB.
 - Confirmar el formulario desde info@advantecnia.com (primer envío de formsubmit).
 - og:image apunta a https://advantecnia.com; cambiar si el dominio es otro.
+- SEO sin probar con Search Console real: crear la cuenta de servicio, darle acceso a la propiedad y poner `GSC_CREDENTIALS` en Vercel. Probado con la API real, Search Console y Redis simulados (firma JWT verificada) y el panel en Chromium, claro, oscuro y 390 px.
