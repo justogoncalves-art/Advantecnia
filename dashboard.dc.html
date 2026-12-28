@@ -928,6 +928,7 @@ section.list{box-shadow:none}
           <button class="item-head" onClick="{{ d.toggle }}" aria-expanded="{{ d.exp }}">
             <span class="item-title"><strong>{{ d.name }}</strong><span>{{ d.meta }}</span></span>
             <sc-if value="{{ d.hasNews }}" hint-placeholder-val="{{ false }}"><span class="badge" style="background:var(--accent);color:var(--on-accent)">{{ d.newsTxt }}</span></sc-if>
+            <span class="badge" style="background:{{ d.pBg }};color:{{ d.pFg }}">{{ d.pLabel }}</span>
             <span class="badge" style="background:{{ d.stBg }};color:{{ d.stFg }}">{{ d.stLabel }}</span>
             <svg class="chev" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/></svg>
           </button>
@@ -940,6 +941,36 @@ section.list{box-shadow:none}
                   <span style="font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{ d.next }}</span>
                 </div>
               </sc-if>
+              <div style="display:grid;gap:8px;padding:12px 14px;border:1px solid {{ d.pBorder }};border-radius:12px;background:var(--surface-2)">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+                  <h3 style="margin:0;font-size:14px;font-weight:800">Seguimiento</h3>
+                  <span style="display:flex;gap:6px;align-items:center">
+                    <sc-if value="{{ d.pIsNew }}" hint-placeholder-val="{{ false }}"><span class="badge" style="background:var(--accent);color:var(--on-accent)">Novedad</span></sc-if>
+                    <span class="badge" style="background:{{ d.pBg }};color:{{ d.pFg }}">{{ d.pLabel }}</span>
+                  </span>
+                </div>
+                <sc-if value="{{ d.pHasHist }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;gap:6px;padding-left:12px;border-left:2px solid var(--border)">
+                    <sc-for list="{{ d.pHist }}" as="h" hint-placeholder-count="2">
+                      <div style="display:grid;gap:2px">
+                        <span style="font-size:12px;color:var(--muted)">{{ h.head }}</span>
+                        <sc-if value="{{ h.hasText }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere">{{ h.text }}</span></sc-if>
+                        <sc-if value="{{ h.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:{{ h.noteColor }}">{{ h.note }}</span></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <div role="group" aria-label="Estado de la solicitud" style="display:inline-flex;justify-self:start;max-width:100%;border:1px solid var(--border-strong);border-radius:999px;overflow:hidden">
+                  <sc-for list="{{ d.pOpts }}" as="o" hint-placeholder-count="3">
+                    <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:30px;padding:0 12px;border:0;border-left:{{ o.sep }};background:{{ o.bg }};color:{{ o.fg }};font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start">
+                  <textarea value="{{ d.pText }}" onInput="{{ d.setP }}" rows="2" aria-label="{{ d.pLabelAria }}" placeholder="Comentario para quien lo pidió (opcional)" style="flex:1 1 260px;min-width:0;border:1px solid var(--field);border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);padding:8px 10px;line-height:1.5;resize:vertical"></textarea>
+                  <button onClick="{{ d.pSave }}" disabled="{{ d.busy }}" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">{{ d.pSaveLabel }}</button>
+                </div>
+                <sc-if value="{{ d.hasPInfo }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:{{ d.pInfoColor }};overflow-wrap:anywhere">{{ d.pInfo }}</p></sc-if>
+              </div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
                 <sc-if value="{{ d.hasUrl }}" hint-placeholder-val="{{ true }}"><a href="{{ d.url }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;text-decoration:none" style-hover="background:var(--accent-hover)">Abrir</a></sc-if>
                 <sc-if value="{{ d.hasRepo }}" hint-placeholder-val="{{ false }}"><a href="{{ d.repo }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none" style-hover="border-color:var(--accent);color:var(--accent-ink)">Repositorio</a></sc-if>
@@ -3254,10 +3285,10 @@ class Component extends DCLogic {
   ];
   static msgSt(k) { return Component.MSG_STATUS.find(s => s.k === k) || Component.MSG_STATUS[0]; }
   myEmail() { return String((this.state.me || {}).email || '').toLowerCase(); }
-  devNews(d) { const me = this.myEmail(); return me ? (d.msgs || []).filter(m => m.unseen && m.email === me).length : 0; }
+  devNews(d) { const me = this.myEmail(); return me ? (d.msgs || []).filter(m => m.unseen && m.email === me).length + (d.unseen && String(d.creator || '').toLowerCase() === me ? 1 : 0) : 0; }
   setDevInfo(dev, text, ok) { this.setState({ devMsgInfo: text ? { dev, text, ok: ok !== false } : null }); }
 
-  async devMsgCall(method, action, body, dev, okText) {
+  async devMsgCall(method, action, body, dev, okText, infoKey) {
     this.setState({ devMsgBusy: true });
     try {
       const qs = method === 'DELETE' ? '&dev=' + encodeURIComponent(dev) + '&id=' + encodeURIComponent(body.id) : '';
@@ -3269,7 +3300,7 @@ class Component extends DCLogic {
     } catch (e) {
       if (e.auth) return this.setState({ login: true, me: null, devMsgBusy: false });
       this.setState({ devMsgBusy: false });
-      this.setDevInfo(dev, e.message, false);
+      this.setDevInfo(infoKey || dev, e.message, false);
       return null;
     }
   }
@@ -3289,6 +3320,19 @@ class Component extends DCLogic {
       mine ? 'Guardado.' : r.notified ? 'Guardado. Hemos avisado por correo a ' + m.by + '.' : 'Guardado. ' + m.by + ' lo verá en el panel' + (r.notifyErr ? ' (no se pudo enviar el correo: ' + r.notifyErr + ')' : '') + '.');
     if (j) this.setState(st => { const x = Object.assign({}, st.devC); delete x[m.id]; return { devC: x }; });
   }
+  async saveDevProgress(d) {
+    const c = this.state.devC['dev:' + d.id] || {};
+    const cur = d.progress || 'pendiente';
+    const status = c.status && c.status !== cur ? c.status : undefined;
+    const comment = String(c.comment || '').trim();
+    if (!status && !comment) return this.setDevInfo('p:' + d.id, 'Elige otro estado o escribe un comentario.', false);
+    const mine = String(d.creator || '').toLowerCase() === this.myEmail();
+    const who = d.createdBy || 'quien lo creó';
+    const j = await this.devMsgCall('PATCH', 'progress', { status, comment }, d.id, null, 'p:' + d.id);
+    if (!j) return;
+    this.setDevInfo('p:' + d.id, mine ? 'Guardado.' : j.notified ? 'Guardado. Hemos avisado por correo a ' + who + '.' : 'Guardado. ' + (j.notifyErr ? 'No se pudo avisar por correo: ' + j.notifyErr : who + ' lo verá en el panel.'), true);
+    this.setState(st => { const x = Object.assign({}, st.devC); delete x['dev:' + d.id]; return { devC: x }; });
+  }
   delDevMsg(dev, m) {
     if (!window.confirm('¿Borrar este mensaje?')) return;
     this.devMsgCall('DELETE', 'msg', { id: m.id }, dev, 'Mensaje borrado.');
@@ -3301,7 +3345,7 @@ class Component extends DCLogic {
       // Las novedades siguen resaltadas mientras se ven; el contador del menú baja ya.
       this.setState(st => {
         const now = Object.assign({}, st.devSeenNow);
-        const devs = st.devs.map(d => d.id !== dev ? d : Object.assign({}, d, { msgs: (d.msgs || []).map(m => {
+        const devs = st.devs.map(d => d.id !== dev ? d : Object.assign({}, d, (d.unseen && String(d.creator || '').toLowerCase() === me) ? (now['dev:' + d.id] = true, { unseen: false }) : {}, { msgs: (d.msgs || []).map(m => {
           if (m.email !== me || !m.unseen) return m;
           now[m.id] = true; return Object.assign({}, m, { unseen: false });
         }) }));
@@ -3766,7 +3810,24 @@ class Component extends DCLogic {
           canDel: isAdmin || (!!myEm && myEm === m.email), del: () => this.delDevMsg(d.id, m)
         };
       });
+      const pc = this.state.devC['dev:' + d.id] || {}, pcur = d.progress || 'pendiente', ppick = pc.status || pcur, ps = C.msgSt(pcur);
+      const setP = patch => this.setState(stt => ({ devC: Object.assign({}, stt.devC, { ['dev:' + d.id]: Object.assign({}, stt.devC['dev:' + d.id] || {}, patch) }) }));
+      const pHist = (d.plog || []).map(h => ({
+        head: fmtWhen(h.at) + ' · ' + h.by + (h.status ? ' lo marcó como «' + C.msgSt(h.status).label + '»' : ' comentó'),
+        text: h.text || '', hasText: !!h.text,
+        note: h.notified ? 'Aviso enviado por correo' : h.notifyErr ? 'Sin aviso por correo: ' + h.notifyErr : '',
+        hasNote: !!(h.notified || h.notifyErr), noteColor: h.notifyErr ? 'var(--warn)' : 'var(--muted)'
+      }));
+      const pInfo = this.state.devMsgInfo && this.state.devMsgInfo.dev === 'p:' + d.id ? this.state.devMsgInfo : null;
+      const pNew = !!((d.unseen || this.state.devSeenNow['dev:' + d.id]) && myEm && String(d.creator || '').toLowerCase() === myEm);
       return {
+        pLabel: ps.label, pBg: ps.bg, pFg: ps.fg, pIsNew: pNew, pBorder: pNew ? 'var(--accent)' : 'var(--border)',
+        pHist, pHasHist: pHist.length > 0,
+        pOpts: C.MSG_STATUS.map((o, i) => ({ label: o.label, on: ppick === o.k ? 'true' : 'false', pick: () => setP({ status: o.k }),
+          bg: ppick === o.k ? 'var(--solid)' : 'var(--surface)', fg: ppick === o.k ? 'var(--on-solid)' : 'var(--ink)', sep: i ? '1px solid var(--border-strong)' : '0' })),
+        pText: pc.comment || '', setP: e => setP({ comment: e.target.value }), pLabelAria: 'Comentario sobre ' + d.name,
+        pSaveLabel: pc.status && pc.status !== pcur ? 'Guardar estado' : 'Comentar', pSave: () => this.saveDevProgress(d),
+        hasPInfo: !!pInfo, pInfo: pInfo ? pInfo.text : '', pInfoColor: pInfo && !pInfo.ok ? 'var(--danger)' : 'var(--ok)',
         hasNews: news > 0, newsTxt: news === 1 ? '1 novedad' : news + ' novedades',
         msgTitle: msgs.length ? 'Mensajes (' + msgs.length + ')' : 'Mensajes',
         msgSub: msgs.length ? nOpen + (nOpen === 1 ? ' abierto' : ' abiertos') + ' · ' + (msgs.length - nOpen) + (msgs.length - nOpen === 1 ? ' finalizado' : ' finalizados') : 'Todavía no hay mensajes',
