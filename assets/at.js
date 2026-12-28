@@ -139,10 +139,14 @@
 
   /* Rendimiento */
   try {
-    new PerformanceObserver(function (l) { var es = l.getEntries(); if (es.length) vit.lcp = es[es.length - 1].startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
+    // LCP solo mientras la página se ve: si se abrió en una pestaña de fondo, el tiempo de espera no es carga.
+    var hiddenAt = document.visibilityState === 'hidden' ? 0 : Infinity;
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hiddenAt = Math.min(hiddenAt, performance.now()); }, true);
+    var act = 0; try { act = (performance.getEntriesByType('navigation')[0] || {}).activationStart || 0; } catch (e) {}
+    new PerformanceObserver(function (l) { l.getEntries().forEach(function (x) { if (x.startTime < hiddenAt) vit.lcp = Math.max(0, x.startTime - act); }); }).observe({ type: 'largest-contentful-paint', buffered: true });
     new PerformanceObserver(function (l) { l.getEntries().forEach(function (x) { if (!x.hadRecentInput) vit.cls += x.value; }); }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver(function (l) { l.getEntries().forEach(function (x) { if (x.interactionId && x.duration > vit.inp) vit.inp = x.duration; }); }).observe({ type: 'event', buffered: true, durationThreshold: 40 });
-    var nav = performance.getEntriesByType('navigation')[0]; if (nav) vit.ttfb = nav.responseStart;
+    var nav = performance.getEntriesByType('navigation')[0]; if (nav) vit.ttfb = Math.max(0, nav.responseStart - (nav.activationStart || 0));
   } catch (e) {}
 
   /* API pública */
