@@ -404,7 +404,12 @@ const PRES_FORMATS = {
   pot: { type: 'application/vnd.ms-powerpoint', view: 'office' },
   odp: { type: 'application/vnd.oasis.opendocument.presentation', view: 'office' },
   pdf: { type: 'application/pdf', view: 'pdf' },
-  key: { type: 'application/x-iwork-keynote-sffkey', view: 'none' }
+  key: { type: 'application/x-iwork-keynote-sffkey', view: 'none' },
+  // Vídeos: se ven con el reproductor del navegador. MP4 (H.264) es el que funciona en todos.
+  mp4: { type: 'video/mp4', view: 'video' },
+  m4v: { type: 'video/x-m4v', view: 'video' },
+  mov: { type: 'video/quicktime', view: 'video' },
+  webm: { type: 'video/webm', view: 'video' }
 };
 const presExt = name => { const m = /\.([a-z0-9]+)$/i.exec(String(name || '')); return m && PRES_FORMATS[m[1].toLowerCase()] ? m[1].toLowerCase() : null; };
 

@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
         const isCat = pathname.startsWith('catalogo/' + who.folder + '/');
         if (isPres) {
           if (!hasModule(who, 'presentaciones')) throw new Error('Tu cuenta no tiene habilitadas las presentaciones.');
-          if (!presExt(pathname)) throw new Error('Formato no admitido. Sube una presentación (PowerPoint, Keynote, OpenDocument o PDF).');
+          if (!presExt(pathname)) throw new Error('Formato no admitido. Sube una presentación (PowerPoint, Keynote, OpenDocument o PDF) o un vídeo (MP4, MOV, M4V o WebM).');
         } else if (isDrive) {
           if (!hasModule(who, 'drive')) throw new Error('Tu cuenta no tiene habilitado el Drive.');
         } else if (isCat) {

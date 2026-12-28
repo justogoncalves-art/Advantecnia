@@ -2915,7 +2915,8 @@ class Component extends DCLogic {
     pptm: 'application/vnd.ms-powerpoint.presentation.macroenabled.12', ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
     pps: 'application/vnd.ms-powerpoint', ppsm: 'application/vnd.ms-powerpoint.slideshow.macroenabled.12',
     potx: 'application/vnd.openxmlformats-officedocument.presentationml.template', pot: 'application/vnd.ms-powerpoint',
-    odp: 'application/vnd.oasis.opendocument.presentation', pdf: 'application/pdf', key: 'application/x-iwork-keynote-sffkey'
+    odp: 'application/vnd.oasis.opendocument.presentation', pdf: 'application/pdf', key: 'application/x-iwork-keynote-sffkey',
+    mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm'
   };
   static presExt(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ''); return m && Component.PRES_TYPES[m[1].toLowerCase()] ? m[1].toLowerCase() : null; }
   // Los enlaces siempre van al dominio público: las direcciones *.vercel.app (vistas previas) piden cuenta de Vercel.
@@ -2991,7 +2992,7 @@ class Component extends DCLogic {
     }
 
     const ext = Component.presExt(f.name);
-    if (!ext) return this.setState({ upMsg: 'Formato no admitido. Sube un PowerPoint (.pptx, .ppt, .ppsx…), Keynote (.key), OpenDocument (.odp) o PDF.', upOk: false });
+    if (!ext) return this.setState({ upMsg: 'Formato no admitido. Sube un PowerPoint (.pptx, .ppt, .ppsx…), Keynote (.key), OpenDocument (.odp), PDF o un vídeo (.mp4, .mov, .m4v, .webm).', upOk: false });
     if (f.size > 100 * 1024 * 1024) return this.setState({ upMsg: 'El archivo supera los 100 MB.', upOk: false });
     const pathname = 'presentations/' + me.folder + '/' + Date.now() + '-' + f.name.replace(/[^A-Za-z0-9._-]+/g, '-');
     this.setState({ uploading: true, upMsg: 'Subiendo ' + f.name + '… no cierres esta página.', upOk: true });
@@ -3720,7 +3721,7 @@ class Component extends DCLogic {
       presFormTitle: linkSrc ? 'Reutilizar «' + linkSrc.title + '»' : 'Subir una presentación',
       presFormHelp: linkSrc
         ? 'Elige dónde quieres guardarla. Se usa el mismo archivo, sin volver a subirlo.'
-        : 'PowerPoint (.pptx, .ppt, .ppsx, .pptm…), Keynote (.key), OpenDocument (.odp) o PDF, hasta 100 MB. Elige el archivo, marca para qué es y completa los datos una sola vez.',
+        : 'PowerPoint (.pptx, .ppt, .ppsx, .pptm…), Keynote (.key), OpenDocument (.odp), PDF o vídeo (.mp4 recomendado, también .mov, .m4v y .webm), hasta 100 MB. Elige el archivo, marca para qué es y completa los datos una sola vez.',
       presFormBorder: linkSrc ? 'var(--accent)' : 'var(--border)',
       presNeedsFile: !linkSrc, presLinkMode: !!linkSrc, fromName: linkSrc ? linkSrc.name : '',
       cancelLinkFrom: () => { this.clearPresForm(); this.setState({ linkFrom: null, upMsg: '' }); },
