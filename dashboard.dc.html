@@ -1031,6 +1031,163 @@ section.list{box-shadow:none}
     </section>
   </sc-if>
 
+  <sc-if value="{{ showSeo }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:var(--surface);border:1px solid var(--border);max-width:100%;overflow-x:auto">
+        <sc-for list="{{ seoViews }}" as="v" hint-placeholder-count="6">
+          <button onClick="{{ v.go }}" aria-pressed="{{ v.on }}" style="height:30px;padding:0 14px;border:0;border-radius:999px;background:{{ v.bg }};color:{{ v.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">{{ v.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+        <div role="group" aria-label="Periodo" style="display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:20px;background:var(--surface);border:1px solid var(--border)">
+          <sc-for list="{{ seoRanges }}" as="r" hint-placeholder-count="6">
+            <button onClick="{{ r.go }}" aria-pressed="{{ r.on }}" style="height:28px;padding:0 10px;border:0;border-radius:999px;background:{{ r.bg }};color:{{ r.fg }};font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ r.label }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ seoRefresh }}" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">{{ seoRefreshLabel }}</button>
+        <sc-if value="{{ seoHasTables }}" hint-placeholder-val="{{ true }}"><button onClick="{{ seoCsv }}" style="height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="border-color:var(--accent);color:var(--accent-ink)">Exportar CSV</button></sc-if>
+      </div>
+    </div>
+    <p style="margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere">{{ seoStatus }}</p>
+
+    <sc-if value="{{ seoHasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:14px 18px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-border);font-size:14px;line-height:1.5;color:var(--danger);overflow-wrap:anywhere">{{ seoErr }}</div></sc-if>
+    <sc-if value="{{ seoHasGscErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:14px 18px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-border);font-size:14px;line-height:1.5;color:var(--danger);overflow-wrap:anywhere"><strong>Search Console:</strong> {{ seoGscErr }}</div></sc-if>
+    <sc-if value="{{ seoNotConf }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--surface);border:1px solid var(--warn-border);border-radius:16px;padding:20px;display:grid;gap:12px">
+        <div style="display:grid;gap:4px">
+          <h2 style="margin:0;font-size:16px;font-weight:800">Conecta Google Search Console</h2>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Las posiciones, keywords, países y páginas en Google salen de Search Console. Se conecta una vez, con una cuenta de servicio de solo lectura. Mientras tanto ves la búsqueda orgánica de nuestra analítica, la calidad técnica y el contenido.</p>
+        </div>
+        <ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.5">
+          <sc-for list="{{ seoSteps }}" as="s" hint-placeholder-count="4"><li>{{ s.t }}</li></sc-for>
+        </ol>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ seoShowAudit }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:grid;gap:4px;max-width:720px">
+          <h2 style="margin:0;font-size:16px;font-weight:800">Auditoría técnica de la web</h2>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:var(--muted)">Revisa cada página del sitemap: respuesta, título, descripción, H1, canonical, hreflang, datos estructurados, imágenes sin alt, texto, enlaces internos, peso y tiempo. Tarda un minuto y el resultado queda guardado para todo el equipo.</p>
+          <sc-if value="{{ seoHasProg }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;font-weight:700;color:var(--accent-ink)">{{ seoAuditProg }}</p></sc-if>
+        </div>
+        <button onClick="{{ seoAudit }}" disabled="{{ seoAuditing }}" style="height:38px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--accent-hover)">{{ seoAuditLabel }}</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ seoNoGscHint }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 16px;border-radius:12px;background:var(--sunken);font-size:13px;line-height:1.5;color:var(--muted)">{{ seoNoGscTxt }}</p></sc-if>
+
+    <sc-if value="{{ seoHasKpis }}" hint-placeholder-val="{{ true }}">
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <sc-for list="{{ seoKpis }}" as="k" hint-placeholder-count="8">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:grid;gap:6px;align-content:start">
+            <span style="font-size:13px;font-weight:600;color:var(--muted)">{{ k.label }}</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1">{{ k.value }}</span>
+            <span style="font-size:12px;font-weight:700;color:{{ k.dc }}">{{ k.delta }}</span>
+            <span style="font-size:12px;color:var(--muted)">{{ k.hint }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ seoShowChart }}" hint-placeholder-val="{{ true }}">
+      <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <h2 style="margin:0;font-size:16px;font-weight:800">{{ seoChartTitle }}</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--sunken)">
+            <sc-for list="{{ seoMetrics }}" as="m" hint-placeholder-count="3">
+              <button onClick="{{ m.go }}" aria-pressed="{{ m.on }}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ m.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px">
+          <div style="display:flex;flex-direction:column;justify-content:space-between;height:200px;font-size:11px;color:var(--muted);text-align:right"><span>{{ seoChartMax }}</span><span>0</span></div>
+          <div style="display:grid;gap:6px;min-width:0">
+            <div style="display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--border)">
+              <sc-for list="{{ seoBars }}" as="b" hint-placeholder-count="28">
+                <div title="{{ b.tip }}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end"><div style="width:100%;height:{{ b.h }}%;background:var(--accent);border-radius:3px 3px 0 0" style-hover="background:var(--accent-hover)"></div></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:2px;overflow:hidden">
+              <sc-for list="{{ seoBars }}" as="b" hint-placeholder-count="28"><span style="flex:1 1 0;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:visible">{{ b.lab }}</span></sc-for>
+            </div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ seoShowSearch }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <input type="search" value="{{ seoQ }}" onInput="{{ seoSearch }}" placeholder="{{ seoSearchPh }}" aria-label="{{ seoSearchPh }}" style="height:36px;width:280px;max-width:100%;border:1px solid var(--field);border-radius:999px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface)">
+        <sc-if value="{{ seoShowKwF }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:20px;background:var(--sunken)">
+            <sc-for list="{{ seoKwFilters }}" as="f" hint-placeholder-count="9">
+              <button onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="height:28px;padding:0 10px;border:0;border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ f.label }}</button>
+            </sc-for>
+          </div>
+          <select value="{{ seoSort }}" onChange="{{ seoSortChange }}" aria-label="Orden" style="height:36px;border:1px solid var(--field);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface)">
+            <sc-for list="{{ seoSortOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+          </select>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ seoShowCountry }}" hint-placeholder-val="{{ false }}">
+      <label style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;font-weight:700">País para el detalle de keywords
+        <select value="{{ seoCountry }}" onChange="{{ seoCountryChange }}" style="height:36px;min-width:240px;max-width:100%;border:1px solid var(--field);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;font-weight:400;color:var(--ink);background:var(--surface)">
+          <sc-for list="{{ seoCountryOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+        </select>
+      </label>
+    </sc-if>
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start">
+      <sc-for list="{{ seoBarCards }}" as="t" hint-placeholder-count="4">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start">
+          <div style="display:grid;gap:2px">
+            <h2 style="margin:0;font-size:16px;font-weight:800">{{ t.title }}</h2>
+            <span style="font-size:12px;color:var(--muted)">{{ t.sub }}</span>
+          </div>
+          <sc-if value="{{ t.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">Sin datos en este periodo.</p></sc-if>
+          <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="4">
+            <div style="display:grid;gap:5px">
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="font-weight:600;overflow-wrap:anywhere">{{ r.label }}</span><strong style="font-weight:800;white-space:nowrap">{{ r.disp }}</strong></div>
+              <div style="height:8px;border-radius:999px;background:var(--sunken);overflow:hidden"><div style="height:100%;width:{{ r.w }}%;background:{{ r.color }};border-radius:999px"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start">
+      <sc-for list="{{ seoTables }}" as="t" hint-placeholder-count="2">
+        <div style="grid-column:{{ t.span }};min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:12px">
+          <div style="display:grid;gap:2px">
+            <h2 style="margin:0;font-size:16px;font-weight:800">{{ t.title }}</h2>
+            <span style="font-size:12px;line-height:1.5;color:var(--muted)">{{ t.sub }}</span>
+          </div>
+          <sc-if value="{{ t.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:var(--muted)">{{ t.emptyTxt }}</p></sc-if>
+          <div style="overflow-x:auto;margin:0 -4px">
+            <div role="table" aria-label="{{ t.title }}" style="display:grid;min-width:{{ t.minw }}px;font-size:13px">
+              <div role="row" style="display:grid;grid-template-columns:{{ t.cols }};gap:10px;padding:8px 10px;border-bottom:1px solid var(--border-strong);font-size:12px;font-weight:800;color:var(--muted)">
+                <sc-for list="{{ t.head }}" as="h" hint-placeholder-count="5"><span role="columnheader" style="text-align:{{ h.al }}">{{ h.l }}</span></sc-for>
+              </div>
+              <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="5">
+                <div role="row" style="display:grid;grid-template-columns:{{ t.cols }};gap:10px;align-items:start;padding:8px 10px;border-radius:6px;background:{{ r.bg }}">
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5">
+                    <span role="cell" style="min-width:0;text-align:{{ c.al }};color:{{ c.fg }};font-weight:{{ c.fw }};overflow-wrap:anywhere;line-height:1.45">
+                      <sc-if value="{{ c.link }}" hint-placeholder-val="{{ false }}"><a href="{{ c.href }}" target="_blank" rel="noopener" style="color:var(--accent-ink);text-decoration:none" style-hover="text-decoration:underline">{{ c.v }}</a></sc-if>
+                      <sc-if value="{{ c.plain }}" hint-placeholder-val="{{ true }}">{{ c.v }}</sc-if>
+                    </span>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ t.more }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:var(--muted)">{{ t.moreTxt }}</p></sc-if>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
   <sc-if value="{{ showLeads }}" hint-placeholder-val="{{ false }}">
     <section style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:16px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
@@ -1778,6 +1935,8 @@ class Component extends DCLogic {
     pres: [], presMsg: '', presOk: true, uploading: false, upMsg: '', upOk: true, presQ: '', presEdit: null, presOpensFor: null, presOpens: null, linkFrom: null, providers: [], provSel: [], peProv: [], presFile: null, kinds: { empresa: false, proveedor: false, link: false }, nuRole: 'user', selRole: 'user',
     users: [], userMsg: '', userOk: true, usersBusy: false,
     modCatalog: [], selEmail: null, selMods: [], newMods: ['analitica', 'desarrollos', 'drive'],
+    seo: null, seoBusy: false, seoErr: '', seoDays: 28, seoView: 'resumen', seoMetric: 'c', seoQ: '', seoKwF: 'all', seoSort: 'c', seoCountry: '', seoAuditing: false, seoAuditProg: '',
+    seoExtrasLoaded: false, seoPosts: null, seoCal: null, seoCommits: null, seoPlan: null, seoPlanErr: '',
     devs: [], devsLoaded: false, devEdit: null, devNew: {}, devC: {}, devSeenNow: {}, devMsgBusy: false, devMsgInfo: null, devFilter: 'all', devQ: '', devMsg: '', devOk: true, devFormMsg: '', devBusy: false, mailLoaded: false, presLoaded: false, usersLoaded: false,
     mailCamps: [], mailMsg: '', mailOk: true, mailProg: '', mailRcpt: null, mailInvalid: 0, mailBusy: false, mailHasHtml: false, mailPrevW: 'desk', mailErr: '', mailDups: 0, mailCols: [], mailFile: '', rcptQ: '', mailToLeads: true, mailLeadSrc: 'feria', mailLeadEvt: '', mailLeadsTxt: ''
   };
@@ -1937,7 +2096,7 @@ class Component extends DCLogic {
   async logout() {
     try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
     try { localStorage.removeItem('advdash-key'); } catch (e) {}
-    this.setState({ key: null, login: true, me: null, data: null, pres: [], users: [], devs: [], devsLoaded: false, devEdit: null, mailCamps: [], mailLoaded: false, presLoaded: false, usersLoaded: false, pwErr: '', tab: 'home' });
+    this.setState({ key: null, login: true, me: null, data: null, seo: null, seoExtrasLoaded: false, pres: [], users: [], devs: [], devsLoaded: false, devEdit: null, mailCamps: [], mailLoaded: false, presLoaded: false, usersLoaded: false, pwErr: '', tab: 'home' });
   }
 
   // ----- Presupuestos: catálogo, clientes y presupuestos -----
@@ -2966,6 +3125,7 @@ class Component extends DCLogic {
       if (t === 'ventas') this.loadVentas();
       if (t === 'leads') { this.loadLeads(); if ((this.state.me || {}).role === 'admin') this.loadUsers(); }
       if (t === 'home') this.loadHome();
+      if (t === 'seo') { this.loadSeo(false); this.loadSeoExtras(); }
     });
   }
 
@@ -3169,7 +3329,7 @@ class Component extends DCLogic {
   afterLogin() {
     this.load();
     const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tab') : '';
-    const mod = { leads: 'leads', ventas: 'presupuestos', drive: 'drive', devs: 'desarrollos', pres: 'presentaciones', mailings: 'mailings' }[want];
+    const mod = { seo: 'seo', leads: 'leads', ventas: 'presupuestos', drive: 'drive', devs: 'desarrollos', pres: 'presentaciones', mailings: 'mailings' }[want];
     if (mod && this.canUse(mod)) return this.setTab(want);
     if (this.state.tab === 'home') this.loadHome();
     if (this.state.tab === 'ventas') this.loadVentas();
@@ -3253,6 +3413,7 @@ class Component extends DCLogic {
     if (this.canUse('drive')) this.loadDriveUsage();
     if (this.canUse('presupuestos')) this.loadQuotes();
     if (this.canUse('leads')) this.loadLeads();
+    if (this.canUse('seo') && !this.state.seo) this.loadSeo(false);
     if (this.canUse('presentaciones')) this.loadPres();
     if (this.canUse('mailings')) this.loadMailings();
     if ((this.state.me || {}).role === 'admin') this.loadUsers();
@@ -3400,8 +3561,9 @@ class Component extends DCLogic {
     }
   }
 
-  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', ventas: 'Presupuestos', leads: 'Leads', none: 'Central Advantecnia' };
+  static TITLES = { home: 'Inicio', devs: 'Desarrollos', analytics: 'Analítica web', pres: 'Presentaciones', mailings: 'Mailings', users: 'Usuarios', prov: 'Presentaciones', drive: 'Drive', ventas: 'Presupuestos', leads: 'Leads', seo: 'SEO', none: 'Central Advantecnia' };
   static ICONS = {
+    seo: 'M229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z',
     home: 'M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52h-48v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120Z',
     devs: 'M69.12 94.15 28.5 128l40.62 33.85a8 8 0 1 1-10.24 12.29l-48-40a8 8 0 0 1 0-12.29l48-40a8 8 0 0 1 10.24 12.3Zm176 27.7-48-40a8 8 0 1 0-10.24 12.3L227.5 128l-40.62 33.85a8 8 0 1 0 10.24 12.29l48-40a8 8 0 0 0 0-12.29ZM162.73 32.48a8 8 0 0 0-10.25 4.79l-64 176a8 8 0 0 0 4.79 10.26A8.14 8.14 0 0 0 96 224a8 8 0 0 0 7.52-5.27l64-176a8 8 0 0 0-4.79-10.25Z',
     analytics: 'M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16ZM160 48h40v152h-40Zm-56 48h40v104h-40Zm-48 48h32v56H56Z',
@@ -3633,6 +3795,498 @@ class Component extends DCLogic {
     return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' MB';
   }
 
+  // ----- SEO: Search Console, búsqueda orgánica, auditoría técnica, contenido y plan -----
+  // El plan de keywords (Excel) y el calendario editorial no se publican en la web (.vercelignore): se leen del repositorio público.
+  static SEO_RAW = 'https://raw.githubusercontent.com/justogoncalves-art/Advantecnia/main/';
+  static SEO_REPO_API = 'https://api.github.com/repos/justogoncalves-art/Advantecnia/commits?per_page=40';
+  static SEO_BRAND = /advantecnia|advan tecnia|connect\.? ?ia|\bnuria\b|smart ?room|smart ?sense|smart ?blanket|smart ?eye|smart ?flow|smart ?core|advant ?care|ace business/i;
+  static SEO_VIEWS = [['resumen', 'Resumen'], ['keywords', 'Keywords'], ['regiones', 'Regiones'], ['paginas', 'Páginas'], ['calidad', 'Calidad técnica'], ['contenido', 'Contenido y mejoras']];
+  // CTR esperado aproximado por posición en Google (1 a 10), para detectar títulos poco atractivos.
+  static SEO_CTR = [0.28, 0.15, 0.1, 0.07, 0.05, 0.04, 0.03, 0.025, 0.02, 0.018];
+  // Search Console da los países en ISO 3166 alfa-3; Intl los nombra con alfa-2.
+  static ISO3 = { esp: 'ES', mex: 'MX', col: 'CO', arg: 'AR', chl: 'CL', per: 'PE', ecu: 'EC', ven: 'VE', bol: 'BO', pry: 'PY', ury: 'UY', cri: 'CR', pan: 'PA', gtm: 'GT', hnd: 'HN', slv: 'SV', nic: 'NI', dom: 'DO', cub: 'CU', pri: 'PR',
+    usa: 'US', can: 'CA', bra: 'BR', prt: 'PT', fra: 'FR', ita: 'IT', deu: 'DE', gbr: 'GB', irl: 'IE', nld: 'NL', bel: 'BE', che: 'CH', aut: 'AT', and: 'AD', mar: 'MA', dza: 'DZ', tun: 'TN', egy: 'EG', sau: 'SA', are: 'AE', qat: 'QA', kwt: 'KW', omn: 'OM', bhr: 'BH', jor: 'JO', isr: 'IL', tur: 'TR',
+    pol: 'PL', swe: 'SE', nor: 'NO', dnk: 'DK', fin: 'FI', grc: 'GR', rou: 'RO', bgr: 'BG', hun: 'HU', cze: 'CZ', svk: 'SK', ukr: 'UA', rus: 'RU', ind: 'IN', pak: 'PK', chn: 'CN', jpn: 'JP', kor: 'KR', phl: 'PH', idn: 'ID', vnm: 'VN', tha: 'TH', mys: 'MY', sgp: 'SG', aus: 'AU', nzl: 'NZ',
+    zaf: 'ZA', nga: 'NG', ken: 'KE', gnq: 'GQ', ago: 'AO', moz: 'MZ', sen: 'SN', civ: 'CI', cmr: 'CM', gha: 'GH', lux: 'LU', mlt: 'MT', cyp: 'CY', hrv: 'HR', svn: 'SI', srb: 'RS', ltu: 'LT', lva: 'LV', est: 'EE', isl: 'IS', zzz: '' };
+  static ccName(code) {
+    const c = String(code || '');
+    const two = c.length === 3 ? (Component.ISO3[c.toLowerCase()] || '') : c.toUpperCase();
+    if (!two || two === '—') return c ? c.toUpperCase() : 'Desconocido';
+    let name = two;
+    try { name = new Intl.DisplayNames(['es'], { type: 'region' }).of(two) || two; } catch (e) {}
+    const flag = /^[A-Z]{2}$/.test(two) ? String.fromCodePoint(...[...two].map(ch => 127397 + ch.charCodeAt(0))) + ' ' : '';
+    return flag + name;
+  }
+  static seoPath(u) { try { const x = new URL(u); return (x.pathname + x.search) || '/'; } catch (e) { return String(u || ''); } }
+  static seoNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ.]+/g, ' ').trim(); }
+
+  async loadSeo(fresh) {
+    this.setState({ seoBusy: true, seoErr: '' });
+    try {
+      const j = await this.api('/api/stats?action=seo&days=' + this.state.seoDays + (fresh ? '&fresh=1' : ''));
+      this.setState({ seo: j, seoBusy: false });
+      if (!this.state.seoCountry && j.gsc && j.gsc.countries && j.gsc.countries[0]) this.setState({ seoCountry: j.gsc.countries[0].k[0] });
+    } catch (e) {
+      if (e.auth) return this.setState({ login: true, me: null, seoBusy: false });
+      this.setState({ seoBusy: false, seoErr: 'No se han podido cargar los datos SEO: ' + e.message });
+    }
+  }
+  // Plan de keywords, calendario editorial, últimos artículos y últimos cambios del repositorio (una vez por sesión).
+  async loadSeoExtras() {
+    if (this.state.seoExtrasLoaded) return;
+    this.setState({ seoExtrasLoaded: true });
+    const C = Component, out = {};
+    const tasks = [
+      fetch('/blog/latest.json').then(r => r.json()).then(j => { out.posts = j; }).catch(() => { out.posts = null; }),
+      fetch(C.SEO_RAW + 'content/calendario-editorial.md').then(r => (r.ok ? r.text() : '')).then(t => { out.cal = C.parseCalendar(t); }).catch(() => { out.cal = null; }),
+      fetch(C.SEO_REPO_API).then(r => (r.ok ? r.json() : [])).then(j => { out.commits = (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, msg: String((c.commit && c.commit.message) || '').split('\n')[0], at: c.commit && c.commit.author && c.commit.author.date, url: c.html_url })); }).catch(() => { out.commits = null; }),
+      (async () => {
+        try {
+          const r = await fetch(C.SEO_RAW + 'SEO_keywords_advantecnia.xlsx');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const X = await new Function('u', 'return import(u)')('/assets/vendor/xlsx-0.18.5.js');
+          const wb = X.read(await r.arrayBuffer(), { type: 'array' });
+          const sheet = n => { const name = wb.SheetNames.find(x => C.seoNorm(x).startsWith(C.seoNorm(n))); return name ? X.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: false }) : []; };
+          const body = rows => rows.slice(1).filter(r => r.some(v => String(v).trim()));
+          out.plan = {
+            keywords: body(sheet('Keywords')).map(r => ({ k: String(r[0]).trim(), lang: r[1], cluster: r[2], intent: r[3], prio: r[4], page: r[5], state: r[6], rec: r[8] })).filter(x => x.k),
+            canib: body(sheet('Canibal')).map(r => ({ topic: r[0], kw: r[1], main: r[2], others: String(r[3] || '').split(/\n+/).filter(Boolean), action: r[4] })),
+            actions: body(sheet('Acciones')).map(r => ({ prio: r[0], area: r[1], sit: r[2], act: r[3] }))
+          };
+        } catch (e) { out.plan = null; out.planErr = e.message; }
+      })()
+    ];
+    await Promise.all(tasks);
+    this.setState({ seoPosts: out.posts, seoCal: out.cal, seoCommits: out.commits, seoPlan: out.plan, seoPlanErr: out.planErr || '' });
+  }
+  static parseCalendar(md) {
+    if (!md) return null;
+    const sections = {}; let cur = null;
+    md.split('\n').forEach(line => {
+      const h = line.match(/^##\s+(.+)/);
+      if (h) { cur = Component.seoNorm(h[1]); sections[cur] = []; return; }
+      if (cur && /^\|/.test(line) && !/^\|\s*-/.test(line)) sections[cur].push(line.replace(/^\||\|\s*$/g, '').split('|').map(x => x.trim()));
+    });
+    const tbl = k => { const key = Object.keys(sections).find(x => x.startsWith(k)); const r = key ? sections[key] : []; return r.slice(1); };
+    return {
+      done: tbl('publicados').map(r => ({ date: r[0], slug: r[1], kw: r[2], state: r[3] })),
+      next: tbl('proximos').map(r => ({ n: r[0], date: r[1], slug: r[2], title: r[3], kw: r[4], cat: r[6], sol: r[7], state: r[9] || '' }))
+    };
+  }
+
+  // Auditoría técnica: lee el sitemap y analiza cada página en el navegador (mismo origen), con 6 a la vez.
+  async runSeoAudit() {
+    if (this.state.seoAuditing) return;
+    this.setState({ seoAuditing: true, seoAuditProg: 'Leyendo sitemap.xml…', seoErr: '' });
+    try {
+      const sm = await fetch('/sitemap.xml', { cache: 'no-store' }).then(r => r.text());
+      const urls = [...new Set([...sm.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => Component.seoPath(m[1])))].slice(0, 500);
+      const txt = async p => { try { const r = await fetch(p, { cache: 'no-store' }); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
+      const [robots, llms, llmsFull] = await Promise.all([txt('/robots.txt'), txt('/llms.txt'), txt('/llms-full.txt')]);
+      const bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot'];
+      const site = { robots: !!robots, robotsSitemap: /^\s*sitemap:/im.test(robots), llms: !!llms, llmsFull: !!llmsFull, urls: urls.length,
+        aiBots: bots.filter(b => new RegExp('user-agent:\\s*' + b.replace('-', '\\-') + '\\b', 'i').test(robots)).join(', ') };
+      const pages = []; let i = 0, done = 0;
+      const one = async path => {
+        const t0 = performance.now();
+        let r, html = '';
+        try { r = await fetch(path, { cache: 'no-store', redirect: 'follow' }); html = await r.text(); } catch (e) { return { u: path, st: 0, sc: 0, issues: ['No responde'] }; }
+        const ms = Math.round(performance.now() - t0);
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const q = s => doc.querySelector(s), qa = s => [...doc.querySelectorAll(s)];
+        const title = (q('title') || {}).textContent || '';
+        const desc = (q('meta[name="description"]') || { getAttribute: () => '' }).getAttribute('content') || '';
+        const can = (q('link[rel="canonical"]') || { getAttribute: () => '' }).getAttribute('href') || '';
+        const robotsMeta = ((q('meta[name="robots"]') || { getAttribute: () => '' }).getAttribute('content') || '').toLowerCase();
+        const types = [];
+        qa('script[type="application/ld+json"]').forEach(s => { try { const j = JSON.parse(s.textContent); (Array.isArray(j) ? j : (j['@graph'] || [j])).forEach(x => { const t = x && x['@type']; (Array.isArray(t) ? t : [t]).forEach(y => y && !types.includes(y) && types.push(y)); }); } catch (e) { types.push('JSON no válido'); } });
+        qa('script,style,noscript,template,helmet').forEach(n => n.remove());
+        const words = ((doc.body && doc.body.textContent) || '').replace(/\{\{[^}]*\}\}/g, ' ').split(/\s+/).filter(w => /[a-záéíóúñü]{2,}/i.test(w)).length;
+        const imgs = qa('img'), noalt = imgs.filter(x => !x.hasAttribute('alt')).length;
+        const il = qa('a[href]').filter(a => { const h = a.getAttribute('href'); return h.startsWith('/') || h.includes('advantecnia.com'); }).length;
+        const canPath = can ? Component.seoPath(new URL(can, location.origin).href) : '';
+        const p = { u: path, st: r.status, t: title.trim(), tl: title.trim().length, d: desc.trim().slice(0, 170), dl: desc.trim().length, h1: qa('h1').length, w: words,
+          img: imgs.length, noalt, il, hl: qa('link[rel="alternate"][hreflang]').length, ld: types.join(', '), og: q('meta[property="og:image"]') ? 1 : 0,
+          can: !can ? 0 : (canPath.replace(/\/$/, '') === path.replace(/\/$/, '') ? 1 : 2), idx: /noindex/.test(robotsMeta) ? 0 : 1,
+          lang: (doc.documentElement.getAttribute('lang') || ''), ms, kb: Math.round(html.length / 1024) };
+        const is = [];
+        let sc = 100;
+        const pen = (n, msg) => { sc -= n; is.push(msg); };
+        if (p.st !== 200) pen(60, 'Responde con ' + p.st);
+        if (!p.idx) pen(40, 'Marcada como noindex');
+        if (!p.tl) pen(20, 'Sin título'); else if (p.tl < 30 || p.tl > 65) pen(8, 'Título de ' + p.tl + ' caracteres (ideal 30 a 65)');
+        if (!p.dl) pen(15, 'Sin meta descripción'); else if (p.dl < 70 || p.dl > 165) pen(6, 'Descripción de ' + p.dl + ' caracteres (ideal 70 a 165)');
+        if (!p.h1) pen(10, 'Sin H1'); else if (p.h1 > 1) pen(4, p.h1 + ' H1 (mejor uno)');
+        if (!p.can) pen(8, 'Sin canonical'); else if (p.can === 2) pen(3, 'Canonical apunta a otra URL');
+        if (noalt) pen(Math.min(10, noalt * 2), noalt + (noalt === 1 ? ' imagen sin alt' : ' imágenes sin alt'));
+        if (/^\/(en\/)?blog\/[^/]+$/.test(path) && words < 600) pen(8, 'Artículo corto (' + words + ' palabras)');
+        else if (words < 250) pen(5, 'Poco texto (' + words + ' palabras)');
+        if (!types.length) pen(6, 'Sin datos estructurados');
+        if (!p.og) pen(4, 'Sin og:image');
+        if (!p.hl) pen(3, 'Sin hreflang');
+        if (!p.lang) pen(3, 'Sin atributo lang');
+        if (il < 3) pen(4, 'Pocos enlaces internos (' + il + ')');
+        if (ms > 1500) pen(5, 'Respuesta lenta (' + ms + ' ms)');
+        if (p.kb > 350) pen(4, 'HTML pesado (' + p.kb + ' KB)');
+        p.sc = Math.max(0, sc); p.issues = is;
+        return p;
+      };
+      const worker = async () => { while (i < urls.length) { const u = urls[i++]; pages.push(await one(u)); done++; if (done % 5 === 0 || done === urls.length) this.setState({ seoAuditProg: 'Analizando páginas: ' + done + ' de ' + urls.length + '…' }); } };
+      await Promise.all(Array.from({ length: 6 }, worker));
+      // Títulos y descripciones repetidos entre páginas.
+      const dupOf = k => { const m = {}; pages.forEach(p => { const v = (p[k] || '').toLowerCase(); if (v) m[v] = (m[v] || 0) + 1; }); return m; };
+      const dt = dupOf('t'), dd = dupOf('d');
+      pages.forEach(p => {
+        if (p.t && dt[p.t.toLowerCase()] > 1) { p.issues.push('Título repetido en ' + dt[p.t.toLowerCase()] + ' páginas'); p.sc = Math.max(0, p.sc - 5); }
+        if (p.d && dd[p.d.toLowerCase()] > 1) { p.issues.push('Descripción repetida en ' + dd[p.d.toLowerCase()] + ' páginas'); p.sc = Math.max(0, p.sc - 4); }
+      });
+      pages.sort((a, b) => a.sc - b.sc || a.u.localeCompare(b.u));
+      this.setState({ seoAuditProg: 'Guardando…' });
+      await this.api('/api/stats?action=seoaudit', { method: 'POST', body: JSON.stringify({ pages, site }) });
+      await this.loadSeo(false);
+      this.setState({ seoAuditing: false, seoAuditProg: 'Análisis terminado: ' + pages.length + ' páginas.' });
+    } catch (e) {
+      this.setState({ seoAuditing: false, seoAuditProg: '', seoErr: 'No se ha podido hacer el análisis: ' + e.message });
+    }
+  }
+
+  // CSV con las tablas de la vista abierta (punto y coma, para Excel).
+  seoCsv(tables) {
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [];
+    tables.forEach(t => { lines.push(q(t.title)); lines.push(t.head.map(h => q(h.l)).join(';')); t.all.forEach(r => lines.push(r.map(c => q(c)).join(';'))); lines.push(''); });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'seo-' + this.state.seoView + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  seoVals(show) {
+    const C = Component;
+    if (!show) return { showSeo: false, seoTables: [], seoKpis: [], seoBarCards: [], seoBars: [], seoViews: [], seoRanges: [], seoKwFilters: [], seoCountryOpts: [], seoMetrics: [] };
+    const st = this.state, d = st.seo || {}, g = d.gsc || {}, web = d.web || null, au = d.audit || null, view = st.seoView;
+    const ok = !!(g.configured && !g.error && g.total);
+    const F = C.fmt, P = x => C.pct(x), pos = x => (x ? x.toLocaleString('es-ES', { maximumFractionDigits: 1 }) : '—');
+    const pill = (on, label, go) => ({ label, go, on: on ? 'true' : 'false', bg: on ? 'var(--solid)' : 'transparent', fg: on ? 'var(--on-solid)' : 'var(--ink)' });
+    const delta = (a, b, inv) => {
+      if (b == null || !isFinite(b) || b === 0) return a ? { t: 'nuevo', c: 'var(--muted)' } : { t: '', c: 'var(--muted)' };
+      const dlt = (a - b) / b, good = inv ? dlt < 0 : dlt > 0;
+      return { t: (dlt > 0 ? '+' : '') + (dlt * 100).toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' %', c: Math.abs(dlt) < 0.005 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)' };
+    };
+    const posDelta = (p, pp) => {
+      if (!pp) return { v: 'nueva', fg: 'var(--accent-ink)' };
+      const x = Math.round((pp - p) * 10) / 10;
+      if (Math.abs(x) < 0.1) return { v: '=', fg: 'var(--muted)' };
+      return { v: (x > 0 ? '▲ ' : '▼ ') + Math.abs(x).toLocaleString('es-ES'), fg: x > 0 ? 'var(--ok)' : 'var(--danger)' };
+    };
+    const cell = (v, o) => { const x = Object.assign({ v: v == null ? '' : String(v), al: 'left', fg: 'var(--ink)', fw: '400', link: false, href: '' }, o || {}); x.plain = !x.link; return x; };
+    const num = (v, o) => cell(v, Object.assign({ al: 'right' }, o || {}));
+    const tables = [];
+    const table = (title, sub, head, rows, o) => {
+      o = o || {};
+      const lim = o.limit || 100;
+      const cols = head.map(h => h[2] || 'minmax(90px,1fr)').join(' ');
+      tables.push({
+        title, sub, span: o.half ? 'auto' : '1 / -1', cols, minw: o.minw || 0,
+        head: head.map(h => ({ l: h[0], al: h[1] || 'left' })),
+        rows: rows.slice(0, lim).map((r, i) => ({ cells: r.map(c => (typeof c === 'object' && c ? c : cell(c))), bg: i % 2 ? 'var(--surface-2)' : 'transparent' })),
+        all: rows.map(r => r.map(c => (typeof c === 'object' && c ? c.v : c))),
+        empty: !rows.length, emptyTxt: o.emptyTxt || 'Sin datos todavía.',
+        more: rows.length > lim, moreTxt: 'Se muestran ' + lim + ' de ' + F(rows.length) + '. El CSV incluye todas.'
+      });
+    };
+    const barCards = [];
+    const bars = (title, sub, list, o) => {
+      o = o || {};
+      const max = Math.max(1, ...list.map(x => x[1]));
+      barCards.push({ title, sub, empty: !list.length, rows: list.slice(0, o.limit || 10).map(x => ({ label: x[0], disp: x[2] != null ? x[2] : F(x[1]), w: Math.round(x[1] / max * 100), color: x[3] || 'var(--accent)' })) });
+    };
+    const kpis = [];
+    const kpi = (label, value, dl, hint) => kpis.push({ label, value, delta: dl ? dl.t : '', dc: dl ? dl.c : 'var(--muted)', hint: hint || '' });
+
+    const Q = ok ? g.queries || [] : [], PG = ok ? g.pages || [] : [], CO = ok ? g.countries || [] : [];
+    const brand = q => C.SEO_BRAND.test(q);
+    const qpBy = {};
+    (ok ? g.qp || [] : []).forEach(r => { (qpBy[r.k[0]] = qpBy[r.k[0]] || []).push(r); });
+    const topPage = q => { const l = qpBy[q] || []; const b = l.slice().sort((a, b) => b.c - a.c || b.i - a.i)[0]; return b ? C.seoPath(b.k[1]) : ''; };
+    const pageKw = {};
+    (ok ? g.qp || [] : []).forEach(r => { const p = C.seoPath(r.k[1]); (pageKw[p] = pageKw[p] || []).push(r); });
+    const auditBy = {};
+    ((au && au.pages) || []).forEach(p => { auditBy[p.u.replace(/\/$/, '') || '/'] = p; });
+    const scoreCell = sc => num(sc == null ? '—' : sc, { fw: '800', fg: sc == null ? 'var(--muted)' : sc >= 85 ? 'var(--ok)' : sc >= 65 ? 'var(--warn)' : 'var(--danger)' });
+    const linkCell = (text, href, o) => cell(text, Object.assign({ link: true, href }, o || {}));
+    const pagePath = u => { const p = C.seoPath(u); return p; };
+    const org = web && web.org ? web.org : { s: 0, es: 0, conv: 0, pv: 0 };
+    const ai = web && web.ai ? web.ai : { s: 0, es: 0, conv: 0, pv: 0 };
+    const auditAvg = au && au.pages && au.pages.length ? Math.round(au.pages.reduce((n, p) => n + p.sc, 0) / au.pages.length) : null;
+    const top = n => Q.filter(r => r.p <= n).length;
+    const gscPage = path => PG.find(p => C.seoPath(p.k[0]).replace(/\/$/, '') === path.replace(/\/$/, ''));
+
+    // ---------- Resumen ----------
+    let seoBars = [], chartMax = '', chartTitle = '';
+    if (view === 'resumen') {
+      if (ok) {
+        kpi('Clics desde Google', F(g.total.c), delta(g.total.c, g.prev.c));
+        kpi('Impresiones', F(g.total.i), delta(g.total.i, g.prev.i));
+        kpi('CTR medio', P(g.total.ctr), delta(g.total.ctr, g.prev.ctr));
+        kpi('Posición media', pos(g.total.p), delta(g.total.p, g.prev.p, true), 'Más baja es mejor');
+        kpi('Keywords con impresiones', F(Q.length), null, Q.length >= 2000 ? 'Mostrando las 2.000 primeras' : '');
+        kpi('Keywords en el top 3', F(top(3)), null);
+        kpi('Keywords en el top 10', F(top(10)), null);
+        kpi('Páginas con clics', F(PG.filter(p => p.c > 0).length), null);
+      }
+      kpi('Visitas desde buscadores', F(org.s), null, web && web.s ? P(org.s / web.s) + ' de todas las visitas' : '');
+      kpi('Visitas desde asistentes de IA', F(ai.s), null, 'ChatGPT, Perplexity, Gemini…');
+      kpi('Conversiones orgánicas', F(org.conv), null, org.s ? P(org.conv / org.s) + ' de las visitas de buscador' : '');
+      kpi('Nota de calidad técnica', auditAvg == null ? '—' : auditAvg + ' / 100', null, au ? 'Análisis del ' + new Date(au.at).toLocaleDateString('es-ES') : 'Sin analizar todavía');
+      if (ok) {
+        const m = st.seoMetric, S = g.series || [];
+        const val = r => (m === 'i' ? r.i : m === 'p' ? r.p : r.c);
+        const max = Math.max(1, ...S.map(val));
+        chartTitle = m === 'i' ? 'Impresiones por día' : m === 'p' ? 'Posición media por día (más alto en la gráfica es mejor)' : 'Clics por día';
+        chartMax = m === 'p' ? 'pos. 1' : F(max);
+        const every = Math.max(1, Math.ceil(S.length / 10));
+        seoBars = S.map((r, i) => ({
+          h: m === 'p' ? (r.p ? Math.max(3, Math.round((1 - (r.p - 1) / Math.max(1, max)) * 100)) : 0) : Math.round(val(r) / max * 100),
+          lab: i % every === 0 ? r.d.slice(8, 10) + '/' + r.d.slice(5, 7) : '',
+          tip: r.d + ' · ' + F(r.c) + ' clics · ' + F(r.i) + ' impresiones · posición ' + pos(r.p)
+        }));
+        const b = [[1, 3], [4, 10], [11, 20], [21, 50], [51, 1000]].map(([a, z]) => [z > 100 ? 'Posición 51 o peor' : 'Posición ' + a + ' a ' + z, Q.filter(r => r.p >= a && r.p <= z).length]);
+        bars('Distribución de posiciones', 'Número de keywords en cada tramo', b);
+        const bc = Q.filter(r => brand(r.k[0])), gc = Q.filter(r => !brand(r.k[0]));
+        const sum = (l, k) => l.reduce((n, r) => n + r[k], 0);
+        bars('Marca o genéricas', 'Clics de búsquedas con el nombre de la empresa o sus productos frente al resto', [
+          ['Genéricas (' + F(gc.length) + ' keywords)', sum(gc, 'c'), F(sum(gc, 'c')) + ' clics · ' + F(sum(gc, 'i')) + ' impr.'],
+          ['Marca (' + F(bc.length) + ' keywords)', sum(bc, 'c'), F(sum(bc, 'c')) + ' clics · ' + F(sum(bc, 'i')) + ' impr.', 'var(--solid)']]);
+        const DEV = { DESKTOP: 'Ordenador', MOBILE: 'Móvil', TABLET: 'Tableta' };
+        bars('Dispositivos en Google', 'Clics por dispositivo', (g.devices || []).map(r => [DEV[r.k[0]] || r.k[0], r.c, F(r.c) + ' clics · pos. ' + pos(r.p)]));
+        if ((g.appear || []).length) bars('Apariencia en los resultados', 'Resultados enriquecidos con clics', g.appear.map(r => [r.k[0].replace(/_/g, ' ').toLowerCase(), r.c, F(r.c) + ' clics · ' + F(r.i) + ' impr.']));
+        bars('Países con más clics', 'Top 8; el detalle está en Regiones', CO.slice(0, 8).map(r => [C.ccName(r.k[0]), r.c, F(r.c) + ' clics']));
+      }
+      if (web) {
+        bars('Buscadores', 'Visitas por buscador (analítica propia)', Object.entries(web.oeng || {}).map(([k, v]) => [k, v]));
+        bars('Asistentes de IA', 'Visitas que llegan desde una IA (GEO)', Object.entries(web.aieng || {}).map(([k, v]) => [k, v]));
+        const vit = web.vit || {};
+        const rate = (v, a, b) => (v <= a ? ['Bueno', 100, 'var(--ok)'] : v <= b ? ['Mejorable', 60, 'var(--warn)'] : ['Malo', 25, 'var(--danger)']);
+        const vr = [];
+        if (vit.lcpN) { const v = vit.lcpS / vit.lcpN, r = rate(v, 2500, 4000); vr.push(['LCP (carga del contenido principal)', r[1], (v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' s · ' + r[0], r[2]]); }
+        if (vit.inpN) { const v = vit.inpS / vit.inpN, r = rate(v, 200, 500); vr.push(['INP (respuesta al tocar)', r[1], Math.round(v) + ' ms · ' + r[0], r[2]]); }
+        if (vit.clsN) { const v = vit.clsS / vit.clsN, r = rate(v, 0.1, 0.25); vr.push(['CLS (estabilidad visual)', r[1], v.toLocaleString('es-ES', { maximumFractionDigits: 3 }) + ' · ' + r[0], r[2]]); }
+        if (vit.ttfbN) { const v = vit.ttfbS / vit.ttfbN, r = rate(v, 800, 1800); vr.push(['TTFB (respuesta del servidor)', r[1], Math.round(v) + ' ms · ' + r[0], r[2]]); }
+        bars('Core Web Vitals', 'Medidos en las visitas reales (media)', vr);
+      }
+      if (ok) table('Keywords con más clics', 'Las 15 primeras; todas en la pestaña Keywords',
+        [['Keyword', 'left', 'minmax(200px,3fr)'], ['Posición', 'right'], ['Cambio', 'right'], ['Clics', 'right'], ['Impresiones', 'right'], ['CTR', 'right']],
+        Q.slice().sort((a, b) => b.c - a.c || b.i - a.i).slice(0, 15).map(r => { const pd = posDelta(r.p, r.pp); return [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(pd.v, { fg: pd.fg }), num(F(r.c)), num(F(r.i)), num(P(r.ctr))]; }), { minw: 640 });
+    }
+
+    // ---------- Keywords ----------
+    if (view === 'keywords' && ok) {
+      const qs = C.seoNorm(st.seoQ), f = st.seoKwF;
+      let L = Q.filter(r => !qs || C.seoNorm(r.k[0]).includes(qs));
+      const FL = { top3: r => r.p <= 3, top10: r => r.p <= 10, near: r => r.p > 10 && r.p <= 20, brand: r => brand(r.k[0]), generic: r => !brand(r.k[0]), nueva: r => !r.pp, up: r => r.pp && r.pp - r.p >= 1, down: r => r.pp && r.p - r.pp >= 1 };
+      if (FL[f]) L = L.filter(FL[f]);
+      const sortK = st.seoSort;
+      L = L.slice().sort(sortK === 'i' ? (a, b) => b.i - a.i : sortK === 'p' ? (a, b) => a.p - b.p : sortK === 'ctr' ? (a, b) => b.ctr - a.ctr : (a, b) => b.c - a.c || b.i - a.i);
+      table('Keywords en Google', F(L.length) + ' keywords · periodo ' + g.range.start + ' a ' + g.range.end,
+        [['Keyword', 'left', 'minmax(220px,3fr)'], ['Posición', 'right', '90px'], ['Cambio', 'right', '90px'], ['Clics', 'right', '80px'], ['Impresiones', 'right', '110px'], ['CTR', 'right', '80px'], ['Tipo', 'left', '90px'], ['Página que posiciona', 'left', 'minmax(200px,2fr)']],
+        L.map(r => { const pd = posDelta(r.p, r.pp); return [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(pd.v, { fg: pd.fg }), num(F(r.c)), num(F(r.i)), num(P(r.ctr)), cell(brand(r.k[0]) ? 'Marca' : 'Genérica', { fg: 'var(--muted)' }), cell(topPage(r.k[0]), { fg: 'var(--muted)' })]; }),
+        { limit: 300, minw: 1000 });
+      const near = Q.filter(r => r.p > 7 && r.p <= 20).sort((a, b) => b.i - a.i);
+      table('Oportunidades: casi en primera página', 'Posición 8 a 20 con más impresiones. Mejorar el contenido y los enlaces internos hacia la página puede subirlas al top 5.',
+        [['Keyword', 'left', 'minmax(220px,3fr)'], ['Posición', 'right', '90px'], ['Impresiones', 'right', '110px'], ['Clics', 'right', '80px'], ['Página', 'left', 'minmax(200px,2fr)']],
+        near.map(r => [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(F(r.i)), num(F(r.c)), cell(topPage(r.k[0]), { fg: 'var(--muted)' })]), { limit: 50, minw: 760 });
+      const lowCtr = Q.filter(r => r.p <= 10 && r.i >= 30 && r.ctr < C.SEO_CTR[Math.max(0, Math.round(r.p) - 1)] * 0.5).sort((a, b) => b.i - a.i);
+      table('CTR bajo para su posición', 'Salen arriba pero se pulsan poco: revisar el título y la descripción de la página.',
+        [['Keyword', 'left', 'minmax(220px,3fr)'], ['Posición', 'right', '90px'], ['CTR', 'right', '80px'], ['CTR esperado', 'right', '110px'], ['Impresiones', 'right', '110px'], ['Página', 'left', 'minmax(200px,2fr)']],
+        lowCtr.map(r => [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(P(r.ctr), { fg: 'var(--danger)' }), num(P(C.SEO_CTR[Math.max(0, Math.round(r.p) - 1)])), num(F(r.i)), cell(topPage(r.k[0]), { fg: 'var(--muted)' })]),
+        { limit: 50, minw: 860, emptyTxt: 'Ninguna keyword del top 10 con CTR bajo.' });
+      const can = Object.entries(qpBy).map(([q, l]) => [q, l.filter(r => r.i >= 5)]).filter(([, l]) => l.length >= 2).sort((a, b) => b[1].reduce((n, r) => n + r.i, 0) - a[1].reduce((n, r) => n + r.i, 0));
+      table('Canibalización', 'Keywords por las que compiten dos o más páginas propias. Conviene elegir una principal y enlazar las demás hacia ella.',
+        [['Keyword', 'left', 'minmax(200px,2fr)'], ['Páginas', 'right', '80px'], ['Impresiones', 'right', '110px'], ['Páginas que compiten (posición)', 'left', 'minmax(320px,4fr)']],
+        can.map(([q, l]) => [cell(q, { fw: '700' }), num(l.length), num(F(l.reduce((n, r) => n + r.i, 0))), cell(l.sort((a, b) => a.p - b.p).map(r => C.seoPath(r.k[1]) + ' (' + pos(r.p) + ')').join(' · '), { fg: 'var(--muted)' })]),
+        { limit: 50, minw: 820, emptyTxt: 'No hay keywords con varias páginas compitiendo.' });
+      table('Keywords perdidas', 'Tenían impresiones en el periodo anterior y ahora no aparecen.',
+        [['Keyword', 'left', 'minmax(220px,3fr)'], ['Posición antes', 'right', '120px'], ['Clics antes', 'right', '100px'], ['Impresiones antes', 'right', '140px']],
+        (g.lostQueries || []).map(r => [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(F(r.c)), num(F(r.i))]), { limit: 50, minw: 640, emptyTxt: 'Ninguna keyword perdida.' });
+    }
+    if (view === 'keywords') {
+      const plan = st.seoPlan;
+      if (plan) {
+        const byNorm = {};
+        Q.forEach(r => { byNorm[C.seoNorm(r.k[0])] = r; });
+        const match = k => { const n = C.seoNorm(k); if (byNorm[n]) return [byNorm[n], 'exacta']; const ws = n.split(' ').filter(w => w.length > 2); const c = Q.filter(r => { const x = C.seoNorm(r.k[0]); return ws.every(w => x.includes(w)); }).sort((a, b) => b.i - a.i)[0]; return c ? [c, 'parecida: «' + c.k[0] + '»'] : [null, '']; };
+        const rows = plan.keywords.map(k => { const [m, how] = ok ? match(k.k) : [null, '']; return { k, m, how }; });
+        const withPos = rows.filter(x => x.m), top10 = rows.filter(x => x.m && x.m.p <= 10);
+        table('Keywords objetivo del plan SEO', ok ? F(withPos.length) + ' de ' + F(rows.length) + ' keywords del plan ya tienen impresiones · ' + F(top10.length) + ' en el top 10 (SEO_keywords_advantecnia.xlsx)' : F(rows.length) + ' keywords del plan. Conecta Search Console para ver su posición.',
+          [['Keyword', 'left', 'minmax(220px,3fr)'], ['Idioma', 'left', '70px'], ['Cluster', 'left', 'minmax(120px,1fr)'], ['Intención', 'left', '120px'], ['Prioridad', 'left', '90px'], ['Página destino', 'left', 'minmax(160px,1.5fr)'], ['Estado del plan', 'left', '110px'], ['Posición', 'right', '90px'], ['Clics', 'right', '70px'], ['Impresiones', 'right', '110px'], ['Coincidencia', 'left', 'minmax(140px,1.5fr)']],
+          rows.sort((a, b) => (a.m ? a.m.p : 999) - (b.m ? b.m.p : 999)).map(({ k, m, how }) => [cell(k.k, { fw: '700' }), cell(k.lang), cell(k.cluster), cell(k.intent), cell(k.prio, { fg: /alta/i.test(k.prio) ? 'var(--danger)' : 'var(--ink)', fw: /alta/i.test(k.prio) ? '700' : '400' }), cell(k.page, { fg: 'var(--muted)' }), cell(k.state),
+            num(m ? pos(m.p) : '—', { fw: m && m.p <= 10 ? '800' : '400', fg: m ? (m.p <= 10 ? 'var(--ok)' : 'var(--ink)') : 'var(--muted)' }), num(m ? F(m.c) : '—'), num(m ? F(m.i) : '—'), cell(how || (ok ? 'sin impresiones' : ''), { fg: 'var(--muted)' })]),
+          { limit: 200, minw: 1300 });
+      } else if (st.seoExtrasLoaded && st.seoPlan === null) {
+        table('Keywords objetivo del plan SEO', 'No se ha podido leer SEO_keywords_advantecnia.xlsx del repositorio' + (st.seoPlanErr ? ' (' + st.seoPlanErr + ')' : '') + '.', [['Keyword']], [], {});
+      }
+    }
+
+    // ---------- Regiones ----------
+    if (view === 'regiones') {
+      if (ok) {
+        const qcBy = {};
+        (g.qc || []).forEach(r => { (qcBy[r.k[1]] = qcBy[r.k[1]] || []).push(r); });
+        const tc = g.total.c || 1, ti = g.total.i || 1;
+        table('Países en Google', F(CO.length) + ' países con impresiones',
+          [['País', 'left', 'minmax(180px,2fr)'], ['Clics', 'right', '80px'], ['Cambio', 'right', '90px'], ['% clics', 'right', '80px'], ['Impresiones', 'right', '110px'], ['% impr.', 'right', '80px'], ['CTR', 'right', '80px'], ['Posición', 'right', '90px'], ['Keywords', 'right', '90px'], ['Keyword principal', 'left', 'minmax(180px,2fr)']],
+          CO.map(r => { const l = (qcBy[r.k[0]] || []).slice().sort((a, b) => b.c - a.c || b.i - a.i); const dl = delta(r.c, r.pc); return [cell(C.ccName(r.k[0]), { fw: '700' }), num(F(r.c)), num(dl.t, { fg: dl.c }), num(P(r.c / tc)), num(F(r.i)), num(P(r.i / ti)), num(P(r.ctr)), num(pos(r.p)), num(F(l.length)), cell(l[0] ? l[0].k[0] : '', { fg: 'var(--muted)' })]; }),
+          { limit: 100, minw: 1100 });
+        const cc = st.seoCountry || (CO[0] && CO[0].k[0]);
+        const L = (qcBy[cc] || []).slice().sort((a, b) => b.c - a.c || b.i - a.i);
+        table('Keywords en ' + C.ccName(cc), F(L.length) + ' keywords en este país. Elige otro país arriba.',
+          [['Keyword', 'left', 'minmax(220px,3fr)'], ['Posición', 'right', '90px'], ['Clics', 'right', '80px'], ['Impresiones', 'right', '110px'], ['CTR', 'right', '80px'], ['Tipo', 'left', '90px']],
+          L.map(r => [cell(r.k[0], { fw: '700' }), num(pos(r.p)), num(F(r.c)), num(F(r.i)), num(P(r.ctr)), cell(brand(r.k[0]) ? 'Marca' : 'Genérica', { fg: 'var(--muted)' })]), { limit: 200, minw: 700 });
+        // Mismas keywords comparadas entre los 6 países con más impresiones.
+        const top6 = CO.slice().sort((a, b) => b.i - a.i).slice(0, 6).map(r => r.k[0]);
+        const kws = Q.slice().sort((a, b) => b.i - a.i).slice(0, 40).map(r => r.k[0]);
+        const look = {};
+        (g.qc || []).forEach(r => { look[r.k[0] + '|' + r.k[1]] = r; });
+        table('Posición de las keywords principales por país', 'Las 40 keywords con más impresiones en los 6 países principales (posición media; — si no sale)',
+          [['Keyword', 'left', 'minmax(200px,2fr)']].concat(top6.map(c => [C.ccName(c), 'right', '120px'])),
+          kws.map(k => [cell(k, { fw: '700' })].concat(top6.map(c => { const r = look[k + '|' + c]; return num(r ? pos(r.p) : '—', { fg: !r ? 'var(--muted)' : r.p <= 10 ? 'var(--ok)' : 'var(--ink)', fw: r && r.p <= 10 ? '800' : '400' }); }))),
+          { limit: 40, minw: 260 + top6.length * 120 });
+      }
+      if (web) {
+        const occ = Object.entries(web.occ || {}).sort((a, b) => b[1] - a[1]);
+        const tot = occ.reduce((n, x) => n + x[1], 0) || 1;
+        table('Visitas desde buscadores por país', 'Analítica propia, ' + web.from + ' a ' + web.to, [['País', 'left', 'minmax(180px,2fr)'], ['Visitas', 'right', '90px'], ['%', 'right', '80px']],
+          occ.map(([k, v]) => [cell(C.ccName(k), { fw: '700' }), num(F(v)), num(P(v / tot))]), { half: true, limit: 30 });
+        const oci = Object.entries(web.oci || {}).sort((a, b) => b[1] - a[1]);
+        table('Visitas desde buscadores por ciudad', 'Analítica propia', [['Ciudad', 'left', 'minmax(180px,2fr)'], ['Visitas', 'right', '90px']],
+          oci.map(([k, v]) => [cell(k, { fw: '700' }), num(F(v))]), { half: true, limit: 30 });
+      }
+    }
+
+    // ---------- Páginas ----------
+    if (view === 'paginas') {
+      if (ok) table('Páginas en Google', F(PG.length) + ' páginas con impresiones',
+        [['Página', 'left', 'minmax(240px,3fr)'], ['Clics', 'right', '80px'], ['Cambio', 'right', '90px'], ['Impresiones', 'right', '110px'], ['CTR', 'right', '80px'], ['Posición', 'right', '90px'], ['Keywords', 'right', '90px'], ['Keyword principal', 'left', 'minmax(180px,2fr)'], ['Nota técnica', 'right', '110px']],
+        PG.map(r => { const p = pagePath(r.k[0]); const l = (pageKw[p] || []).slice().sort((a, b) => b.c - a.c || b.i - a.i); const a = auditBy[p.replace(/\/$/, '') || '/']; const dl = delta(r.c, r.pc);
+          return [linkCell(p, p, { fw: '700' }), num(F(r.c)), num(dl.t, { fg: dl.c }), num(F(r.i)), num(P(r.ctr)), num(pos(r.p)), num(F(l.length)), cell(l[0] ? l[0].k[0] : '', { fg: 'var(--muted)' }), scoreCell(a ? a.sc : null)]; }),
+        { limit: 200, minw: 1150 });
+      if (web) {
+        const L = Object.entries(web.oland || {}).sort((a, b) => b[1] - a[1]);
+        table('Entradas desde buscadores', 'Primera página vista en las visitas de buscador (analítica propia)', [['Página', 'left', 'minmax(200px,2fr)'], ['Visitas', 'right', '90px']], L.map(([k, v]) => [cell(k, { fw: '700' }), num(F(v))]), { half: true, limit: 30 });
+        const A = Object.entries(web.ailand || {}).sort((a, b) => b[1] - a[1]);
+        table('Entradas desde asistentes de IA', 'Páginas a las que nos envían ChatGPT, Perplexity, Gemini…', [['Página', 'left', 'minmax(200px,2fr)'], ['Visitas', 'right', '90px']], A.map(([k, v]) => [cell(k, { fw: '700' }), num(F(v))]), { half: true, limit: 30, emptyTxt: 'Todavía no hay visitas desde asistentes de IA.' });
+      }
+    }
+
+    // ---------- Calidad técnica ----------
+    if (view === 'calidad') {
+      const PA = (au && au.pages) || [];
+      if (PA.length) {
+        const cnt = fn => PA.filter(fn).length;
+        kpi('Páginas analizadas', F(PA.length), null, 'Del sitemap.xml');
+        kpi('Nota media', auditAvg + ' / 100', null, cnt(p => p.sc >= 85) + ' páginas con 85 o más');
+        kpi('Páginas por debajo de 65', F(cnt(p => p.sc < 65)), null, 'Revisar primero');
+        kpi('Errores de respuesta', F(cnt(p => p.st !== 200)), null, 'Distintas de 200');
+        kpi('Títulos fuera de rango', F(cnt(p => !p.tl || p.tl < 30 || p.tl > 65)), null, 'Ideal 30 a 65 caracteres');
+        kpi('Descripciones fuera de rango', F(cnt(p => !p.dl || p.dl < 70 || p.dl > 165)), null, 'Ideal 70 a 165 caracteres');
+        kpi('Imágenes sin alt', F(PA.reduce((n, p) => n + p.noalt, 0)), null, 'En ' + cnt(p => p.noalt > 0) + ' páginas');
+        kpi('Sin datos estructurados', F(cnt(p => !p.ld)), null, 'Schema.org');
+        kpi('Tiempo medio de respuesta', F(PA.reduce((n, p) => n + p.ms, 0) / PA.length) + ' ms', null, 'Medido desde este navegador');
+        kpi('Palabras por página', F(PA.reduce((n, p) => n + p.w, 0) / PA.length), null, 'Media');
+        const iss = {};
+        const kindOf = x => /^Título de /.test(x) ? 'Título demasiado corto o largo' : /^Descripción de /.test(x) ? 'Descripción demasiado corta o larga' : /H1 \(mejor uno\)/.test(x) ? 'Varios H1' :
+          /^Título repetido/.test(x) ? 'Título repetido en otras páginas' : /^Descripción repetida/.test(x) ? 'Descripción repetida en otras páginas' : /^Responde con/.test(x) ? 'Error de respuesta' :
+          /sin alt$/.test(x) ? 'Imágenes sin alt' : x.replace(/\s*\(.*\)\s*$/, '');
+        PA.forEach(p => (p.issues || []).forEach(x => { const k = kindOf(x); iss[k] = (iss[k] || 0) + 1; }));
+        bars('Problemas más frecuentes', 'Número de páginas con cada problema', Object.entries(iss).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, F(v) + (v === 1 ? ' pág.' : ' págs.')]), { limit: 14 });
+        const ldc = {};
+        PA.forEach(p => String(p.ld || '').split(', ').filter(Boolean).forEach(t => { ldc[t] = (ldc[t] || 0) + 1; }));
+        bars('Datos estructurados encontrados', 'Tipos de Schema.org y en cuántas páginas', Object.entries(ldc).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, F(v) + (v === 1 ? ' pág.' : ' págs.')]), { limit: 12 });
+      }
+      if (au && au.site) {
+        const s = au.site, yes = (b, t) => [t, b ? 100 : 4, b ? 'Sí' : 'No', b ? 'var(--ok)' : 'var(--danger)'];
+        bars('Archivos para buscadores e IA', 'robots.txt, sitemap y llms.txt', [yes(s.robots, 'robots.txt publicado'), yes(s.robotsSitemap, 'robots.txt indica el sitemap'), yes(s.llms, 'llms.txt (resumen para IA)'), yes(s.llmsFull, 'llms-full.txt'),
+          [s.aiBots ? 'Bots con reglas propias: ' + s.aiBots : 'Sin reglas para bots de IA', s.aiBots ? 100 : 4, s.aiBots ? 'Sí' : 'No', s.aiBots ? 'var(--ok)' : 'var(--warn)']]);
+      }
+      if (ok && (g.sitemaps || []).length) table('Sitemaps en Search Console', 'Estado del último procesamiento de Google',
+        [['Sitemap', 'left', 'minmax(220px,3fr)'], ['Último', 'left', '140px'], ['URLs enviadas', 'right', '120px'], ['Errores', 'right', '90px'], ['Avisos', 'right', '90px'], ['Estado', 'left', '120px']],
+        g.sitemaps.map(s => [cell(s.path, { fw: '700' }), cell(s.last ? new Date(s.last).toLocaleDateString('es-ES') : '—'), num(F(s.submitted)), num(F(s.errors), { fg: s.errors ? 'var(--danger)' : 'var(--ink)' }), num(F(s.warnings), { fg: s.warnings ? 'var(--warn)' : 'var(--ink)' }), cell(s.pending ? 'Pendiente' : 'Procesado')]), { minw: 780 });
+      const qs = C.seoNorm(st.seoQ);
+      const L = PA.filter(p => !qs || C.seoNorm(p.u + ' ' + p.t + ' ' + (p.issues || []).join(' ')).includes(qs));
+      table('Calidad de cada página', au ? 'Análisis del ' + new Date(au.at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) + (au.by ? ' por ' + au.by : '') + ' · de peor a mejor' : 'Pulsa «Analizar la web ahora» para revisar todas las páginas del sitemap.',
+        [['Página', 'left', 'minmax(220px,2fr)'], ['Nota', 'right', '70px'], ['Título', 'right', '70px'], ['Descr.', 'right', '70px'], ['H1', 'right', '50px'], ['Palabras', 'right', '90px'], ['Sin alt', 'right', '70px'], ['Enlaces', 'right', '80px'], ['Schema', 'left', 'minmax(140px,1fr)'], ['ms', 'right', '70px'], ['Problemas', 'left', 'minmax(280px,3fr)']],
+        L.map(p => [linkCell(p.u, p.u, { fw: '700' }), scoreCell(p.sc), num(p.tl, { fg: !p.tl || p.tl < 30 || p.tl > 65 ? 'var(--danger)' : 'var(--ink)' }), num(p.dl, { fg: !p.dl || p.dl < 70 || p.dl > 165 ? 'var(--danger)' : 'var(--ink)' }), num(p.h1, { fg: p.h1 === 1 ? 'var(--ink)' : 'var(--danger)' }), num(F(p.w)), num(p.noalt, { fg: p.noalt ? 'var(--danger)' : 'var(--ink)' }), num(p.il), cell(p.ld || '—', { fg: 'var(--muted)' }), num(p.ms), cell((p.issues || []).join(' · ') || 'Sin problemas', { fg: (p.issues || []).length ? 'var(--ink)' : 'var(--ok)' })]),
+        { limit: 300, minw: 1400, emptyTxt: au ? 'Ninguna página coincide con la búsqueda.' : 'Sin analizar todavía.' });
+    }
+
+    // ---------- Contenido y mejoras ----------
+    if (view === 'contenido') {
+      const posts = st.seoPosts;
+      const list = posts ? [].concat((posts.es || []).map(p => Object.assign({ lang: 'ES' }, p)), (posts.en || []).map(p => Object.assign({ lang: 'EN' }, p))) : [];
+      table('Últimos artículos del blog', 'Los más recientes en español e inglés, con su rendimiento en Google',
+        [['Artículo', 'left', 'minmax(260px,3fr)'], ['Idioma', 'left', '70px'], ['Fecha', 'left', '160px'], ['Categoría', 'left', 'minmax(140px,1fr)'], ['Clics', 'right', '70px'], ['Impresiones', 'right', '110px'], ['Posición', 'right', '90px'], ['Nota técnica', 'right', '110px']],
+        list.map(p => { const r = gscPage(p.u); const a = auditBy[p.u.replace(/\/$/, '')]; return [linkCell(p.t, p.u, { fw: '700' }), cell(p.lang), cell(p.d), cell(p.c, { fg: 'var(--muted)' }), num(r ? F(r.c) : '—'), num(r ? F(r.i) : '—'), num(r ? pos(r.p) : '—'), scoreCell(a ? a.sc : null)]; }),
+        { minw: 1050, emptyTxt: 'No se ha podido leer /blog/latest.json.' });
+      const cal = st.seoCal;
+      if (cal) {
+        const kwPos = k => { const n = C.seoNorm(String(k).replace(/\(.*\)/, '')); const r = Q.find(x => C.seoNorm(x.k[0]) === n); return r; };
+        table('Publicados según el calendario editorial', 'Artículos nuevos y cómo va su keyword principal',
+          [['Fecha', 'left', '110px'], ['Artículo', 'left', 'minmax(240px,2fr)'], ['Keyword principal', 'left', 'minmax(220px,2fr)'], ['Posición', 'right', '90px'], ['Clics', 'right', '70px'], ['Impresiones', 'right', '110px']],
+          cal.done.slice().reverse().map(x => { const r = ok ? kwPos(x.kw) : null; const pg = gscPage('/blog/' + x.slug); return [cell(x.date), linkCell('/blog/' + x.slug, '/blog/' + x.slug, { fw: '700' }), cell(x.kw), num(r ? pos(r.p) : pg ? 'pág. ' + pos(pg.p) : '—'), num(r ? F(r.c) : pg ? F(pg.c) : '—'), num(r ? F(r.i) : pg ? F(pg.i) : '—')]; }),
+          { minw: 860 });
+        table('Próximos artículos', 'Calendario editorial: uno nuevo cada 4 días (content/calendario-editorial.md)',
+          [['Fecha prevista', 'left', '120px'], ['Título', 'left', 'minmax(280px,3fr)'], ['Keyword principal', 'left', 'minmax(200px,2fr)'], ['Solución', 'left', '110px'], ['Estado', 'left', '110px']],
+          cal.next.filter(x => !/publicado/i.test(x.state)).map(x => [cell(x.date), cell(x.title, { fw: '700' }), cell(x.kw), cell(x.sol, { fg: 'var(--muted)' }), cell(x.state, { fg: 'var(--muted)' })]), { limit: 30, minw: 860 });
+      }
+      const plan = st.seoPlan;
+      if (plan) {
+        table('Plan de mejoras SEO', 'Acciones de la auditoría SEO/GEO (SEO_keywords_advantecnia.xlsx)',
+          [['Prioridad', 'left', '90px'], ['Área', 'left', '130px'], ['Situación', 'left', 'minmax(240px,2fr)'], ['Acción', 'left', 'minmax(300px,3fr)'], ['Estado', 'left', '100px']],
+          plan.actions.map(a => { const done = /^hecho/i.test(String(a.act).trim()); return [cell(a.prio, { fw: '700', fg: /cr[ií]tica|alta/i.test(a.prio) ? 'var(--danger)' : 'var(--ink)' }), cell(a.area), cell(a.sit, { fg: 'var(--muted)' }), cell(a.act), cell(done ? 'Hecho' : /pendiente/i.test(a.act) ? 'En parte' : 'Pendiente', { fw: '700', fg: done ? 'var(--ok)' : 'var(--warn)' })]; }), { minw: 1000 });
+        table('Canibalización detectada en la auditoría', 'Temas con varias URLs que compiten y qué hacer con ellas',
+          [['Tema', 'left', '140px'], ['Keyword en disputa', 'left', 'minmax(180px,1.5fr)'], ['URL principal', 'left', 'minmax(220px,2fr)'], ['URLs que compiten', 'left', 'minmax(240px,2fr)'], ['Acción', 'left', 'minmax(240px,2fr)']],
+          plan.canib.map(c => [cell(c.topic, { fw: '700' }), cell(c.kw), linkCell(c.main, c.main), cell(c.others.join(' · '), { fg: 'var(--muted)' }), cell(c.action)]), { minw: 1100 });
+      }
+      const cm = st.seoCommits;
+      if (cm) {
+        const kind = m => /blog|art[ií]culo/i.test(m) ? 'Blog' : /seo|geo|sitemap|llms|schema|redirec|title|t[ií]tulo|meta/i.test(m) ? 'SEO' : /dashboard|panel|central|leads|mailing|presupuesto|drive|desarrollo|presentaci/i.test(m) ? 'Panel' : /merge pull request/i.test(m) ? 'Fusión' : 'Web';
+        table('Últimos cambios publicados', 'Historial del repositorio (GitHub); los del blog los sube la publicación automática',
+          [['Fecha', 'left', '150px'], ['Tipo', 'left', '80px'], ['Cambio', 'left', 'minmax(320px,4fr)']],
+          cm.filter(c => !/^merge pull request/i.test(c.msg)).map(c => { const k = kind(c.msg); return [cell(c.at ? new Date(c.at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : ''), cell(k, { fw: '700', fg: k === 'SEO' || k === 'Blog' ? 'var(--accent-ink)' : 'var(--muted)' }), linkCell(c.msg, c.url)]; }),
+          { limit: 30, minw: 700 });
+      }
+    }
+
+    const notConf = !g.configured && !!st.seo;
+    const kwF = [['all', 'Todas'], ['top3', 'Top 3'], ['top10', 'Top 10'], ['near', 'Posición 11 a 20'], ['up', 'Suben'], ['down', 'Bajan'], ['nueva', 'Nuevas'], ['generic', 'Genéricas'], ['brand', 'Marca']];
+    return {
+      showSeo: true,
+      seoViews: C.SEO_VIEWS.map(([k, l]) => pill(view === k, l, () => this.setState({ seoView: k, seoQ: '' }))),
+      seoRanges: [[7, '7 días'], [28, '28 días'], [90, '3 meses'], [180, '6 meses'], [365, '12 meses'], [480, '16 meses']].map(([n, l]) => pill(st.seoDays === n, l, () => this.setState({ seoDays: n }, () => this.loadSeo(false)))),
+      seoMetrics: [['c', 'Clics'], ['i', 'Impresiones'], ['p', 'Posición']].map(([k, l]) => pill(st.seoMetric === k, l, () => this.setState({ seoMetric: k }))),
+      seoRefresh: () => this.loadSeo(true), seoRefreshLabel: st.seoBusy ? 'Cargando…' : 'Actualizar',
+      seoCsv: () => this.seoCsv(tables), seoHasTables: tables.length > 0,
+      seoStatus: !st.seo ? 'Cargando datos…' : ok ? 'Search Console: ' + g.site + ' · ' + g.range.start + ' a ' + g.range.end + (d.cached ? ' · datos guardados de ' + new Date(g.at).toLocaleString('es-ES', { timeStyle: 'short', dateStyle: 'short' }) : '') : g.error ? 'Search Console conectado con error' : 'Search Console sin conectar',
+      seoNotConf: notConf, seoHasGscErr: !!g.error, seoGscErr: g.error || '',
+      seoSteps: ['En Google Cloud Console, crea un proyecto (o usa uno) y activa la API «Google Search Console API».', 'Crea una cuenta de servicio y descarga su clave en formato JSON.', 'En Search Console, propiedad advantecnia.com → Configuración → Usuarios y permisos → Añadir usuario: el email de la cuenta de servicio, con permiso Restringido.', 'En Vercel, proyecto → Settings → Environment Variables: añade GSC_CREDENTIALS con el contenido del JSON y vuelve a desplegar. GSC_SITE es opcional (por ejemplo sc-domain:advantecnia.com).'].map((t, i) => ({ n: i + 1, t })),
+      seoHasErr: !!st.seoErr, seoErr: st.seoErr,
+      seoKpis: kpis, seoHasKpis: kpis.length > 0,
+      seoShowChart: view === 'resumen' && ok, seoBars, seoChartMax: chartMax, seoChartTitle: chartTitle,
+      seoBarCards: barCards, seoTables: tables,
+      seoShowSearch: view === 'keywords' || view === 'calidad', seoQ: st.seoQ, seoSearch: e => this.setState({ seoQ: e.target.value }),
+      seoSearchPh: view === 'calidad' ? 'Página, título o problema…' : 'Buscar keyword…',
+      seoShowKwF: view === 'keywords' && ok, seoKwFilters: kwF.map(([k, l]) => pill(st.seoKwF === k, l, () => this.setState({ seoKwF: k }))),
+      seoSortOpts: [['c', 'Ordenar por clics'], ['i', 'Por impresiones'], ['p', 'Por posición'], ['ctr', 'Por CTR']].map(([value, label]) => ({ value, label })), seoSort: st.seoSort, seoSortChange: e => this.setState({ seoSort: e.target.value }),
+      seoShowCountry: view === 'regiones' && ok && CO.length > 0, seoCountry: st.seoCountry, seoCountryChange: e => this.setState({ seoCountry: e.target.value }),
+      seoCountryOpts: CO.map(r => ({ value: r.k[0], label: C.ccName(r.k[0]) + ' · ' + F(r.i) + ' impr.' })),
+      seoShowAudit: view === 'calidad', seoAudit: () => this.runSeoAudit(), seoAuditLabel: st.seoAuditing ? 'Analizando…' : 'Analizar la web ahora', seoAuditing: !!st.seoAuditing,
+      seoAuditProg: st.seoAuditProg, seoHasProg: !!st.seoAuditProg,
+      seoNoGscHint: !ok && (view === 'keywords' || view === 'regiones' || view === 'paginas') && !!st.seo,
+      seoNoGscTxt: g.error ? 'Search Console da un error y no hay posiciones ni keywords que mostrar.' : 'Las posiciones, keywords, países y páginas de Google salen de Search Console. Conéctalo con los pasos de arriba; mientras tanto ves los datos de nuestra analítica.'
+    };
+  }
+
   // Valores de la sesión, pestañas según módulos, presentaciones y cuentas para la plantilla.
   extraVals() {
     const C = Component, me = this.state.me || {}, live = !this.state.demo, tab = this.state.tab;
@@ -3653,6 +4307,8 @@ class Component extends DCLogic {
     if (canVentas) tabs.push(T('ventas', 'Presupuestos'));
     const canLeads = live && this.canUse('leads');
     if (canLeads) tabs.push(T('leads', 'Leads'));
+    const canSeo = live && this.canUse('seo');
+    if (canSeo) tabs.push(T('seo', 'SEO'));
     const isProvTab = live && me.role === 'proveedor';
     if (canMail) tabs.push(T('mailings', 'Mailings'));
     if (isAdmin) tabs.push(T('users', 'Usuarios'));
@@ -3876,12 +4532,15 @@ class Component extends DCLogic {
     const leadsAll = this.state.leads || [];
     if (canLeads) card({ tab: 'leads', kicker: 'Ventas', title: 'Leads', desc: 'Contactos que entran por el formulario de la web, QR y altas a mano, con aviso por correo.',
       value: this.state.leadsLoaded ? C.fmt(leadsAll.length) : wait, sub: this.state.leadsLoaded ? leadsAll.filter(l => l.status === 'nuevo').length + ' nuevos · ' + leadsAll.filter(l => String(l.created || '').slice(0, 7) === new Date().toISOString().slice(0, 7)).length + ' este mes' : '', cta: 'Abrir leads' });
+    const sg = this.state.seo && this.state.seo.gsc;
+    if (canSeo) card({ tab: 'seo', kicker: 'Marketing', title: 'SEO', desc: 'Posiciones y keywords en Google, regiones, calidad técnica de la web y contenido del blog.',
+      value: sg && sg.total ? C.fmt(sg.total.c) : this.state.seo ? '—' : wait, sub: sg && sg.total ? 'clics desde Google en ' + this.state.seoDays + ' días · posición media ' + (sg.total.p || 0).toLocaleString('es-ES', { maximumFractionDigits: 1 }) : this.state.seo ? 'Search Console sin conectar' : '', cta: 'Abrir SEO' });
     if (isAdmin) card({ tab: 'users', kicker: 'Administración', title: 'Usuarios', desc: 'Cuentas del equipo y partes que tiene habilitadas cada una.',
       value: this.state.usersLoaded ? C.fmt(this.state.users.length) : wait, sub: this.state.usersLoaded ? 'cuentas con acceso' : '', cta: 'Gestionar usuarios' });
     if (live) card({ href: '/', kicker: 'En línea', title: 'Web advantecnia.com', desc: 'La web pública en español e inglés. Los cambios se hacen desde el repositorio.',
       value: 'En línea', sub: 'advantecnia.com · abre en otra pestaña', cta: 'Ver la web' });
 
-    const SUBS = { home: 'Herramientas y desarrollos de la empresa', leads: 'Contactos de los formularios de la web, QR y altas a mano', ventas: 'Catálogo de productos, clientes y presupuestos con PDF y enlace', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
+    const SUBS = { seo: 'Posiciones en Google, keywords, regiones, calidad técnica y contenido', home: 'Herramientas y desarrollos de la empresa', leads: 'Contactos de los formularios de la web, QR y altas a mano', ventas: 'Catálogo de productos, clientes y presupuestos con PDF y enlace', drive: 'Documentos del equipo organizados por carpetas', devs: 'Proyectos, apps y herramientas que estamos construyendo', analytics: 'Visitas y conversiones de advantecnia.com, sin cookies', pres: 'Material de la empresa, para proveedores y links únicos con seguimiento', mailings: 'Envíos desde news@advantecnia.com con baja automática', users: 'Cuentas del equipo y de proveedores', none: 'Herramientas y desarrollos de la empresa' };
     const first = String(me.name || '').trim().split(/\s+/)[0];
 
     return {
@@ -3902,6 +4561,7 @@ class Component extends DCLogic {
       ...this.driveVals(tab === 'drive' && canDrive, fmtDate),
       ...this.ventasVals(tab === 'ventas' && canVentas, fmtDate),
       ...this.leadsVals(tab === 'leads' && canLeads, isAdmin),
+      ...this.seoVals(tab === 'seo' && canSeo),
       newDev: () => this.openDev('new'),
       devFilters, devSearch: e => this.setState({ devQ: e.target.value }),
       hasDevMsg: !!this.state.devMsg, devMsg: this.state.devMsg, devMsgColor: this.state.devOk ? 'var(--ok)' : 'var(--danger)',

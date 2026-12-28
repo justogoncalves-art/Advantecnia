@@ -114,7 +114,8 @@ const MODULES = [
   { key: 'desarrollos', label: 'Desarrollos' },
   { key: 'drive', label: 'Drive' },
   { key: 'presupuestos', label: 'Presupuestos' },
-  { key: 'leads', label: 'Leads' }
+  { key: 'leads', label: 'Leads' },
+  { key: 'seo', label: 'SEO' }
 ];
 const MODULE_KEYS = MODULES.map(m => m.key);
 const cleanModules = list => (Array.isArray(list) ? list : []).filter((k, i, a) => MODULE_KEYS.includes(k) && a.indexOf(k) === i);
@@ -237,9 +238,12 @@ function srcOf(ref) {
   return h;
 }
 
-const MAPS = ['pages', 'sec', 'cta', 'ev', 'src', 'camp', 'land', 'cc', 'ci', 'dev', 'br', 'os', 'lang', 'sol', 'proj', 'eco', 'scroll', 'out', 'err', 'rage', 'wa'];
+const MAPS = ['pages', 'sec', 'cta', 'ev', 'src', 'camp', 'land', 'cc', 'ci', 'dev', 'br', 'os', 'lang', 'sol', 'proj', 'eco', 'scroll', 'out', 'err', 'rage', 'wa',
+  // Búsqueda orgánica (Google, Bing y otros buscadores) y asistentes de IA, para el apartado SEO.
+  'oeng', 'occ', 'oci', 'oland', 'odev', 'ailand', 'aieng'];
+const ORGANIC = /^(Google|Bing|Otros buscadores)$/;
 function empty(day) {
-  const A = { day, pv: 0, s: 0, es: 0, ms: 0, v: [], conv: { form: 0, wa: 0, tel: 0, mail: 0 }, funnel: { s: 0, sec: 0, start: 0, submit: 0 }, vit: { lcpS: 0, lcpN: 0, clsS: 0, clsN: 0, inpS: 0, inpN: 0, ttfbS: 0, ttfbN: 0 }, hours: Array(24).fill(0) };
+  const A = { day, pv: 0, s: 0, es: 0, ms: 0, v: [], conv: { form: 0, wa: 0, tel: 0, mail: 0 }, funnel: { s: 0, sec: 0, start: 0, submit: 0 }, org: { s: 0, es: 0, conv: 0, pv: 0 }, ai: { s: 0, es: 0, conv: 0, pv: 0 }, vit: { lcpS: 0, lcpN: 0, clsS: 0, clsN: 0, inpS: 0, inpN: 0, ttfbS: 0, ttfbN: 0 }, hours: Array(24).fill(0) };
   MAPS.forEach(k => { A[k] = {}; });
   return A;
 }
@@ -268,6 +272,7 @@ function aggregate(day, evs) {
     switch (e.n) {
       case 'session_start':
         s.src = p.utm_source ? 'Campaña: ' + p.utm_source : (p.gclid ? 'Google Ads' : srcOf(p.ref));
+        if (s.src === 'Asistentes de IA') { try { s.ref = new URL(p.ref).hostname.replace(/^www\./, ''); } catch (e) {} }
         if (p.utm_source || p.utm_campaign) inc(A.camp, [p.utm_source, p.utm_medium, p.utm_campaign].filter(Boolean).join(' / '));
         break;
       case 'page_view':
@@ -312,6 +317,14 @@ function aggregate(day, evs) {
     if (s.aud || s.start || s.sub) A.funnel.sec++;
     if (s.start || s.sub) A.funnel.start++;
     if (s.sub) A.funnel.submit++;
+    const good = s.pv > 1 || s.ms >= 10000 || s.eng;
+    if (ORGANIC.test(s.src || '')) {
+      A.org.s++; A.org.pv += s.pv; if (good) A.org.es++; if (s.eng) A.org.conv++;
+      inc(A.oeng, s.src); inc(A.occ, f.cc || '—'); if (f.ci) inc(A.oci, f.ci); inc(A.oland, s.land); inc(A.odev, f.d);
+    } else if (s.src === 'Asistentes de IA') {
+      A.ai.s++; A.ai.pv += s.pv; if (good) A.ai.es++; if (s.eng) A.ai.conv++;
+      inc(A.ailand, s.land); inc(A.aieng, s.ref || 'Asistente de IA');
+    }
   }
   A.v = [...V];
   return A;
@@ -324,7 +337,7 @@ function merge(list) {
     M.pv += a.pv; M.s += a.s; M.es += a.es; M.ms += a.ms;
     (a.v || []).forEach(x => V.add(x));
     MAPS.forEach(k => { for (const [x, n] of Object.entries(a[k] || {})) M[k][x] = (M[k][x] || 0) + n; });
-    ['conv', 'funnel', 'vit'].forEach(g => { for (const k in M[g]) M[g][k] += (a[g] && a[g][k]) || 0; });
+    ['conv', 'funnel', 'vit', 'org', 'ai'].forEach(g => { for (const k in M[g]) M[g][k] += (a[g] && a[g][k]) || 0; });
     (a.hours || []).forEach((n, i) => { M.hours[i] += n; });
   }
   M.visitors = V.size;
