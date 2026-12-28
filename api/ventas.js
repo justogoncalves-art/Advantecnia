@@ -9,7 +9,8 @@ const leads = require('./_leads');
 //
 // Redis:
 //   catalog            hash código → producto (JSON)   · catmeta: última importación
-//   clients            hash id → cliente (JSON): tipo (mayorista, distribuidor, integrador, instalador, final) y descuentos
+//   clients            hash id → cliente (JSON): tipo (mayorista, distribuidor, integrador, instalador, final), descuentos
+//                      (discOwn, discThird, famDisc por familia) y condiciones (payment, payDays, credit, freeShip, validity)
 //   vtcfg              descuentos por defecto de cada tipo y familias tercerizadas (JSON)
 //   quotes             hash id → presupuesto (JSON)    · quotetok: hash token → id · quoteseq:<año>: numeración
 //
@@ -58,8 +59,16 @@ function tierOf(c, cfg) {
   if (!c) return null;
   const type = CTYPES.includes(c.type) ? c.type : 'final';
   const d = cfg.types[type];
-  return { id: c.id || null, name: c.name || '', type, own: c.discOwn == null ? d.own : c.discOwn, third: c.discThird == null ? d.third : c.discThird };
+  const t = { id: c.id || null, name: c.name || '', type, own: c.discOwn == null ? d.own : c.discOwn, third: c.discThird == null ? d.third : c.discThird };
+  // Condiciones económicas de la ficha (el límite de crédito no viaja: solo lo ve la administración).
+  if (c.famDisc && Object.keys(c.famDisc).length) t.fam = c.famDisc;
+  ['payment', 'payDays', 'freeShip', 'validity'].forEach(k => { if (c[k] != null && c[k] !== '') t[k] = c[k]; });
+  return t;
 }
+// Descuento profesional de una línea: el de su familia si la ficha lo tiene; si no, propio o tercerizado.
+const discOf = (l, t) => (t.fam && t.fam[l.fam || ''] != null ? t.fam[l.fam || ''] : l.third ? t.third : t.own);
+const noCredit = c => { const x = Object.assign({}, c); delete x.credit; return x; };
+const optNum = (v, max, dec) => (v === '' || v == null ? null : num(v, 0, max, dec));
 
 const hvals = async key => ((await redis([['HVALS', key]]))[0] || []).map(v => JSON.parse(v));
 
@@ -86,6 +95,17 @@ function cleanClient(b, prev, pro) {
     if ('type' in b || !prev) c.type = CTYPES.includes(b.type) ? b.type : 'final';
     if ('discOwn' in b) c.discOwn = pct(b.discOwn);
     if ('discThird' in b) c.discThird = pct(b.discThird);
+    // Condiciones económicas
+    if ('payment' in b) c.payment = txt(b.payment, 120);
+    if ('payDays' in b) c.payDays = optNum(b.payDays, 365, 0);
+    if ('credit' in b) c.credit = optNum(b.credit, 1e8, 2);
+    if ('freeShip' in b) c.freeShip = optNum(b.freeShip, 1e8, 2);
+    if ('validity' in b) c.validity = optNum(b.validity, 365, 0);
+    if ('famDisc' in b) {
+      const f = {};
+      Object.entries(b.famDisc && typeof b.famDisc === 'object' ? b.famDisc : {}).slice(0, 200).forEach(([k, v]) => { const n = pct(v); const fam = txt(k, 120); if (fam && n != null) f[fam] = n; });
+      c.famDisc = f;
+    }
   }
   if (!c.type) c.type = 'final';
   if (c.discOwn === undefined) c.discOwn = null;
@@ -117,7 +137,7 @@ function cleanQuote(b, prev, catalog, ctx) {
   if ('client' in b) {
     const id = b.client && b.client.id ? txt(b.client.id, 40) : '';
     q.client = cleanClient(b.client || {}, null, false);
-    ['type', 'discOwn', 'discThird'].forEach(k => delete q.client[k]);
+    ['type', 'discOwn', 'discThird', 'payment', 'payDays', 'credit', 'freeShip', 'validity', 'famDisc'].forEach(k => delete q.client[k]);
     if (id) q.client.id = id;
   }
   if (ctx.tier !== undefined) q.tier = ctx.tier;
@@ -141,7 +161,7 @@ function cleanQuote(b, prev, catalog, ctx) {
   // Precio neto del profesional: PVP menos su descuento (propio o tercerizado), sin los descuentos de línea al cliente final.
   if (q.tier) {
     const t = q.tier;
-    const nb = round2(q.lines.reduce((s, l) => s + l.qty * l.price * (1 - (l.third ? t.third : t.own) / 100), 0));
+    const nb = round2(q.lines.reduce((s, l) => s + l.qty * l.price * (1 - discOf(l, t) / 100), 0));
     q.net = { gross: round2(gross), disc: round2(gross - nb), base: nb, vat: round2(nb * q.vat / 100), total: round2(nb + nb * q.vat / 100) };
   } else delete q.net;
   return q;
@@ -209,7 +229,7 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && action === 'clients') {
       const items = (await hvals('clients')).filter(c => !dist || c.owner === who.email).sort((a, b) => a.name.localeCompare(b.name, 'es'))
         .map(c => (dist ? c : Object.assign(c, { tier: tierOf(c, cfg) })));
-      return json(res, 200, dist ? { items, me: Object.assign({}, mine, { tier: tierOf(mine, cfg) }) } : { items });
+      return json(res, 200, dist ? { items, me: Object.assign(noCredit(mine), { tier: tierOf(mine, cfg) }) } : { items });
     }
     if (req.method === 'GET' && action === 'quotes') {
       const [vals, views, last] = await redis([['HVALS', 'quotes'], ['HGETALL', 'quoteviews'], ['HGETALL', 'quotelast']]);

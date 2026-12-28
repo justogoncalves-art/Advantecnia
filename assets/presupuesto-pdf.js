@@ -12,7 +12,8 @@ const L = {
     price: 'PRECIO', disc: 'DTO.', amount: 'IMPORTE', sum: 'Suma de productos', discounts: 'Descuentos', base: 'Base imponible', vat: 'IVA', grand: 'TOTAL',
     conditions: 'Condiciones', payment: 'Forma de pago', delivery: 'Plazo de entrega', validity: 'Validez de la oferta', days: 'días', notes: 'Observaciones',
     page: 'Página', of: 'de', nif: 'NIF', contact: 'Contacto', other: 'Otros productos',
-    net: 'Precios netos para', own: 'producto propio', third: 'tercerizado', netShort: 'neto'
+    net: 'Precios netos para', own: 'producto propio', third: 'tercerizado', netShort: 'neto',
+    shipping: 'Portes', freeShip: 'Portes pagados a partir de', at: 'a', famDisc: 'familias con descuento especial'
   },
   en: {
     quote: 'Quotation', proposal: 'Technical and commercial proposal', client: 'Customer', data: 'Quotation details', date: 'Date', valid: 'Valid until',
@@ -20,7 +21,8 @@ const L = {
     price: 'PRICE', disc: 'DISC.', amount: 'AMOUNT', sum: 'Products subtotal', discounts: 'Discounts', base: 'Taxable base', vat: 'VAT', grand: 'TOTAL',
     conditions: 'Terms', payment: 'Payment terms', delivery: 'Delivery time', validity: 'Offer validity', days: 'days', notes: 'Notes',
     page: 'Page', of: 'of', nif: 'Tax ID', contact: 'Contact', other: 'Other products',
-    net: 'Net prices for', own: 'own products', third: 'third-party', netShort: 'net'
+    net: 'Net prices for', own: 'own products', third: 'third-party', netShort: 'net',
+    shipping: 'Shipping', freeShip: 'Free shipping from', at: 'at', famDisc: 'families with a special discount'
   }
 };
 
@@ -57,10 +59,16 @@ async function loadImage(url, maxPx, asPng) {
 export function netQuote(q) {
   const t = q.tier;
   if (!t || !q.net) return q;
-  return Object.assign({}, q, {
-    lines: (q.lines || []).map(l => Object.assign({}, l, { disc: l.third ? t.third : t.own })),
+  const tx = L[q.lang === 'en' ? 'en' : 'es'];
+  const out = Object.assign({}, q, {
+    lines: (q.lines || []).map(l => Object.assign({}, l, { disc: t.fam && t.fam[l.fam || ''] != null ? t.fam[l.fam || ''] : l.third ? t.third : t.own })),
     totals: q.net, isNet: true
   });
+  // Condiciones económicas del profesional (de su ficha), si las tiene.
+  if (t.payment || t.payDays) out.payment = [t.payment, t.payDays ? tx.at + ' ' + t.payDays + ' ' + tx.days : ''].filter(Boolean).join(' ');
+  if (t.validity) out.validity = t.validity;
+  if (t.freeShip) out.shipTxt = tx.freeShip + ' ' + money(t.freeShip, q.lang);
+  return out;
 }
 
 // Imagen dentro de una caja, sin deformar.
@@ -99,7 +107,8 @@ export async function buildQuotePdf(q, opts) {
   if (q.isNet) {
     const p = v => qtyFmt(v, lang) + ' %';
     font('bold', 9.5, TEAL);
-    doc.text(clean(t.net + ' ' + q.tier.name + ' · ' + p(q.tier.own) + ' ' + t.own + ' · ' + p(q.tier.third) + ' ' + t.third), M, 98, { maxWidth: W - 2 * M });
+    const nf = q.tier.fam ? Object.keys(q.tier.fam).length : 0;
+    doc.text(clean(t.net + ' ' + q.tier.name + ' · ' + p(q.tier.own) + ' ' + t.own + ' · ' + p(q.tier.third) + ' ' + t.third + (nf ? ' · ' + t.famDisc + ': ' + nf : '')), M, 98, { maxWidth: W - 2 * M });
   }
 
   const boxY = 106, boxW = (W - 2 * M - 8) / 2, boxH = 62;
@@ -211,7 +220,7 @@ export async function buildQuotePdf(q, opts) {
   y += 20;
 
   // Condiciones
-  const cond = [[t.validity, (q.validity || 30) + ' ' + t.days + ' (' + t.valid.toLowerCase() + ' ' + dateFmt(validUntil, lang) + ')'], [t.payment, q.payment], [t.delivery, q.delivery], [t.notes, q.notes]]
+  const cond = [[t.validity, (q.validity || 30) + ' ' + t.days + ' (' + t.valid.toLowerCase() + ' ' + dateFmt(validUntil, lang) + ')'], [t.payment, q.payment], [t.delivery, q.delivery], [t.shipping, q.shipTxt], [t.notes, q.notes]]
     .filter(r => r[1]);
   ensure(14);
   font('bold', 10, NAVY); doc.text(clean(t.conditions), M, y); y += 2;
