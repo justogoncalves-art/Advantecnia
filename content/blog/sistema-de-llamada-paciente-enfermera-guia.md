@@ -3,7 +3,7 @@ titulo: "Sistema de llamada paciente-enfermera: guía completa para hospitales y
 titulo_seo: "Sistema de llamada paciente-enfermera: guía completa 2026"
 descripcion: "Qué es un sistema de llamada (o llamado) paciente-enfermera, cómo funciona, qué componentes tiene, qué normas aplican y cómo elegirlo en España y Latinoamérica."
 fecha: 2026-12-16
-actualizado: 2026-12-25
+actualizado: 2026-12-29
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "sistema de llamada paciente-enfermera"
@@ -91,7 +91,7 @@ Los [timbres para habitaciones hospitalarias](/blog/timbres-para-habitaciones-ho
 - **Sistemas sobre red IP.** Comparten la red de datos del hospital, se alimentan por PoE y permiten llevar los avisos a móviles, integrarlos con otros sistemas y medir todo. Es el estándar en obra nueva.
 - **Sistemas inalámbricos.** Ideales para reformas o centros que no pueden parar. Te lo contamos en el artículo sobre el [llamador de enfermería inalámbrico](/blog/llamador-de-enfermeria-inalambrico).
 
-Lo habitual es combinar los dos últimos sobre una misma plataforma: IP donde hay obra y radio donde no se puede cablear.
+Lo habitual es combinar los dos últimos sobre una misma plataforma: IP donde hay obra y radio donde no se puede cablear. Comparamos las dos tecnologías cableadas en [sistema de llamada enfermera IP o analógico: diferencias y cuál elegir](/blog/sistema-de-llamada-ip-vs-analogico).
 
 ## Qué normas aplican en España y Latinoamérica
 

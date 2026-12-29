@@ -3,6 +3,7 @@ titulo: "Pliego técnico del sistema de llamada paciente-enfermera: qué debe in
 titulo_seo: "Pliego técnico del sistema de llamada paciente-enfermera"
 descripcion: "Qué incluir en el pliego técnico de un sistema de llamada paciente-enfermera: alcance, normas, integración, mantenimiento y criterios para comparar ofertas."
 fecha: 2026-12-17
+actualizado: 2026-12-29
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "pliego técnico sistema de llamada paciente-enfermera"
@@ -78,7 +79,7 @@ Un ejemplo de estructura de especificaciones técnicas publicado en Chile puede 
 
 ## ¿Cómo pedir la red y la integración?
 
-Este es el apartado que más errores acumula. El pliego debe decir si el sistema se monta sobre red IP propia o compartida, si va con cableado sobre PoE o es inalámbrico, y cómo se alimenta en caso de corte, con el tiempo de conmutación que exija la norma aplicable.
+Este es el apartado que más errores acumula. El pliego debe decir si el sistema se monta sobre red IP propia o compartida, si va con cableado sobre PoE o es inalámbrico, y cómo se alimenta en caso de corte, con el tiempo de conmutación que exija la norma aplicable. Si aún dudas entre tecnologías, repasa las [diferencias entre un sistema de llamada IP y uno analógico](/blog/sistema-de-llamada-ip-vs-analogico).
 
 Para la integración, enumera los sistemas que deben conectarse y el protocolo o la interfaz de cada uno. Connect.IA con el Servidor MQTT de Advantecnia tiene más de 200 interfaces, entre ellas control de accesos, localización, detección de caídas y otros sistemas de llamada. Aun así, el pliego no debe asumir que cualquier proveedor sabe conectarse a todo: lista lo que se necesita y pide una evidencia de cada integración.
 
