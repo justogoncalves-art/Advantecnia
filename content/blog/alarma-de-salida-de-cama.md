@@ -3,7 +3,7 @@ titulo: "Alarma de salida de cama: tipos y cómo elegir la adecuada"
 titulo_seo: "Alarma de salida de cama: tipos y cómo elegirla"
 descripcion: "Qué es una alarma de salida de cama, qué tipos existen (alfombra, almohadilla, sensor bajo colchón, sensor óptico) y cómo elegirla para hospital o residencia."
 fecha: 2026-12-21
-actualizado: 2026-12-25
+actualizado: 2027-01-01
 categoria: asistencial
 autor: "Equipo de Advantecnia"
 keyword: "alarma de salida de cama"
@@ -101,7 +101,7 @@ En residencias, donde muchos residentes no pueden pulsar un timbre, esta integra
 
 ## ¿Qué más necesitas para que funcione?
 
-Una alarma de salida de cama es una herramienta dentro de un plan de prevención de caídas, no el plan entero. Funciona mejor cuando se combina con:
+Una alarma de salida de cama es una herramienta dentro de un [plan de prevención de caídas en residencias y hospitales](/blog/prevencion-de-caidas-en-residencias), no el plan entero. Funciona mejor cuando se combina con:
 
 - **Valoración del riesgo** al ingreso y cuando cambia el estado del paciente.
 - **Protocolos claros**: quién recibe cada aviso y en cuánto tiempo debe acudir.

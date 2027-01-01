@@ -83,6 +83,7 @@ Asistente de voz con IA que atiende las peticiones del paciente las 24 horas sin
 
 ## Artículos del blog (español)
 
+- [Prevención de caídas en residencias y hospitales: la tecnología que funciona](https://advantecnia.com/blog/prevencion-de-caidas-en-residencias) (2027-01-01): Prevención de caídas en residencias y hospitales: qué dice la evidencia, qué medidas funcionan y cómo ayudan los sensores y el sistema de llamada a reducirlas.
 - [Sistema de llamada enfermera IP o analógico: diferencias y cuál elegir](https://advantecnia.com/blog/sistema-de-llamada-ip-vs-analogico) (2026-12-29): Diferencias entre un sistema de llamada enfermera IP y uno analógico: cableado, PoE, móviles, integración, normativa y cuándo conviene cada uno en tu hospital.
 - [Tiempo de respuesta a la llamada del paciente: cómo medirlo y reducirlo](https://advantecnia.com/blog/tiempo-de-respuesta-llamada-paciente) (2026-12-25): Qué es el tiempo de respuesta a la llamada del paciente, cómo se mide con el sistema de llamada, qué dicen los estudios y cómo reducirlo en tu hospital.
 - [Alarma de salida de cama: tipos y cómo elegir la adecuada](https://advantecnia.com/blog/alarma-de-salida-de-cama) (2026-12-21): Qué es una alarma de salida de cama, qué tipos existen (alfombra, almohadilla, sensor bajo colchón, sensor óptico) y cómo elegirla para hospital o residencia.
